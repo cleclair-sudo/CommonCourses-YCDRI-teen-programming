@@ -136,6 +136,7 @@ See the included courses for examples:
 - `plugins/disabling_ai/course.py` - Basic scenario-based course
 - `plugins/disabling_ai/course.py` - Multi-module scenario course
 - `plugins/using_ai_safely/course.py` - Advanced, with the data center city sim game
+- `plugins/cyberstalking_denigration/` - Social-feed simulation about a creator pressuring a celebrity after she says no
 - `plugins/cyberbullying_accountability/` - TikTok-style practice phone with all controls inside the device. Learners can comment/reply, like comments, delete their comment, save evidence, screen-record within the simulation, repost, forward, report comments/posts, block, publish fictional posts, and message fictional contacts. The left column is informational only. Nothing is sent to real social accounts; entered text stays in page memory and resets on reload/restart.
 
 The phone follows the supplied **Accountability vs Doxing** adventure diagram, rather than a linear feed:
