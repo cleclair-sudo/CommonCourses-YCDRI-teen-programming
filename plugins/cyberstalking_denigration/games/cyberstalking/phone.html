@@ -23,16 +23,14 @@
             <div class="cb-screen" id="phoneScreen">
                 <div id="appContent" class="cb-app">
                     <div class="cb-feed" id="feed">
-                        <div class="cb-app-switch" id="appSwitch" role="status" aria-live="polite" hidden>
-                            <span class="cb-app-switch-icon" aria-hidden="true">◎</span>
-                            <strong>Instagram</strong>
-                            <span>Opening app…</span>
-                        </div>
                         <div class="cb-post-photo" id="postPhoto" role="img" aria-label="Illustrated social media post"></div>
                         <div class="cb-feed-shade"></div>
                         <div class="cb-instagram-header" id="instagramHeader" hidden>
                             <strong>Instagram</strong>
-                            <span aria-hidden="true">＋　♡　▱</span>
+                            <span class="cb-instagram-header-icons" aria-hidden="true">
+                                <svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg>
+                                <svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z M22 2 11 13"/></svg>
+                            </span>
                         </div>
                         <div class="cb-instagram-stories" id="instagramStories" aria-hidden="true" hidden>
                             <div class="cb-instagram-story"><span class="cb-instagram-story-ring">Y</span><span>Your story</span></div>
@@ -41,9 +39,14 @@
                             <div class="cb-instagram-story"><span class="cb-instagram-story-ring">S</span><span>the.star</span></div>
                         </div>
                         <div class="cb-instagram-account" id="instagramAccount" hidden>
-                            <span class="cb-instagram-account-avatar" id="instagramAvatar"></span>
-                            <strong id="instagramHandle"></strong>
-                            <span aria-hidden="true">•••</span>
+                            <button class="cb-instagram-profile" id="instagramProfile" type="button" aria-label="View creator profile">
+                                <span class="cb-instagram-account-avatar" id="instagramAvatar"></span>
+                                <span class="cb-instagram-account-info">
+                                    <strong id="instagramHandle"></strong>
+                                    <span>Original audio · Suggested for you</span>
+                                </span>
+                            </button>
+                            <button class="cb-icon-button" id="instagramMenu" type="button" aria-label="Post options">•••</button>
                         </div>
                         <div class="cb-feed-tabs">
                             <span>Following</span><strong>For You</strong>
@@ -57,6 +60,7 @@
                         <div class="cb-actions">
                             <button class="cb-creator-avatar" id="creatorButton" type="button" aria-label="View creator profile"></button>
                             <button type="button" class="cb-action" id="likeButton" aria-label="Like post" aria-pressed="false">
+                                <svg class="cb-instagram-like" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg>
                                 <span class="cb-action-icon" aria-hidden="true">♥</span><span id="likeCount"></span>
                             </button>
                             <button type="button" class="cb-action" id="commentsButton" aria-label="Open comments">
@@ -88,6 +92,14 @@
                     </nav>
                     <p class="cb-toast" id="phoneStatus" role="status" hidden></p>
                 </div>
+                <div class="cb-story-transition" id="storyTransition" hidden>
+                    <div class="cb-transition-card">
+                        <span class="cb-transition-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                        <p class="cb-transition-label" id="transitionLabel"></p>
+                        <p id="transitionText" role="status" aria-live="polite"></p>
+                        <button class="cb-button cb-secondary" id="continueTransition" type="button">Continue</button>
+                    </div>
+                </div>
                 <p class="cb-sequence-status" id="feedSequenceStatus" role="status" hidden></p>
                 <section class="cb-sheet" id="actionSheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
                     <header class="cb-sheet-header">
@@ -97,8 +109,51 @@
                     <div class="cb-sheet-body" id="sheetBody"></div>
                 </section>
             </div>
-            <aside class="cb-star-ar" id="starAvatar" data-mood="neutral" aria-live="polite" aria-label="Full-body avatar showing the star's story mood">
-                <img class="cb-ar-avatar-image" src="{{ url_for('.static', filename='phone/star-ar-avatar.png') }}" alt=""/>
+            <aside class="cb-star-ar" id="starAvatar" data-mood="neutral" aria-live="polite" aria-label="How the star might feel">
+                <svg class="cb-ar-avatar-image" viewBox="0 0 160 280" aria-hidden="true">
+                    <ellipse class="cb-avatar-shadow" cx="80" cy="271" rx="45" ry="6" fill="#2222"/>
+                    <g class="cb-avatar-body">
+                        <path d="M47 58Q34 16 70 10Q116-1 122 42L127 99Q80 125 35 94Z" fill="#3c2935"/>
+                        <path d="M57 176 53 246 72 249 83 193 88 249 108 247 103 176Z" fill="#353747"/>
+                        <path d="M52 244 47 263Q57 271 76 264L73 246M89 246 86 264Q107 271 117 261L106 244" fill="#a5adcc" stroke="#f3efff" stroke-width="4" stroke-linejoin="round"/>
+                        <path d="M61 91Q78 83 98 92L106 180Q82 191 49 179Z" fill="#70aaa1"/>
+                        <g class="cb-avatar-arm cb-avatar-arm-left">
+                            <path d="M57 101Q34 111 27 144L18 120" fill="none" stroke="#9b82c4" stroke-width="17" stroke-linecap="round"/>
+                            <path d="m18 121-4-12m4 12 4-14m-4 14-9-6" fill="none" stroke="#edb494" stroke-width="7" stroke-linecap="round"/>
+                        </g>
+                        <g class="cb-avatar-arm cb-avatar-arm-right">
+                            <path d="M102 102Q121 121 124 162" fill="none" stroke="#9b82c4" stroke-width="17" stroke-linecap="round"/>
+                            <path d="m124 161 1 11" stroke="#edb494" stroke-width="10" stroke-linecap="round"/>
+                        </g>
+                        <path d="M61 91 48 101 43 181 66 185 70 109ZM97 91 110 101 115 181 91 185 87 109Z" fill="#ad94d2" stroke="#cdbde7" stroke-width="2"/>
+                        <path d="m61 92-8 22 13 8m32-30 8 22-13 8" fill="none" stroke="#e1d5ef" stroke-width="2" stroke-linejoin="round"/>
+                        <path d="M69 76v14q11 13 21 0V76" fill="#e7a987"/>
+                        <g class="cb-avatar-head">
+                            <ellipse cx="49" cy="55" rx="6" ry="9" fill="#eab08f"/>
+                            <ellipse cx="111" cy="55" rx="6" ry="9" fill="#eab08f"/>
+                            <path d="M49 39Q79 13 111 39L108 65Q101 88 81 89 58 86 52 65Z" fill="#f3c4a4"/>
+                            <path d="M46 47Q35 18 68 13 106 3 116 38L110 48Q103 27 85 25 68 42 46 47Z" fill="#4a3240"/>
+                            <path d="M54 31Q69 17 89 19" fill="none" stroke="#715060" stroke-width="4" stroke-linecap="round"/>
+                            <ellipse cx="65" cy="55" rx="6" ry="7" fill="#fff"/>
+                            <ellipse cx="96" cy="55" rx="6" ry="7" fill="#fff"/>
+                            <ellipse cx="66" cy="56" rx="3" ry="4" fill="#49352c"/>
+                            <ellipse cx="95" cy="56" rx="3" ry="4" fill="#49352c"/>
+                            <circle cx="67" cy="54" r="1" fill="#fff"/>
+                            <circle cx="96" cy="54" r="1" fill="#fff"/>
+                            <path class="cb-avatar-brow-left" d="M58 44Q64 41 71 44" fill="none" stroke="#50333c" stroke-width="3" stroke-linecap="round"/>
+                            <path class="cb-avatar-brow-right" d="M90 44Q96 41 103 44" fill="none" stroke="#50333c" stroke-width="3" stroke-linecap="round"/>
+                            <path d="m80 56-3 9h5" fill="none" stroke="#ce9377" stroke-width="1.5" stroke-linecap="round"/>
+                            <ellipse class="cb-avatar-cheek" cx="59" cy="67" rx="6" ry="3" fill="#e99091" opacity=".4"/>
+                            <ellipse class="cb-avatar-cheek" cx="102" cy="67" rx="6" ry="3" fill="#e99091" opacity=".4"/>
+                            <path class="cb-avatar-mouth" d="M71 75Q81 78 91 75" fill="none" stroke="#ad5865" stroke-width="2.5" stroke-linecap="round"/>
+                            <path class="cb-avatar-tear" d="M102 63q-9 12 0 12t0-12" fill="#78c6ef"/>
+                        </g>
+                    </g>
+                </svg>
+                <div class="cb-avatar-reaction">
+                    <strong id="starMood">Neutral</strong>
+                    <span id="starFeeling">We haven't heard from her yet.</span>
+                </div>
             </aside>
             <div class="cb-phone-bar" aria-hidden="true"></div>
         </div>
@@ -108,12 +163,14 @@
         <p class="cb-kicker" id="finishVerdict"></p>
         <h2 tabindex="-1" id="finishTitle">Your feed. Your choices.</h2>
         <p id="finishDetail"></p>
+        <div class="cb-finish-reaction" id="finishReaction"></div>
         <p>Your path through the story:</p>
         <ul id="actionSummary"></ul>
         <section id="commentSummary" hidden></section>
         <p>She doesn’t owe anyone a trend. If someone says the attention is upsetting, take that seriously and stop adding to it.</p>
         <p id="progressStatus" role="status"></p>
         <div class="cb-finish-actions">
+            <button class="cb-button cb-secondary" id="repairButton" type="button" hidden>Go back and choose again</button>
             <button class="cb-button cb-primary" id="restartButton" type="button">Start again</button>
             <a class="cb-button cb-secondary" href="/course/{{ course.id }}">Back to menu</a>
         </div>
