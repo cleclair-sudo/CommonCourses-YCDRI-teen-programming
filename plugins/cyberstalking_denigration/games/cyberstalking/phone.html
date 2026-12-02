@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}When the Trend Keeps Going{% endblock %}
+{% block title %}Cyberstalking and Denigration{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{{ url_for('.static', filename='phone/phone.css') }}">
@@ -10,9 +10,8 @@
 <main class="cb-page">
     <section class="cb-experience">
         <aside class="cb-coach" aria-live="polite">
-            <p class="cb-kicker">CYBERSTALKING AND DENIGRATION</p>
-            <h2>When the trend keeps going</h2>
-            <p>You’re excited about the trend, but the star says no. Use the feed like you normally would and see where your choices lead.</p>
+            <p class="cb-kicker">Cyberstalking and Denigration</p>
+            <h2>Cyberstalking and Denigration</h2>
             <section class="cb-timeline" id="timeline" aria-label="Your story timeline">
                 <ol id="timelineEntries"></ol>
             </section>
@@ -32,14 +31,16 @@
                                 <svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z M22 2 11 13"/></svg>
                             </span>
                         </div>
-                        <div class="cb-instagram-stories" id="instagramStories" aria-hidden="true" hidden>
-                            <div class="cb-instagram-story"><span class="cb-instagram-story-ring">Y</span><span>Your story</span></div>
-                            <div class="cb-instagram-story"><span class="cb-instagram-story-ring">T</span><span>trend.creator</span></div>
-                            <div class="cb-instagram-story"><span class="cb-instagram-story-ring">M</span><span>movie.fan</span></div>
-                            <div class="cb-instagram-story"><span class="cb-instagram-story-ring">S</span><span>the.star</span></div>
+                        <div class="cb-instagram-stories" id="instagramStories" hidden>
+                            <div class="cb-instagram-story" aria-hidden="true"><span class="cb-instagram-story-ring">Y</span><span>Your story</span></div>
+                            <div class="cb-instagram-story" aria-hidden="true"><span class="cb-instagram-story-ring">B</span><span>Blue.haze</span></div>
+                            <div class="cb-instagram-story" aria-hidden="true"><span class="cb-instagram-story-ring">L</span><span>liv.movies</span></div>
+                            <button class="cb-instagram-story cb-instagram-star-link" id="instagramStarProfile" type="button" aria-label="View Pepper's Instagram post">
+                                <span class="cb-instagram-story-ring" aria-hidden="true">P</span><span>@Pepper</span>
+                            </button>
                         </div>
                         <div class="cb-instagram-account" id="instagramAccount" hidden>
-                            <button class="cb-instagram-profile" id="instagramProfile" type="button" aria-label="View creator profile">
+                            <button class="cb-instagram-profile" id="instagramProfile" type="button" aria-label="View account profile">
                                 <span class="cb-instagram-account-avatar" id="instagramAvatar"></span>
                                 <span class="cb-instagram-account-info">
                                     <strong id="instagramHandle"></strong>
@@ -58,7 +59,7 @@
                             <h2 id="postHeadline"></h2>
                         </div>
                         <div class="cb-actions">
-                            <button class="cb-creator-avatar" id="creatorButton" type="button" aria-label="View creator profile"></button>
+                            <button class="cb-creator-avatar" id="creatorButton" type="button" aria-label="View account profile"></button>
                             <button type="button" class="cb-action" id="likeButton" aria-label="Like post" aria-pressed="false">
                                 <svg class="cb-instagram-like" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg>
                                 <span class="cb-action-icon" aria-hidden="true">♥</span><span id="likeCount"></span>
@@ -75,20 +76,46 @@
                         </div>
                         <div class="cb-post-info">
                             <strong id="creatorHandle"></strong>
+                            <button class="cb-post-mention" id="starMention" type="button" hidden>@Pepper</button>
                             <p id="postCaption"></p>
                             <span class="cb-sound">♫ Original sound</span>
                         </div>
                         <div class="cb-feed-progress">
                             <button class="cb-scroll-button" id="choicesButton" type="button">Story actions</button>
+                            <button class="cb-scroll-button" id="backPostButton" type="button" hidden>Back to Blue.haze</button>
                             <button class="cb-scroll-button" id="nextButton" type="button">Keep scrolling <span aria-hidden="true">↓</span></button>
                         </div>
                     </div>
                     <nav class="cb-bottom-nav" aria-label="Phone navigation">
-                        <button id="homeButton" type="button"><span id="homeIcon" aria-hidden="true">⌂</span><span id="homeLabel">Home</span></button>
-                        <button id="friendsButton" type="button"><span id="friendsIcon" aria-hidden="true">♧</span><span id="friendsLabel">Friends</span></button>
-                        <button id="createButton" class="cb-create" type="button" aria-label="Create a post">+</button>
-                        <button id="inboxButton" type="button"><span id="inboxIcon" aria-hidden="true">▣</span><span id="inboxLabel">Inbox</span></button>
-                        <button id="profileButton" type="button"><span aria-hidden="true">○</span><span>Profile</span></button>
+                        <button id="homeButton" type="button">
+                            <span id="homeIcon" aria-hidden="true">
+                                <svg class="cb-nav-icon cb-nav-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+                            </span>
+                            <span id="homeLabel">Home</span>
+                        </button>
+                        <button id="friendsButton" type="button">
+                            <span id="friendsIcon" aria-hidden="true">
+                                <svg class="cb-nav-icon cb-nav-tiktok" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.5 20v-1.2A5.3 5.3 0 0 1 8.8 13h.4a5.3 5.3 0 0 1 5.3 5.3V20zM16 5.2a3 3 0 0 1 0 5.7M17 13.2a5 5 0 0 1 3.5 4.8v2"/></svg>
+                                <svg class="cb-nav-icon cb-nav-instagram" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+                            </span>
+                            <span id="friendsLabel">Friends</span>
+                        </button>
+                        <button id="createButton" class="cb-create" type="button" aria-label="Create a post">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                        </button>
+                        <button id="inboxButton" type="button">
+                            <span id="inboxIcon" aria-hidden="true">
+                                <svg class="cb-nav-icon cb-nav-tiktok" viewBox="0 0 24 24"><path d="M4 5.5h16a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5h-9L5 21v-3.5H4A1.5 1.5 0 0 1 2.5 16V7A1.5 1.5 0 0 1 4 5.5Z"/><path d="M8 11h8m-8 4h5"/></svg>
+                                <svg class="cb-nav-icon cb-nav-instagram" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="m10 8 6 4-6 4z"/></svg>
+                            </span>
+                            <span id="inboxLabel">Inbox</span>
+                        </button>
+                        <button id="profileButton" type="button">
+                            <span aria-hidden="true">
+                                <svg class="cb-nav-icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21v-1.5a7.5 7.5 0 0 1 15 0V21z"/></svg>
+                            </span>
+                            <span>Profile</span>
+                        </button>
                     </nav>
                     <p class="cb-toast" id="phoneStatus" role="status" hidden></p>
                 </div>
@@ -109,7 +136,7 @@
                     <div class="cb-sheet-body" id="sheetBody"></div>
                 </section>
             </div>
-            <aside class="cb-star-ar" id="starAvatar" data-mood="neutral" aria-live="polite" aria-label="How the star might feel">
+            <aside class="cb-star-ar" id="starAvatar" data-mood="neutral" aria-live="polite" aria-label="How Pepper might feel">
                 <svg class="cb-ar-avatar-image" viewBox="0 0 160 280" aria-hidden="true">
                     <ellipse class="cb-avatar-shadow" cx="80" cy="271" rx="45" ry="6" fill="#2222"/>
                     <g class="cb-avatar-body">
@@ -151,8 +178,8 @@
                     </g>
                 </svg>
                 <div class="cb-avatar-reaction">
-                    <strong id="starMood">Neutral</strong>
-                    <span id="starFeeling">We haven't heard from her yet.</span>
+                    <strong id="starMood">Pepper</strong>
+                    <span id="starFeeling"></span>
                 </div>
             </aside>
             <div class="cb-phone-bar" aria-hidden="true"></div>
@@ -167,10 +194,10 @@
         <p>Your path through the story:</p>
         <ul id="actionSummary"></ul>
         <section id="commentSummary" hidden></section>
-        <p>She doesn’t owe anyone a trend. If someone says the attention is upsetting, take that seriously and stop adding to it.</p>
         <p id="progressStatus" role="status"></p>
+        <p class="cb-small">Each situation can be retried once.</p>
         <div class="cb-finish-actions">
-            <button class="cb-button cb-secondary" id="repairButton" type="button" hidden>Go back and choose again</button>
+            <button class="cb-button cb-secondary" id="repairButton" type="button" hidden>BRING THEM BACK TO OPTIONS</button>
             <button class="cb-button cb-primary" id="restartButton" type="button">Start again</button>
             <a class="cb-button cb-secondary" href="/course/{{ course.id }}">Back to menu</a>
         </div>
