@@ -172,18 +172,22 @@
 .cb-feed[data-scene="day13"] .cb-post-photo { background: radial-gradient(ellipse at 70% 22%, #d784a5 0, transparent 34%), linear-gradient(150deg, #67405b, #1a1820 78%); }
 .cb-feed[data-scene="starRecent"] .cb-post-photo { background: radial-gradient(ellipse at 32% 22%, #eeb896 0, transparent 35%), linear-gradient(150deg, #78556b, #271e2d 78%); }
 .cb-feed[data-scene="ownVideo"] .cb-post-photo { background: radial-gradient(ellipse at 32% 24%, #58b39b 0, transparent 35%), linear-gradient(150deg, #2f5a4e, #121a17 78%); }
+.cb-feed[data-scene="classmateSupport"] .cb-post-photo { background: radial-gradient(ellipse at 32% 24%, #58b39b 0, transparent 35%), linear-gradient(150deg, #2f5a4e, #121a17 78%); }
+.cb-feed[data-scene="classmateRepost"] .cb-post-photo,
+.cb-feed[data-scene="classmateAdvice"] .cb-post-photo,
+.cb-feed[data-scene="classmateResponse"] .cb-post-photo,
+.cb-feed[data-scene="classmateEvidence"] .cb-post-photo { background: radial-gradient(ellipse at 65% 24%, #8e789f 0, transparent 35%), linear-gradient(150deg, #50415d, #17141e 78%); }
 .cb-feed[data-scene="day20"] .cb-post-photo { background: radial-gradient(ellipse at 65% 24%, #a96687 0, transparent 34%), linear-gradient(150deg, #593850, #15141c 78%); }
 .cb-feed[data-scene="instaBlocked"] .cb-post-photo { background: radial-gradient(ellipse at 70% 26%, #825f9f 0, transparent 36%), linear-gradient(150deg, #44344f, #17151d 78%); }
 .cb-feed[data-scene="instaIgnored"] .cb-post-photo { background: radial-gradient(ellipse at 68% 24%, #c9964f 0, transparent 35%), linear-gradient(150deg, #5d4830, #171310 78%); }
 .cb-feed[data-scene="instaEngaged"] .cb-post-photo { background: radial-gradient(ellipse at 66% 26%, #d15c86 0, transparent 35%), linear-gradient(150deg, #63303f, #190e13 78%); }
 .cb-feed[data-scene="starRefusal"] .cb-post-photo { background: radial-gradient(ellipse at 30% 24%, #76b4bb 0, transparent 36%), linear-gradient(150deg, #315d69, #13242c 78%); }
 .cb-feed[data-scene="weekLaterStar"] .cb-post-photo { background: radial-gradient(ellipse at 70% 22%, #6281a8 0, transparent 34%), linear-gradient(150deg, #3c465c, #141720 78%); }
-.cb-feed[data-scene="weekLaterFeedOne"] .cb-post-photo { background: radial-gradient(ellipse at 28% 22%, #d2a878 0, transparent 35%), linear-gradient(150deg, #644b3b, #211915 78%); }
-.cb-feed[data-scene="weekLaterFeedTwo"] .cb-post-photo { background: radial-gradient(ellipse at 72% 24%, #6fb5ab 0, transparent 35%), linear-gradient(150deg, #315c56, #13221f 78%); }
-.cb-feed[data-scene="weekLaterFeedThree"] .cb-post-photo { background: radial-gradient(ellipse at 45% 26%, #a493c7 0, transparent 35%), linear-gradient(150deg, #514464, #1d1925 78%); }
 .cb-feed[data-scene="weekLaterCreator"] .cb-post-photo { background: radial-gradient(ellipse at 70% 24%, #b25555 0, transparent 34%), linear-gradient(150deg, #55302f, #170f10 78%); }
+.cb-feed[data-scene="stockPost"] .cb-post-photo { background-color: #332f39; }
 .cb-post-overlay { z-index: 1; }
 .cb-post-photo::after { position: absolute; inset: 20% 12% 36%; content: ""; border: 1px solid #ffffff24; border-radius: 48% 48% 14px 14px; background: linear-gradient(145deg, #ffffff08, #09080e48); }
+.cb-feed[data-scene="stockPost"] .cb-post-photo::after { display: none; }
 .cb-fiction-label { z-index: 1; }
 
 .cb-story-transition { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; padding: 24px; background: #101018b8; backdrop-filter: blur(7px); }
