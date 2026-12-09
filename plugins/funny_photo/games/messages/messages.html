@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}The Funny Photo{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('.static', filename='messages/messages.css') }}">
+{% endblock %}
+
+{% block content %}
+<main class="photo-page">
+    <div class="photo-heading">
+        <p>INTERACTIVE STORY · MESSAGES</p>
+        <h1>The Funny Photo</h1>
+        <span>One screenshot. Four people you could send it to. What happens after that is harder to control.</span>
+    </div>
+    <div class="photo-experience">
+        <aside class="story-timeline" aria-label="Your story timeline">
+            <p class="timeline-kicker">YOUR STORY SO FAR</p>
+            <h2>How did we get here?</h2>
+            <ol id="timelineEntries" aria-live="polite"></ol>
+        </aside>
+        <section class="phone" aria-label="iPhone-style message simulation">
+            <div class="status-bar"><span>9:41</span><span class="island" aria-hidden="true"></span><span aria-label="Cellular and Wi-Fi connected">●●● ︎◕ ▰</span></div>
+            <div class="inbox" id="inbox" hidden>
+                <header class="inbox-header">
+                    <span>Messages</span>
+                    <small>All Messages</small>
+                </header>
+                <div class="conversation-list" id="conversationList" aria-label="Conversations"></div>
+            </div>
+            <div class="conversation" id="conversation">
+                <div class="app-header">
+                    <button class="message-back" id="backButton" type="button" aria-label="Back to Messages"><span aria-hidden="true">‹</span> Messages <span class="inbox-count" id="inboxCount" hidden></span></button>
+                    <div class="avatar" id="avatar" aria-hidden="true">A</div>
+                    <div class="contact"><strong id="contact">Alex</strong><small id="contactDetail">iMessage</small></div>
+                    <span class="header-icon" aria-hidden="true">ⓘ</span>
+                </div>
+                <div class="messages" id="messages" role="log" aria-live="polite" aria-relevant="additions"></div>
+                <div class="composer">
+                    <p id="prompt"></p>
+                    <div id="options" class="options" aria-label="Preloaded text options"></div>
+                    <p id="away" class="away" hidden>To continue, open <strong id="nextChat"></strong>. Tap <strong>‹ Messages</strong> to find the conversation.</p>
+                </div>
+            </div>
+            <div class="home-bar" aria-hidden="true"></div>
+            <div class="alert-shade" id="intro">
+                <section class="ios-alert" role="dialog" aria-modal="true" aria-labelledby="introTitle" aria-describedby="introText">
+                    <span class="alert-icon" aria-hidden="true">✦</span>
+                    <h2 id="introTitle">The Funny Photo</h2>
+                    <p id="introText">Your friend Alex sends you a group picture from the school play, followed by a zoomed in screenshot of their face. The camera caught them at just the right time that their face looks super distorted and their expression is really funny. You cannot stop laughing, it looks so strange and unlike Alex, and what are the odds that they’re making this face while everone else is posing and smiling. Since it’s the funniest thing in the world to you right now, you can’t contain yourself and decide to share it with your other friend. Which friend do you share it with.</p>
+                    <button id="startButton" type="button">Open Messages</button>
+                </section>
+            </div>
+            <div class="alert-shade" id="result" hidden>
+                <section class="ios-alert result-alert" role="dialog" aria-modal="true" aria-labelledby="resultTitle" aria-describedby="resultText">
+                    <span class="alert-icon" aria-hidden="true">✦</span>
+                    <h2 id="resultTitle"></h2>
+                    <p id="resultText"></p>
+                    <button id="resultButton" type="button"></button>
+                    <a href="/course/{{ course.id }}">Back to course</a>
+                </section>
+            </div>
+        </section>
+        <aside class="alex-character" id="alexCharacter" data-mood="amused" aria-live="polite" aria-label="Alex feels amused">
+            <svg class="alex-figure" viewBox="0 0 160 290" aria-hidden="true">
+                <ellipse cx="80" cy="280" rx="48" ry="6" fill="#17233c25"/>
+                <path d="M57 168L53 243L70 246L80 195L88 246L106 243L103 168Z" fill="#37475d"/>
+                <path d="M52 241L48 260Q59 268 73 260L71 243ZM87 243L85 260Q101 268 112 258L107 241Z" fill="#f3f5f8" stroke="#8193ad" stroke-width="2"/>
+                <path d="M72 74H88V101H72Z" fill="#ca8e6e"/>
+                <g class="alex-arm-left">
+                    <path d="M56 103Q37 121 32 159L27 170" fill="none" stroke="#536f9c" stroke-width="16" stroke-linecap="round"/>
+                    <path d="M27 169L23 180M27 169L31 181" fill="none" stroke="#dfa581" stroke-width="7" stroke-linecap="round"/>
+                </g>
+                <g class="alex-arm-right">
+                    <path d="M104 103Q123 124 127 158L132 169" fill="none" stroke="#536f9c" stroke-width="16" stroke-linecap="round"/>
+                    <path d="M132 169L128 180M132 169L137 178" fill="none" stroke="#dfa581" stroke-width="7" stroke-linecap="round"/>
+                </g>
+                <path d="M62 94Q80 102 98 94L105 177Q81 187 55 177Z" fill="#536f9c"/>
+                <path d="M74 98L80 111L86 98M80 111V173" fill="none" stroke="#89a2c9" stroke-width="2"/>
+                <g class="alex-head" transform="translate(40 14)">
+                    <circle cx="18" cy="40" r="5" fill="#d89a78"/>
+                    <circle cx="62" cy="40" r="5" fill="#d89a78"/>
+                    <ellipse cx="40" cy="36" rx="22" ry="27" fill="#e2aa87"/>
+                    <path d="M17 33Q14 9 37 8Q62 5 64 29L62 40Q58 27 47 20Q35 32 19 31Z" fill="#252c43"/>
+                    <path class="brow-left" d="M25 33Q30 30 35 33" fill="none" stroke="#3b2b30" stroke-width="2.5" stroke-linecap="round"/>
+                    <path class="brow-right" d="M45 33Q50 30 55 33" fill="none" stroke="#3b2b30" stroke-width="2.5" stroke-linecap="round"/>
+                    <ellipse class="eye-left" cx="31" cy="40" rx="2.3" ry="3" fill="#302938"/>
+                    <ellipse class="eye-right" cx="49" cy="40" rx="2.3" ry="3" fill="#302938"/>
+                    <path d="m40 42-2 7h4" fill="none" stroke="#b97660" stroke-width="1.5" stroke-linecap="round"/>
+                    <path class="mouth" d="M32 53Q40 61 48 53" fill="none" stroke="#8a4852" stroke-width="2.6" stroke-linecap="round"/>
+                    <path class="tear" d="M53 45Q48 53 53 55Q58 53 53 45Z" fill="#63b9e5" hidden/>
+                </g>
+            </svg>
+            <div class="alex-reaction">
+                <strong>Alex</strong>
+                <span id="alexFeeling">Amused</span>
+            </div>
+        </aside>
+    </div>
+    <p class="photo-note">Fictional texts · Choices and quoted messages follow the supplied story. The photo is represented by a placeholder, not a real person's image.</p>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('.static', filename='messages/messages.js') }}"></script>
+{% endblock %}

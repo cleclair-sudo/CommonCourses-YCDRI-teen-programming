@@ -20,7 +20,7 @@ class CyberstalkingDenigrationPlugin(CoursePlugin):
             'title': 'Cyberstalking and Denigration',
             'subtitle': 'When a trend turns into pressure',
             'description': 'A creator keeps asking a star to join a trend, even after she says no. See how your likes, comments, and reposts can change what happens.',
-            'color': '#7B5C9E',
+            'color': '#800020',
             'icon': '📱',
             'modules': [
                 {

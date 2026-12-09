@@ -35,7 +35,7 @@ class MyCoursePlugin(CoursePlugin):
             'title': 'My Course Title',
             'subtitle': 'Short subtitle here',
             'description': 'Longer description of what students will learn in this course.',
-            'color': '#FF6B6B',  # TODO: Pick a hex color
+            'color': '#800020',  # TODO: Pick a hex color
             'icon': '🎓',        # TODO: Pick an emoji icon
             'modules': [
                 {

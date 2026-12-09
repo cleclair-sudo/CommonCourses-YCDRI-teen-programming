@@ -17,7 +17,7 @@ class PlatformDevelopmentPlugin(CoursePlugin):
             'title': 'Platform Development Basics',
             'subtitle': 'Build and share a course plugin',
             'description': 'Learn how the platform is organized, how to create a course plugin, and how to run and share your work.',
-            'color': '#356859',
+            'color': '#800020',
             'icon': '🛠️',
             'modules': [
                 {

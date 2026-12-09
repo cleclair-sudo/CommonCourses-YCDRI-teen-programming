@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+
+{% block title %}Survival Chat - Behind the Avatar{% endblock %}
+{% block body_class %}survival-page{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('cyberstalking_denigration.static', filename='phone/phone.css') }}">
+<link rel="stylesheet" href="{{ url_for('.static', filename='survival/survival.css') }}">
+{% endblock %}
+
+{% block content %}
+<main class="sc-page">
+    <aside class="sc-timeline" id="timelinePanel" aria-label="Story timeline">
+        <div class="sc-timeline-header">
+            <a href="/course/{{ course.id }}">&larr; Course menu</a>
+            <button type="button" id="closeTimeline">Close</button>
+        </div>
+        <p class="sc-eyebrow">YOUR STORY</p>
+        <h1>Survival Chat</h1>
+        <p class="sc-small">Fictional players. Real decisions.</p>
+        <ol id="timeline" aria-label="Your choices and feedback" tabindex="0"></ol>
+    </aside>
+
+    <section class="sc-game" aria-label="Survival Chat game">
+        <header class="sc-toolbar">
+            <div><span class="sc-live" aria-hidden="true"></span><strong id="appName">BLOCK SURVIVAL</strong><span class="sc-sim">SIMULATION</span></div>
+            <div class="sc-tools">
+                <button type="button" id="timelineToggle" aria-controls="timelinePanel" aria-expanded="false">Timeline</button>
+                <button type="button" id="helpButton">Leave &amp; get help</button>
+            </div>
+        </header>
+
+        <section id="arenaPanel" aria-label="Roblox-style survival arena">
+            <div class="sc-hud">
+                <span>Survivors <strong>2 / 12</strong></span>
+                <span id="supplyCount" role="status">Supplies 0 / 5</span>
+                <div class="sc-hud-tools">
+                    <span id="roundCount">Round 1</span>
+                    <button type="button" id="appearanceButton" aria-haspopup="dialog" aria-controls="wardrobe">Change look</button>
+                </div>
+            </div>
+            <div class="sc-arena" id="arena" tabindex="0" role="group" aria-label="Move with WASD or arrow keys, or tap the ground. Collect five glowing supply crates, then enter the blue extraction pad. Zombies send you back to camp without losing supplies.">
+                <canvas id="world" aria-label="Isometric block survival world with two fictional players and roaming zombies">Use the story controls below to play the conversation without the visual arena.</canvas>
+                <div class="sc-bubble sc-bubble-you" id="yourBubble" hidden></div>
+                <div class="sc-bubble" id="theirBubble" hidden></div>
+                <div class="sc-arena-note" id="arenaNote" role="status">Collect 5 supplies. Reach the blue extraction pad.</div>
+                <div class="sc-pad" aria-label="Touch movement controls">
+                    <button type="button" data-move="up" aria-label="Move north">W</button>
+                    <button type="button" data-move="left" aria-label="Move west">A</button>
+                    <button type="button" data-move="down" aria-label="Move south">S</button>
+                    <button type="button" data-move="right" aria-label="Move east">D</button>
+                </div>
+            </div>
+            <p class="sc-controls">WASD / arrow keys work after choosing replies too. Or tap the ground to move. You're outlined in maroon. Collect supplies and avoid zombies. Local mini-game; not connected to Roblox.</p>
+        </section>
+
+        <section class="sc-social" id="socialPanel" aria-label="Simulated phone" hidden>
+            <p class="sc-platform-note" id="platformNote"></p>
+            <div class="cb-phone">
+                <div class="cb-phone-top"><span>9:41</span><span class="cb-island" aria-hidden="true"></span><span>Wi-Fi</span></div>
+                <div class="cb-screen">
+                    <div class="cb-app" data-app="instagram" id="phoneApp">
+                        <div class="cb-instagram-header sc-phone-header">
+                            <strong id="phoneTitle">Instagram</strong>
+                            <button type="button" id="inboxButton" aria-label="View message request">Inbox <span id="inboxBadge">1</span></button>
+                        </div>
+                        <section id="instagramPost" class="sc-ig-post">
+                            <div class="cb-instagram-stories">
+                                <div class="cb-instagram-story"><span class="cb-instagram-story-ring">Y</span><span>Your story</span></div>
+                                <div class="cb-instagram-story"><span class="cb-instagram-story-ring">AS</span><span>Studio</span></div>
+                                <div class="cb-instagram-story"><span class="cb-instagram-story-ring">D</span><span>Dance team</span></div>
+                            </div>
+                            <div class="cb-instagram-account">
+                                <span class="cb-instagram-account-avatar">AS</span>
+                                <span class="cb-instagram-account-info"><strong>anna.stephens.studio</strong><span>Fictional dance studio</span></span>
+                            </div>
+                            <div class="sc-dance-art" role="img" aria-label="Illustrated dancers in blue costumes on a stage. No real people are pictured.">
+                                <span>ANNA STEPHEN'S STUDIO</span>
+                                <svg viewBox="0 0 300 210" aria-hidden="true">
+                                    <ellipse cx="150" cy="188" rx="125" ry="15" fill="#22294a"/>
+                                    <g fill="#eac3a1" stroke="#eac3a1" stroke-width="9" stroke-linecap="round">
+                                        <circle cx="78" cy="57" r="13"/><path d="M75 85 43 102 25 78M81 86 110 67 121 42M73 135 57 179M84 135 101 177"/>
+                                        <circle cx="150" cy="42" r="13"/><path d="m145 68-30 20-20-19m60-1 30-20 18 7m-59 70-18 54m30-54 21 54"/>
+                                        <circle cx="226" cy="57" r="13"/><path d="m220 85-24 16-17-12m53-4 23-19 20 9m-57 60-20 42m32-42 22 43"/>
+                                    </g>
+                                    <g fill="#5f9fea"><path d="m66 76 24 0 5 41 18 28H43l18-29z"/><path d="M138 61h24l7 42 17 28h-72l18-28z"/><path d="M214 76h24l6 41 19 28h-74l19-28z"/></g>
+                                </svg>
+                                <strong>Third place. Team effort.</strong>
+                            </div>
+                            <p class="sc-ig-icons" aria-hidden="true">&#9825; &nbsp; &#9711; &nbsp; &#10148;</p>
+                            <p><strong>anna.stephens.studio</strong> So proud of our team and their blue costumes at the competition!</p>
+                            <p class="sc-small">Illustrated, fictional post. No actual accounts are accessed.</p>
+                        </section>
+                        <section class="sc-dms" id="directMessages" aria-label="Conversation with skibidi.112613">
+                            <header><span class="cb-instagram-account-avatar">S</span><div><strong>skibidi.112613</strong><small id="requestLabel">Message request</small></div></header>
+                            <div id="phoneMessages" role="log" aria-live="polite"></div>
+                        </section>
+                        <nav class="cb-bottom-nav" aria-label="Simulated phone navigation" id="phoneNav">
+                            <button type="button" id="postButton">Home</button>
+                            <button type="button" id="messagesButton">Messages</button>
+                        </nav>
+                    </div>
+                </div>
+                <div class="cb-phone-bar" aria-hidden="true"></div>
+            </div>
+        </section>
+
+        <section class="sc-conversation" aria-labelledby="sceneTitle">
+            <div class="sc-scene-copy" tabindex="0" aria-label="Current situation and latest message">
+                <p class="sc-eyebrow" id="sceneTime"></p>
+                <h2 id="sceneTitle" tabindex="-1"></h2>
+                <p id="sceneContext"></p>
+                <p class="sc-caption" id="caption" aria-live="polite"></p>
+                <div class="sc-feedback" id="feedback" hidden></div>
+            </div>
+            <div class="sc-response-panel">
+                <p class="sc-flow-status" id="flowStatus" role="status"></p>
+                <div class="sc-choices" id="choices" tabindex="0" aria-label="Choose your reply"></div>
+            </div>
+        </section>
+    </section>
+    <dialog class="sc-wardrobe" id="wardrobe" aria-labelledby="wardrobeTitle" aria-describedby="wardrobeNote">
+        <p class="sc-eyebrow">YOUR AVATAR</p>
+        <h2 id="wardrobeTitle">Make it your own</h2>
+        <p id="wardrobeNote">Pick your pronouns, then mix any hair, outfit, and hat. The game and conversation pause while you're here.</p>
+        <div class="sc-wardrobe-body">
+            <figure class="sc-avatar-preview">
+                <canvas id="avatarPreview" width="420" height="420" role="img" aria-label="Your customized block avatar"></canvas>
+                <figcaption id="avatarSummary" role="status">You (he/him). Always outlined in maroon.</figcaption>
+            </figure>
+            <div class="sc-wardrobe-options">
+                <label for="pronounsSelect">Pronouns</label>
+                <select id="pronounsSelect" autofocus>
+                    <option value="he/him">he/him</option>
+                    <option value="she/her">she/her</option>
+                    <option value="they/them">they/them</option>
+                </select>
+                <label for="hairSelect">Hairstyle</label>
+                <select id="hairSelect">
+                    <option value="short">Short sweep</option>
+                    <option value="pigtails">Long pigtails</option>
+                    <option value="bob">Bob cut</option>
+                    <option value="curls">Curls</option>
+                    <option value="bald">Bald</option>
+                </select>
+                <label for="hairColorSelect">Hair color</label>
+                <select id="hairColorSelect">
+                    <option value="brown">Brown</option>
+                    <option value="black">Black</option>
+                    <option value="blond">Blond</option>
+                    <option value="ginger">Ginger</option>
+                    <option value="purple">Purple</option>
+                </select>
+                <label for="outfitSelect">Outfit</label>
+                <select id="outfitSelect">
+                    <option value="hoodie">Library hoodie</option>
+                    <option value="banana">Banana pajamas</option>
+                    <option value="disco">Disco robot</option>
+                    <option value="dino">Dinosaur onesie</option>
+                </select>
+                <label for="hatSelect">Headwear</label>
+                <select id="hatSelect">
+                    <option value="propeller">Propeller cap</option>
+                    <option value="cone">Traffic cone</option>
+                    <option value="crown">Tiny crown</option>
+                    <option value="egg">Fried egg</option>
+                    <option value="none">No hat</option>
+                </select>
+                <label for="skinSelect">Skin tone</label>
+                <select id="skinSelect">
+                    <option value="light">Light</option>
+                    <option value="warm" selected>Warm</option>
+                    <option value="tan">Tan</option>
+                    <option value="brown">Brown</option>
+                    <option value="deep">Deep</option>
+                </select>
+                <button type="button" id="randomLook">Surprise me</button>
+            </div>
+        </div>
+        <form method="dialog" class="sc-wardrobe-actions">
+            <button type="submit">Back to game</button>
+        </form>
+    </dialog>
+    <dialog class="sc-finish" id="finish" aria-labelledby="finishTitle">
+        <p class="sc-eyebrow" id="finishVerdict"></p>
+        <h2 id="finishTitle" tabindex="-1"></h2>
+        <p id="finishDetail"></p>
+        <p class="sc-safety">You are never to blame for someone pressuring or threatening you. You can stop responding, save the messages, and ask a trusted adult for help, even if you already shared something.</p>
+        <p id="progressStatus" role="status"></p>
+        <div class="sc-finish-actions">
+            <button type="button" id="retrySave" hidden>Retry saving</button>
+            <button type="button" id="reviewButton">Review timeline</button>
+            <button type="button" id="restartButton">Play another path</button>
+            <a href="/course/{{ course.id }}">Course menu</a>
+        </div>
+    </dialog>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script>window.survivalCourseId = {{ course.id | tojson }};</script>
+<script src="{{ url_for('.static', filename='survival/story.js') }}"></script>
+<script src="{{ url_for('.static', filename='survival/survival.js') }}"></script>
+{% endblock %}

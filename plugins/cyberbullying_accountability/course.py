@@ -20,7 +20,7 @@ class CyberbullyingAccountabilityPlugin(CoursePlugin):
             'title': 'Cyberbullying: Accountability Without Doxing',
             'subtitle': 'What would you do in this TikTok-style feed?',
             'description': 'Learn how to respond when a post turns into harassment, show support for the person involved, and hold people accountable without sharing private information.',
-            'color': '#7B5C9E',
+            'color': '#800020',
             'icon': '📱',
             'modules': [
                 {
