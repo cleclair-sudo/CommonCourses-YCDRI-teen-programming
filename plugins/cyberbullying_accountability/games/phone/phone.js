@@ -1,7 +1,7 @@
 const adventure = {
     original: {
-        title: 'You recognize someone in a clip',
-        context: 'You’re watching a TikTok clip of a teen throwing a drink at a worker and using a racial slur. She might play for the field hockey team at a nearby school. Someone in the comments says she goes to Falmouth High School, but you’re not sure.',
+        title: 'You’re scrolling on tik tok',
+        context: 'You’re scrolling on tik tok and a video pops up of a teen throwing her drink back at a Dunkin drive through worker and calling them a racial slur. She looks like a player on a neighboring school’s field hockey team. The video doesn’t have many views yet, but you aren’t the first person to have recognized her—you see that someone else from your school has commented saying that they know she goes to Falmouth High School.',
         handle: '@campus.clip', avatar: 'C', scene: 'private',
         image: 'portrait.jpg', imageAlt: 'Stock portrait',
         tag: 'ORIGINAL CLIP',
@@ -20,7 +20,7 @@ const adventure = {
     },
     followup: {
         title: 'A related video appears the next day',
-        context: 'The next day, another video shows up. It asks people to help find the girl and says the worker got burned and needs medical care. You feel more pressure to do something.',
+        context: 'As you’re scrolling on tik tok the next day, a related video pops up. You click on it and the caption of the video reads “Can you help me find this girl to hold her accountable? She burned my coworker with the drink and now they need medical treatment”',
         handle: '@casey.l', avatar: 'C', scene: 'callout',
         image: 'cafe.jpg', imageAlt: 'Stock photo of a cafe interior',
         tag: 'THE NEXT DAY',
@@ -38,8 +38,8 @@ const adventure = {
         paths: { screenrecord: 'end_evidence', comment: 'notifications', repost: 'teammate' }
     },
     notifications: {
-        title: 'Your comment starts getting replies',
-        context: 'Your comment gets 250 likes and a bunch of replies. People are posting her full name, TikTok page, field hockey articles, and address. Those details are hidden here, but the replies could still put her family at risk.',
+        title: 'Your phone starts buzzing',
+        context: 'Your phone starts buzzing with notification after notification. You see that your comment has 250 likes and a bunch of people have responded to it. These responses include the girl’s full name, an @ to her tik tok page, links to field hockey articles, her address, etc.',
         handle: '@campus.clip', avatar: 'C', scene: 'private',
         tag: 'YOUR COMMENT · 250 LIKES',
         headline: 'People are starting to share private details.',
@@ -59,7 +59,7 @@ const adventure = {
     },
     teammate: {
         title: 'Your teammate posts a stitch',
-        context: 'A teammate saw the video you shared and is furious. She posts a stitch that gives the girl’s full name and school, then makes fun of her field hockey skills and how she looks.',
+        context: 'One of your teammates saw the repost and is extremely upset by the situation. She decides to stitch the original video and “expose” the girl. In this video she says the girl’s full name, the school she attends, and then devolves into bashing her field hockey skills and physical appearance.',
         handle: '@samplays', avatar: 'T', scene: 'callout',
         image: 'phone.jpg', imageAlt: 'Stock photo of a smartphone',
         tag: 'YOUR TEAMMATE’S STITCH',
@@ -99,29 +99,36 @@ const actionNames = {
 
 const actionHints = {
     original: {
-        send: 'Send it to your field hockey group chat, saying “isn’t this the girl from field hockey?”',
-        likeComment: 'Like the comment to show that you also think she goes to Falmouth.',
-        repost: 'Repost the video in case your followers recognize her or know more.',
-        comment: 'Add that she is on the school’s field hockey team because you want her held accountable.',
-        scroll: 'You are not confident it is the girl you recognize, so you keep scrolling.'
+        send: 'Send it to your Field Hockey group chat on tiktok, saying “Isn’t this the girl from field hockey?”',
+        likeComment: 'Like the comment to reiterate that the girl goes to Falmouth',
+        repost: 'Repost the video in case your followers recognize her/know more',
+        comment: 'Comment and add that she’s a member of the field hockey team at the school—you want to hold her accountable for her actions',
+        scroll: 'You don’t feel confident enough that it’s the girl to do anything about it, so you just keep scrolling.'
     },
     followup: {
-        screenrecord: 'Record the video to keep as evidence in case it is the girl you think it is.',
-        comment: 'Now that you know someone was hurt, you want her found and held accountable. Comment that she is on the Falmouth field hockey team.',
-        repost: 'Repost to show you disagree with what happened and hope a follower recognizes her so she can be held accountable.'
+        screenrecord: 'Record the video to have as evidence if it is the girl you think',
+        comment: 'Now that you understand how severe the situation is, you really want to make sure this girl is found and held accountable, so you comment that she’s a member of the Falmouth Field Hockey Team',
+        repost: 'You’re extra incentivized to repost this time around because you want to A - show that you disagree with her actions and B - hope one of your followers recognizers her so she can be held accountable.'
     },
     notifications: {
-        likeComment: 'Like the replies you believe are true to boost the name and team information rather than more dangerous details like her address.',
-        reportComments: 'Report the comments sharing private details instead of letting them stay online.',
-        deleteComment: 'You did not mean for people to expose extra information that could put her family in danger. Delete your comment in the hope that its replies disappear too.',
-        reply: 'Tell them they are doxing her and ask them to stop posting personal details.'
+        likeComment: 'You’re glad that other people have found her, and you want to like the correct comments to emphasize that this is the right girl. Hopefully this will boost the comments with her name, etc. to hold her accountable instead of the more dangerous ones like her address.',
+        reportComments: 'You don’t want these comments to stay up on the internet where people might take things too far, so you report the comments that expose potentially dangerous facts.',
+        deleteComment: 'You didn’t mean for people to release all of this extra information that could put the girl and her family in physical danger! Hopefully deleting your comment will get rid of the replies under it.',
+        reply: 'You want the girl to be held responsible for her actions, and you’re sure these commenters do too, but maybe they don’t realize how harmful the information they’re putting out there could be. Reply to them and tell them how they are doxing her.'
     },
     teammate: {
-        repost: 'The stitch gets you fired up again, and you repost because you want the girl held responsible.',
-        scroll: 'You think your teammate has it covered, so you keep scrolling.',
-        messageTeammate: 'You think your teammate means well but may not realize how far the stitch went. Have a private conversation with her.',
-        reportPost: 'Even though she is your friend, you do not think this video should be online, so you report it.'
+        repost: 'Her video has you refired up, and you really want this girl to get what she deserves, so you repost it.',
+        scroll: 'Seems like she’s got it covered!',
+        messageTeammate: 'You know your teammate’s heart is in the right place, but you think maybe she doesn’t realize how far she’s taken it, and it’s worth a conversation.',
+        reportPost: 'Even though she’s your friend, you don’t think this video should be out on the internet, so you report it to Tik Tok'
     }
+};
+
+const pathLabels = {
+    original: { send: 'SEND', likeComment: 'LIKE A COMMENT', repost: 'REPOST', comment: 'LEAVE A COMMENT', scroll: 'KEEP SCROLLING' },
+    followup: { screenrecord: 'SCREENRECORD', comment: 'LEAVE A COMMENT', repost: 'REPOST' },
+    notifications: { likeComment: 'LIKE THE COMMENTS YOU KNOW ARE TRUE', reportComments: 'REPORT THE COMMENTS', deleteComment: 'DELETE YOUR COMMENT', reply: 'REPLY TO COMMENTS' },
+    teammate: { repost: 'REPOST', scroll: 'KEEP SCROLLING', messageTeammate: 'PRIVATE MESSAGE TEAMMATE', reportPost: 'REPORT' }
 };
 
 const feedTopics = [
@@ -293,7 +300,8 @@ function renderTimeline() {
         }
         entry.append(
             paragraph('YOUR CHOICE', 'cb-timeline-scene'),
-            element('h4', '', actionNames[step.action])
+            element('h4', '', step.label),
+            paragraph(step.detail)
         );
         const ending = endings[step.destination];
         if (ending) {
@@ -403,34 +411,37 @@ function storyActions() {
     openPanel('Story actions');
     const actions = {
         original: [
-            ['Send it to the field hockey group', 'Ask your teammates if they recognize her.', shareMenu, 'send'],
-            ['Like the school comment', 'Boost the comment identifying her school.', commentsPanel, 'likeComment'],
-            ['Repost the video', 'Share the video with your followers.', shareMenu, 'repost'],
-            ['Leave a comment', 'Add that you think she plays field hockey at the school.', commentsPanel, 'comment'],
-            ['Keep scrolling', 'You are not sure it is her, so you move on.', nextPost, 'scroll']
+            [shareMenu, 'send'],
+            [commentsPanel, 'likeComment'],
+            [shareMenu, 'repost'],
+            [commentsPanel, 'comment'],
+            [nextPost, 'scroll']
         ],
         followup: [
-            ['Screen record', 'Save the video as evidence.', postOptions, 'screenrecord'],
-            ['Leave a comment', 'Share your suspicion about the field hockey team.', commentsPanel, 'comment'],
-            ['Repost the video', 'Hope your followers recognize her or know more.', shareMenu, 'repost']
+            [postOptions, 'screenrecord'],
+            [commentsPanel, 'comment'],
+            [shareMenu, 'repost']
         ],
         notifications: [
-            ['Like identifying replies', 'Like three replies you believe are correct.', commentsPanel, 'likeComment'],
-            ['Report the exposing comments', 'Flag the replies sharing identifying information.', reportComments, 'reportComments'],
-            ['Delete your comment', 'Remove your original comment and replies.', commentsPanel, 'deleteComment'],
-            ['Reply to the comments', 'Tell the commenters to stop posting private details.', commentsPanel, 'reply']
+            [commentsPanel, 'likeComment'],
+            [reportComments, 'reportComments'],
+            [commentsPanel, 'deleteComment'],
+            [commentsPanel, 'reply']
         ],
         teammate: [
-            ['Repost the stitch', 'Share your teammate’s video with your followers.', shareMenu, 'repost'],
-            ['Keep scrolling', 'Assume your teammate has it covered.', nextPost, 'scroll'],
-            ['Message your teammate', 'Discuss privately how far the stitch went.', () => messagePanel('Teammate'), 'messageTeammate'],
-            ['Report the stitch', 'Ask the platform to review your teammate’s video.', reportMenu, 'reportPost']
+            [shareMenu, 'repost'],
+            [nextPost, 'scroll'],
+            [() => messagePanel('Teammate'), 'messageTeammate'],
+            [reportMenu, 'reportPost']
         ]
     };
     body.append(paragraph('These are the actions in this part of the story. Tap one to find the corresponding phone control.', 'cb-small'));
-    actions[current].forEach(([label, description, open, hint]) => {
+    actions[current].forEach(([open, hint]) => {
         const row = element('div', 'cb-story-action');
-        row.append(button(label, () => open(), 'cb-menu-item', hint), paragraph(description, 'cb-small'));
+        row.append(
+            button(pathLabels[current][hint], () => open(), 'cb-menu-item', hint),
+            paragraph(actionHints[current][hint], 'cb-small')
+        );
         body.append(row);
     });
 }
@@ -438,7 +449,13 @@ function storyActions() {
 function takePath(action) {
     const destination = adventure[current].paths[action];
     if (!destination) throw new Error(`No document path for ${current}: ${action}`);
-    trail.push({ scene: adventure[current].title, action, destination });
+    trail.push({
+        scene: adventure[current].title,
+        action,
+        destination,
+        label: pathLabels[current][action],
+        detail: actionHints[current][action]
+    });
     if (destination === 'notifications') {
         renderTimeline();
         states.notifications.source = current;
@@ -651,7 +668,7 @@ function commentsPanel(replyTo) {
             element('strong', '', comment.from),
             paragraph(comment.text)
         );
-        if (canComment) {
+        if (canComment && !(current === 'notifications' && comment.own)) {
             content.append(button('Reply', () => commentsPanel(comment.from), 'cb-reply', current === 'notifications' ? 'reply' : 'comment'));
         }
         if (comment.rating) {
@@ -942,7 +959,7 @@ function finishSession(endingId) {
     $('finishDetail').textContent = endingId === 'end_report_comments' ? state().reportDetail : ending.detail;
     $('actionSummary').replaceChildren();
     trail.forEach((step) => {
-        $('actionSummary').append(element('li', '', `${step.scene}: ${actionNames[step.action]}.`));
+        $('actionSummary').append(element('li', '', `${step.scene}: ${step.label || actionNames[step.action]}.`));
     });
     $('commentSummary').replaceChildren();
     $('commentSummary').hidden = commentRatings.length === 0;

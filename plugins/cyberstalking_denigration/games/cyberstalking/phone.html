@@ -195,11 +195,11 @@
         <ul id="actionSummary"></ul>
         <section id="commentSummary" hidden></section>
         <p id="progressStatus" role="status"></p>
-        <p class="cb-small">Each situation can be retried once.</p>
+        <p class="cb-small" id="retryNote">Each situation can be retried once.</p>
         <div class="cb-finish-actions">
             <button class="cb-button cb-secondary" id="repairButton" type="button" hidden>BRING THEM BACK TO OPTIONS</button>
             <button class="cb-button cb-primary" id="restartButton" type="button">Start again</button>
-            <a class="cb-button cb-secondary" href="/course/{{ course.id }}">Back to menu</a>
+            <a class="cb-button cb-secondary" id="finishMenu" href="/course/{{ course.id }}">Back to menu</a>
         </div>
     </dialog>
 </main>
