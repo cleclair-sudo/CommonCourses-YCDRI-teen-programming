@@ -1,0 +1,733 @@
+'use strict';
+
+class CtfWorld {
+    constructor(canvas, status) {
+        this.canvas = canvas;
+        this.status = status;
+        this.message = document.getElementById('chatMessage');
+        this.responses = document.getElementById('responsePanel');
+        this.ctx = canvas.getContext('2d');
+        this.keys = new Set();
+        this.held = new Map();
+        this.paused = false;
+        this.replyPaused = false;
+        this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        this.walls = [
+            { x: 7, z: 5, w: 1.5, d: 3, h: 1.5 },
+            { x: 15.5, z: 10, w: 1.5, d: 3, h: 1.5 },
+            { x: 11, z: 3, w: 2, d: 1.3, h: 1 },
+            { x: 11, z: 14, w: 2, d: 1.3, h: 1 }
+        ];
+        this.navigation = this.buildNavigation();
+        this.reset();
+        if (!this.ctx) {
+            this.status.textContent = 'The visual arena is unavailable in this browser. You can still play every story choice below.';
+            return;
+        }
+        this.bindControls();
+        new ResizeObserver(() => this.resize()).observe(canvas);
+        document.addEventListener('visibilitychange', () => this.stop());
+        window.addEventListener('blur', () => this.stop());
+        this.resize();
+        this.lastFrame = 0;
+        requestAnimationFrame((time) => this.frame(time));
+    }
+
+    reset() {
+        this.player = { x: 3, z: 9, name: 'YOU', color: '#800020', team: 'blue', jail: 0, vx: 0, vz: 0, protectedUntil: 1.5 };
+        this.bots = [
+            { x: 18, z: 7, name: 'Bluemymind', color: '#b84136', team: 'red', jail: 0 },
+            { x: 18, z: 12, name: 'SammyP', color: '#ce5545', team: 'red', jail: 0 },
+            { x: 5, z: 7, name: 'frizzB67', color: '#367aaf', team: 'blue', jail: 0 },
+            { x: 20, z: 6, name: 'Redline', color: '#a63238', team: 'red', jail: 0 },
+            { x: 17, z: 12, name: 'PixelRush', color: '#dc6951', team: 'red', jail: 0 }
+        ];
+        this.scores = { blue: 0, red: 0 };
+        this.carrying = false;
+        this.blueStolen = false;
+        this.blocked = false;
+        this.teamMode = false;
+        this.paused = false;
+        this.replyPaused = false;
+        this.noticeUntil = 0;
+        this.clock = 0;
+        this.speaker = null;
+        this.stop();
+        document.getElementById('blueScore').textContent = '0';
+        document.getElementById('redScore').textContent = '0';
+    }
+
+    stop() {
+        this.keys.clear();
+        this.held.clear();
+    }
+
+    setReplyPaused(value) {
+        this.replyPaused = value;
+        this.canvas.parentElement.dataset.replyPaused = String(value);
+        this.stop();
+        document.querySelectorAll('[data-move]').forEach((button) => {
+            button.disabled = this.paused || value;
+        });
+    }
+
+    setSpeaker(who) {
+        this.speaker = null;
+        if (who && who !== 'Server') {
+            this.speaker = who === 'You' ? this.player : this.bots.find((bot) => bot.name === who);
+            if (!this.speaker) throw new Error(`Unknown arena speaker: ${who}`);
+        }
+        this.positionMessage();
+    }
+
+    positionMessage() {
+        if (this.message.hidden) return;
+        const width = this.canvas.clientWidth;
+        const height = this.canvas.clientHeight;
+        const reserved = this.responses.hidden ? 16 : this.responses.offsetHeight + 26;
+        const bottom = height - reserved;
+        this.message.style.setProperty('--message-room', `${Math.max(24, Math.min(110, bottom - 100))}px`);
+        const point = this.ctx && this.speaker ? this.project(this.speaker.x, this.speaker.z, 3.1) :
+            { x: width / 2, y: this.message.offsetHeight + 48 };
+        const half = this.message.offsetWidth / 2;
+        const center = Math.max(half + 10, Math.min(width - half - 10, point.x));
+        const top = Math.min(bottom, Math.max(this.message.offsetHeight + 44, point.y));
+        this.message.style.left = `${center}px`;
+        this.message.style.top = `${top}px`;
+        const tail = Math.max(16, Math.min(this.message.offsetWidth - 16, point.x - center + half));
+        this.message.style.setProperty('--tail-x', `${tail}px`);
+    }
+
+    bindControls() {
+        const mapping = { w: 'up', arrowup: 'up', a: 'left', arrowleft: 'left', s: 'down', arrowdown: 'down', d: 'right', arrowright: 'right' };
+        document.addEventListener('keydown', (event) => {
+            const target = event.target;
+            if (event.ctrlKey || event.altKey || event.metaKey || target.closest('input, textarea, select, dialog, details, #context, #chatMessage, [contenteditable="true"]')) return;
+            if (this.paused || this.replyPaused || document.querySelector('dialog[open]')) return;
+            const direction = mapping[event.key.toLowerCase()];
+            if (direction) {
+                event.preventDefault();
+                this.keys.add(direction);
+            }
+            if (event.code === 'Space' && target === this.canvas) {
+                event.preventDefault();
+                const friend = this.activeBots().find((bot) =>
+                    bot.team === 'blue' && bot.jail > 0 && Math.hypot(bot.x - this.player.x, bot.z - this.player.z) < 2);
+                if (friend && this.player.jail <= 0) {
+                    this.respawn(friend);
+                    this.notice('Teammate rescued. Nice teamwork!');
+                }
+            }
+        });
+        document.addEventListener('keyup', (event) => {
+            const direction = mapping[event.key.toLowerCase()];
+            if (direction) this.keys.delete(direction);
+        });
+        document.querySelectorAll('[data-move]').forEach((button) => {
+            button.addEventListener('pointerdown', (event) => {
+                if (this.paused || this.replyPaused || document.querySelector('dialog[open]')) return;
+                event.preventDefault();
+                button.setPointerCapture(event.pointerId);
+                this.held.set(event.pointerId, button.dataset.move);
+            });
+            const release = (event) => this.held.delete(event.pointerId);
+            button.addEventListener('pointerup', release);
+            button.addEventListener('pointercancel', release);
+            button.addEventListener('lostpointercapture', release);
+        });
+    }
+
+    setScene(effect, mode) {
+        if (mode) {
+            this.teamMode = mode === 'team';
+            const opponent = this.bots[0];
+            opponent.team = this.teamMode ? 'blue' : 'red';
+            opponent.color = this.teamMode ? '#367aaf' : '#b84136';
+            this.carrying = false;
+            this.blueStolen = false;
+            [this.player, ...this.bots].forEach((actor) => this.respawn(actor));
+            document.getElementById('mode').textContent = this.teamMode ? '3 v 3 / skilled opponents' : '1 v 1 / skilled opponent';
+        }
+        if (effect === 'jail' || effect === 'ambush') {
+            this.sendToJail(this.player);
+            this.notice('Story event: tagged. Practice respawn in 4 seconds.');
+        }
+        if (effect === 'release' || effect === 'grief') {
+            this.respawn(this.player);
+        }
+        if (effect === 'block') {
+            this.blocked = true;
+            this.blueStolen = false;
+            this.notice('Players hidden. You can practice or leave.');
+        }
+        if (effect === 'pause') {
+            this.paused = true;
+            this.stop();
+            this.notice('You stepped away. The arena is paused.');
+        }
+        if (effect === 'newDay') {
+            this.blocked = false;
+            this.paused = false;
+            this.respawn(this.player);
+            this.notice('A new practice server. Your boundaries still matter.');
+        }
+    }
+
+    notice(text) {
+        this.status.textContent = text;
+        this.noticeUntil = this.clock + 5;
+    }
+
+    resize() {
+        const bounds = this.canvas.getBoundingClientRect();
+        this.width = bounds.width;
+        this.height = bounds.height;
+        const ratio = Math.min(window.devicePixelRatio || 1, 2);
+        this.canvas.width = Math.round(this.width * ratio);
+        this.canvas.height = Math.round(this.height * ratio);
+        this.ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        this.tile = Math.min(this.width / 45, (this.height - 65) / 25);
+        this.originX = this.width / 2 - 3 * this.tile;
+        this.originY = (this.height - 21 * this.tile) / 2 + 25;
+        this.positionMessage();
+    }
+
+    project(x, z, y = 0) {
+        return { x: this.originX + (x - z) * this.tile, y: this.originY + (x + z) * this.tile * .5 - y * this.tile };
+    }
+
+    polygon(points, color, stroke = '') {
+        const ctx = this.ctx;
+        ctx.beginPath();
+        points.forEach((point, index) => {
+            if (index === 0) ctx.moveTo(point.x, point.y);
+            else ctx.lineTo(point.x, point.y);
+        });
+        ctx.closePath();
+        ctx.fillStyle = color;
+        ctx.fill();
+        if (stroke) {
+            ctx.strokeStyle = stroke;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+        }
+    }
+
+    box(x, z, w, d, h, colors, bottom = 0) {
+        const p = (a, b, y) => this.project(a, b, y);
+        this.polygon([p(x, z + d, bottom), p(x + w, z + d, bottom), p(x + w, z + d, bottom + h), p(x, z + d, bottom + h)], colors[1]);
+        this.polygon([p(x + w, z, bottom), p(x + w, z + d, bottom), p(x + w, z + d, bottom + h), p(x + w, z, bottom + h)], colors[2]);
+        this.polygon([p(x, z, bottom + h), p(x + w, z, bottom + h), p(x + w, z + d, bottom + h), p(x, z + d, bottom + h)], colors[0]);
+    }
+
+    label(text, x, z, y, color = '#173145') {
+        const ctx = this.ctx;
+        const point = this.project(x, z, y);
+        ctx.font = 'bold 11px system-ui';
+        const width = ctx.measureText(text).width + 12;
+        ctx.fillStyle = color;
+        ctx.fillRect(point.x - width / 2, point.y - 13, width, 18);
+        ctx.fillStyle = '#fff';
+        ctx.textAlign = 'center';
+        ctx.fillText(text, point.x, point.y);
+    }
+
+    avatar(actor) {
+        const { x, z, color } = actor;
+        const moving = !this.reducedMotion.matches && !this.paused && !this.replyPaused && actor.jail <= 0;
+        const stride = moving ? Math.sin(this.clock * 9 + x) * .1 : 0;
+        const skin = ['#f9d1a2', '#dfaf80', '#b97e55'];
+        const shirt = [color, color, '#26384b'];
+        this.box(x - .29, z - .12, .23, .42, .65 + stride, ['#344456', '#263447', '#1d2938']);
+        this.box(x + .06, z - .12, .23, .42, .65 - stride, ['#344456', '#263447', '#1d2938']);
+        this.box(x - .37, z - .19, .74, .48, .8, shirt, .65);
+        this.box(x - .59, z - .15, .2, .38, .68, skin, .7);
+        this.box(x + .39, z - .15, .2, .38, .68, skin, .7);
+        this.box(x - .28, z - .22, .56, .5, .56, skin, 1.47);
+        const eye = (ex, ez) => this.box(ex, ez, .07, .025, .08, ['#252b35', '#252b35', '#252b35'], 1.76);
+        eye(x - .15, z + .285);
+        eye(x + .09, z + .285);
+        this.box(x - .08, z + .285, .18, .025, .035, ['#80533d', '#80533d', '#80533d'], 1.63);
+        if (actor === this.player) {
+            this.box(x - .32, z - .25, .64, .56, .15, ['#ffe397', '#e7b93c', '#af7d25'], 2.03);
+            [-.24, 0, .24].forEach((offset) => this.box(x + offset - .05, z + .18, .1, .1, .2, ['#fff0ad', '#e7b93c', '#af7d25'], 2.18));
+        } else {
+            this.box(x - .3, z - .24, .6, .54, .12, ['#354455', '#293646', '#1d2834'], 1.99);
+        }
+        const protectedSpawn = actor.protectedUntil > this.clock && actor.jail <= 0;
+        const tag = actor.jail > 0 ? ' / JAILED' : protectedSpawn ? ' / SAFE' : '';
+        this.label(`${actor.name}${tag}`, x, z, 2.65, actor === this.player ? '#800020' : '#173145');
+        if (actor === this.player && this.carrying) this.flag(x + .7, z, '#d45244');
+        if (this.blueStolen && actor === this.activeBots().find((bot) => bot.team === 'red')) {
+            this.flag(x + .7, z, '#367aaf');
+        }
+    }
+
+    flag(x, z, color) {
+        this.box(x, z, .1, .1, 2.4, ['#fff', '#dfebee', '#9aafb9']);
+        this.box(x + .1, z, .85, .08, .55, [color, color, '#6d3034'], 1.8);
+    }
+
+    canMove(x, z) {
+        return x > .6 && z > .6 && x < 23.4 && z < 17.4 && !this.walls.some((wall) =>
+            x > wall.x - .45 && x < wall.x + wall.w + .45 && z > wall.z - .45 && z < wall.z + wall.d + .45);
+    }
+
+    move(actor, dx, dz) {
+        if (this.canMove(actor.x + dx, actor.z)) actor.x += dx;
+        if (this.canMove(actor.x, actor.z + dz)) actor.z += dz;
+    }
+
+    clearPath(from, to) {
+        const steps = Math.max(1, Math.ceil(Math.hypot(to.x - from.x, to.z - from.z) * 4));
+        for (let i = 0; i <= steps; i++) {
+            const progress = i / steps;
+            if (!this.canMove(from.x + (to.x - from.x) * progress, from.z + (to.z - from.z) * progress)) return false;
+        }
+        return true;
+    }
+
+    buildNavigation() {
+        const nodes = [];
+        for (let x = 1; x <= 23; x++) {
+            for (let z = 1; z <= 17; z++) {
+                if (this.canMove(x, z)) nodes.push({ x, z, neighbors: [] });
+            }
+        }
+        const grid = new Map(nodes.map((node) => [`${node.x},${node.z}`, node]));
+        nodes.forEach((node) => {
+            for (let dx = -1; dx <= 1; dx++) {
+                for (let dz = -1; dz <= 1; dz++) {
+                    if (dx === 0 && dz === 0) continue;
+                    const neighbor = grid.get(`${node.x + dx},${node.z + dz}`);
+                    if (neighbor && this.clearPath(node, neighbor)) node.neighbors.push(neighbor);
+                }
+            }
+        });
+        return nodes;
+    }
+
+    nearestNode(point) {
+        let nearest;
+        let distance = Infinity;
+        const onGround = this.canMove(point.x, point.z);
+        this.navigation.forEach((node) => {
+            const next = Math.hypot(node.x - point.x, node.z - point.z);
+            if (next < distance && (!onGround || this.clearPath(point, node))) {
+                nearest = node;
+                distance = next;
+            }
+        });
+        if (!nearest) throw new Error('No navigable ground near an arena actor.');
+        return nearest;
+    }
+
+    dangerAt(point, threats) {
+        if (point.x >= 12) return 0;
+        return threats.reduce((risk, threat) => {
+            if (threat.actor.x >= 12 && threat.future.x >= 12) return risk;
+            const distance = Math.min(
+                Math.hypot(point.x - threat.actor.x, point.z - threat.actor.z),
+                Math.hypot(point.x - threat.future.x, point.z - threat.future.z)
+            );
+            return risk + Math.max(0, 3.8 - distance) ** 2;
+        }, 0);
+    }
+
+    routeDanger(from, to, threats) {
+        if (!threats.length) return 0;
+        const steps = Math.max(1, Math.ceil(Math.hypot(to.x - from.x, to.z - from.z) * 2));
+        let risk = 0;
+        for (let i = 0; i <= steps; i++) {
+            const point = { x: from.x + (to.x - from.x) * i / steps, z: from.z + (to.z - from.z) * i / steps };
+            risk = Math.max(risk, this.dangerAt(point, threats));
+        }
+        return risk;
+    }
+
+    findRoute(from, to, threats = []) {
+        if (this.clearPath(from, to) && this.routeDanger(from, to, threats) < .5) return [to];
+        const start = this.nearestNode(from);
+        const goal = this.nearestNode(to);
+        const open = [start];
+        const parents = new Map([[start, null]]);
+        const costs = new Map([[start, 0]]);
+        const estimates = new Map([[start, Math.hypot(start.x - goal.x, start.z - goal.z)]]);
+        const closed = new Set();
+        while (open.length) {
+            open.sort((a, b) => estimates.get(b) - estimates.get(a));
+            const node = open.pop();
+            if (node === goal) break;
+            closed.add(node);
+            node.neighbors.forEach((neighbor) => {
+                if (closed.has(neighbor)) return;
+                const distance = Math.hypot(neighbor.x - node.x, neighbor.z - node.z);
+                const cost = costs.get(node) + distance * (1 + this.dangerAt(neighbor, threats));
+                if (costs.has(neighbor) && cost >= costs.get(neighbor)) return;
+                if (!costs.has(neighbor)) open.push(neighbor);
+                parents.set(neighbor, node);
+                costs.set(neighbor, cost);
+                estimates.set(neighbor, cost + Math.hypot(neighbor.x - goal.x, neighbor.z - goal.z));
+            });
+        }
+        if (!parents.has(goal)) throw new Error('The arena navigation graph is disconnected.');
+        const route = [to];
+        for (let node = goal; node; node = parents.get(node)) route.push(node);
+        return route.reverse();
+    }
+
+    prediction(actor, seconds = .4) {
+        let point = { x: actor.x, z: actor.z };
+        const steps = Math.max(1, Math.ceil(seconds * 10));
+        for (let i = 1; i <= steps; i++) {
+            const next = {
+                x: Math.max(1, Math.min(23, actor.x + (actor.vx || 0) * seconds * i / steps)),
+                z: Math.max(1, Math.min(17, actor.z + (actor.vz || 0) * seconds * i / steps))
+            };
+            if (!this.clearPath(point, next)) break;
+            point = next;
+        }
+        return point;
+    }
+
+    botSpeed(bot, runner) {
+        if (bot === runner && this.blueStolen) return 4.1;
+        if (bot.team === 'blue') return 4.25;
+        return this.teamMode ? 4.8 : 5.1;
+    }
+
+    interceptTarget(bot, actor, runner) {
+        const speed = this.botSpeed(bot, runner);
+        const dx = actor.x - bot.x;
+        const dz = actor.z - bot.z;
+        const vx = actor.vx || 0;
+        const vz = actor.vz || 0;
+        const a = vx * vx + vz * vz - speed * speed;
+        const b = 2 * (dx * vx + dz * vz);
+        const c = dx * dx + dz * dz;
+        let seconds = Math.sqrt(c) / speed;
+        if (Math.abs(a) < .001) {
+            if (b < -.001) seconds = -c / b;
+        } else {
+            const discriminant = b * b - 4 * a * c;
+            if (discriminant >= 0) {
+                const roots = [(-b - Math.sqrt(discriminant)) / (2 * a), (-b + Math.sqrt(discriminant)) / (2 * a)];
+                const future = roots.filter((time) => time >= 0);
+                if (future.length) seconds = Math.min(...future);
+            }
+        }
+        const target = this.prediction(actor, Math.max(.12, Math.min(2, seconds)));
+        target.x = Math.max(12.2, target.x);
+        return target;
+    }
+
+    botTarget(bot, bots, runner) {
+        const blue = [this.player, ...bots.filter((actor) => actor.team === 'blue')];
+        const red = bots.filter((actor) => actor.team === 'red');
+        const intruders = (bot.team === 'red' ? blue : red).filter((actor) =>
+            actor.jail <= 0 && (bot.team === 'red' ? actor.x > 12 : actor.x < 12));
+        intruders.sort((a, b) => {
+            if (bot.team === 'red') {
+                if (this.carrying && a === this.player) return -1;
+                if (this.carrying && b === this.player) return 1;
+                return Math.hypot(a.x - 21, a.z - 9) - Math.hypot(b.x - 21, b.z - 9);
+            }
+            return Math.hypot(a.x - bot.x, a.z - bot.z) - Math.hypot(b.x - bot.x, b.z - bot.z);
+        });
+        if (bot === runner) {
+            if (this.blueStolen) return { x: 21, z: 9 };
+            const threat = intruders[0];
+            if (threat && (!this.teamMode || (this.carrying && bot.x > 12))) {
+                return this.interceptTarget(bot, threat, runner);
+            }
+            if (!this.teamMode && this.player.jail <= 0 && this.player.x > 10.5) {
+                return this.interceptTarget(bot, this.player, runner);
+            }
+            return { x: 3, z: 9 };
+        }
+        if (bot.team === 'red') {
+            if (intruders.length) {
+                const threat = intruders[0];
+                const defenders = red.filter((actor) => actor !== runner && actor.jail <= 0);
+                defenders.sort((a, b) => Math.hypot(a.x - threat.x, a.z - threat.z) - Math.hypot(b.x - threat.x, b.z - threat.z));
+                let chaser = defenders.find((actor) => actor.mark === threat && actor.markUntil > this.clock);
+                if (!chaser) {
+                    chaser = defenders[0];
+                    chaser.mark = threat;
+                    chaser.markUntil = this.clock + .8;
+                }
+                if (bot === chaser) return this.interceptTarget(bot, threat, runner);
+                const other = intruders[1];
+                if (other && !this.carrying) return this.interceptTarget(bot, other, runner);
+                const target = this.prediction(threat, .75);
+                return {
+                    x: Math.max(12.4, Math.min(18, target.x - 2.5)),
+                    z: target.z + (9 - target.z) * .3
+                };
+            }
+            const lane = bot.name === 'Redline' ? 0 : Math.PI;
+            return { x: bot.name === 'Redline' ? 19 : 15, z: 9 + Math.sin(this.clock * .5 + lane) * 4.5 };
+        }
+        if (intruders.length) return this.prediction(intruders[0], .25);
+        if (this.player.jail > 0) return { x: this.player.x, z: this.player.z };
+        if (bot.name === 'Bluemymind') return { x: this.player.x, z: Math.max(1, this.player.z - 2) };
+        return { x: 7, z: 9 + Math.sin(this.clock * .4) * 4 };
+    }
+
+    taggingThreats(bot, bots) {
+        if (bot.team !== 'red') return [];
+        return [this.player, ...bots.filter((actor) => actor.team === 'blue')]
+            .filter((actor) => actor.jail <= 0)
+            .map((actor) => ({ actor, future: this.prediction(actor, .6) }));
+    }
+
+    steerBot(bot, target, speed, threats, bots) {
+        const distance = Math.hypot(target.x - bot.x, target.z - bot.z);
+        const heading = Math.atan2(target.z - bot.z, target.x - bot.x);
+        const allies = bots.filter((actor) => actor !== bot && actor.team === bot.team && actor.jail <= 0);
+        let direction = { x: 0, z: 0 };
+        let best = -Infinity;
+        for (const turn of [0, .35, -.35, .7, -.7, 1.15, -1.15, 1.8, -1.8, Math.PI]) {
+            const dx = Math.cos(heading + turn);
+            const dz = Math.sin(heading + turn);
+            const travel = Math.min(distance, speed * .3);
+            const end = { x: bot.x + dx * travel, z: bot.z + dz * travel };
+            if (!this.clearPath(bot, end)) continue;
+            let score = (distance - Math.hypot(target.x - end.x, target.z - end.z)) * 3;
+            score += (dx * (bot.vx || 0) + dz * (bot.vz || 0)) * .08;
+            for (const seconds of [.15, .35, .6]) {
+                const step = Math.min(distance, speed * seconds);
+                const point = { x: bot.x + dx * step, z: bot.z + dz * step };
+                if (point.x >= 12) continue;
+                threats.forEach((threat) => {
+                    const enemy = {
+                        x: threat.actor.x + (threat.future.x - threat.actor.x) * seconds / .6,
+                        z: threat.actor.z + (threat.future.z - threat.actor.z) * seconds / .6
+                    };
+                    if (enemy.x >= 12) return;
+                    const gap = Math.hypot(point.x - enemy.x, point.z - enemy.z);
+                    score -= Math.max(0, 2.2 - gap) ** 2 * 8;
+                    if (gap < 1.05) score -= 80;
+                });
+            }
+            if (bot.x >= 12 && target.x >= 12 && end.x < 12.1) score -= 20;
+            allies.forEach((ally) => {
+                score -= Math.max(0, 1.4 - Math.hypot(end.x - ally.x, end.z - ally.z)) * 2;
+            });
+            if (score <= best) continue;
+            best = score;
+            direction = { x: dx, z: dz };
+        }
+        return direction;
+    }
+
+    moveBot(bot, bots, runner, dt) {
+        if (bot.jail > 0) return;
+        const threats = this.taggingThreats(bot, bots);
+        if (!bot.route || this.clock >= bot.nextPlan) {
+            let target = this.botTarget(bot, bots, runner);
+            if (!this.canMove(target.x, target.z)) target = this.nearestNode(target);
+            bot.route = this.findRoute(bot, { x: target.x, z: target.z }, threats);
+            const nearby = [this.player, ...bots].some((actor) => actor.team !== bot.team &&
+                actor.jail <= 0 && Math.hypot(actor.x - bot.x, actor.z - bot.z) < 4);
+            bot.nextPlan = this.clock + (nearby && bot.team === 'red' ? .12 : .35 + this.bots.indexOf(bot) * .035);
+        }
+        while (bot.route.length > 1 && this.clearPath(bot, bot.route[1]) &&
+            this.routeDanger(bot, bot.route[1], threats) < .5) bot.route.shift();
+        const target = bot.route[0];
+        if (!target) {
+            bot.vx = 0;
+            bot.vz = 0;
+            return;
+        }
+        const distance = Math.hypot(target.x - bot.x, target.z - bot.z);
+        if (distance < .12) {
+            bot.route.shift();
+            bot.vx = 0;
+            bot.vz = 0;
+            return;
+        }
+        const speed = this.botSpeed(bot, runner);
+        const step = Math.min(distance, speed * dt);
+        const x = bot.x;
+        const z = bot.z;
+        const direction = bot.team === 'red' ? this.steerBot(bot, target, speed, threats, bots) :
+            { x: (target.x - x) / distance, z: (target.z - z) / distance };
+        this.move(bot, direction.x * step, direction.z * step);
+        bot.vx = dt > 0 ? (bot.x - x) / dt : 0;
+        bot.vz = dt > 0 ? (bot.z - z) / dt : 0;
+    }
+
+    sendToJail(actor) {
+        actor.jail = 4;
+        actor.x = actor === this.player || actor.team === 'blue' ? 19 : 5;
+        actor.z = 15.8;
+        if (actor === this.player) this.carrying = false;
+        if (actor === this.activeBots().find((bot) => bot.team === 'red')) this.blueStolen = false;
+        actor.vx = 0;
+        actor.vz = 0;
+        actor.route = null;
+        actor.mark = null;
+        actor.markUntil = 0;
+    }
+
+    respawn(actor) {
+        const teammates = this.bots.filter((bot) => bot.team === actor.team);
+        const lanes = [6, 12, 9];
+        actor.x = actor.team === 'blue' ? 3 : 21;
+        actor.z = actor === this.player ? 9 : lanes[teammates.indexOf(actor) % lanes.length];
+        actor.jail = 0;
+        actor.vx = 0;
+        actor.vz = 0;
+        actor.route = null;
+        actor.mark = null;
+        actor.markUntil = 0;
+        actor.protectedUntil = this.clock + 1.5;
+    }
+
+    activeBots() {
+        if (this.blocked) return [];
+        return this.teamMode ? this.bots : this.bots.slice(0, 1);
+    }
+
+    updatePlayer(dt) {
+        const player = this.player;
+        if (player.jail > 0) return;
+        const held = new Set([...this.keys, ...this.held.values()]);
+        const horizontal = Number(held.has('right')) - Number(held.has('left'));
+        const vertical = Number(held.has('down')) - Number(held.has('up'));
+        const dx = horizontal + vertical;
+        const dz = vertical - horizontal;
+        const length = Math.hypot(dx, dz) || 1;
+        const speed = this.carrying ? 4.1 : 5;
+        const x = player.x;
+        const z = player.z;
+        this.move(player, dx / length * dt * speed, dz / length * dt * speed);
+        player.vx = dt > 0 ? (player.x - x) / dt : 0;
+        player.vz = dt > 0 ? (player.z - z) / dt : 0;
+    }
+
+    resolveTags(bots) {
+        const blue = [this.player, ...bots.filter((bot) => bot.team === 'blue')];
+        const red = bots.filter((bot) => bot.team === 'red');
+        blue.forEach((friend) => {
+            red.forEach((opponent) => {
+                if (friend.jail > 0 || opponent.jail > 0) return;
+                if (friend.protectedUntil > this.clock || opponent.protectedUntil > this.clock) return;
+                if (Math.hypot(friend.x - opponent.x, friend.z - opponent.z) >= .9) return;
+                if (friend.x > 12 && opponent.x > 12) {
+                    this.sendToJail(friend);
+                    if (friend === this.player) this.notice('Tagged! Auto-respawn in 4 seconds. No story progress lost.');
+                } else if (friend.x < 12 && opponent.x < 12) {
+                    this.sendToJail(opponent);
+                    if (friend === this.player) this.notice('You tagged a red player in blue territory.');
+                }
+            });
+        });
+    }
+
+    updateFlags(runner) {
+        const player = this.player;
+        if (player.jail <= 0) {
+            if (!this.carrying && Math.hypot(player.x - 21, player.z - 9) < 1.1) {
+                this.carrying = true;
+                this.notice('Red flag collected! You move slower while carrying. Find a way home.');
+            }
+            if (this.carrying && Math.hypot(player.x - 3, player.z - 9) < 1.2) {
+                this.score('blue');
+                return;
+            }
+        }
+        if (!runner || runner.jail > 0) return;
+        if (!this.blueStolen && Math.hypot(runner.x - 3, runner.z - 9) < 1.1) {
+            this.blueStolen = true;
+            this.notice('Red stole your flag! Tag the carrier in blue territory to return it.');
+        }
+        if (this.blueStolen && Math.hypot(runner.x - 21, runner.z - 9) < 1.2) this.score('red');
+    }
+
+    score(team) {
+        this.scores[team]++;
+        document.getElementById(team === 'blue' ? 'blueScore' : 'redScore').textContent = String(this.scores[team]);
+        this.carrying = false;
+        this.blueStolen = false;
+        [this.player, ...this.bots].forEach((actor) => this.respawn(actor));
+        this.notice(`${team === 'blue' ? 'BLUE' : 'RED'} WINS THE ROUND! Flag captured. Score updated.`);
+        this.canvas.dispatchEvent(new CustomEvent('ctf:round-end', { detail: { winner: team } }));
+    }
+
+    update(dt) {
+        this.clock += dt;
+        const player = this.player;
+        const bots = this.activeBots();
+        const runner = bots.find((bot) => bot.team === 'red');
+        for (const actor of [player, ...bots]) {
+            if (actor.jail <= 0) continue;
+            actor.jail -= dt;
+            if (actor.jail <= 0) this.respawn(actor);
+        }
+        this.updatePlayer(dt);
+        bots.forEach((bot) => this.moveBot(bot, bots, runner, dt));
+        this.resolveTags(bots);
+        bots.forEach((bot) => {
+            if (bot.team === 'blue' && player.jail > 0 && Math.hypot(bot.x - player.x, bot.z - player.z) < 1.2) {
+                if (bot.jail > 0) return;
+                this.respawn(player);
+                this.notice('A teammate rescued you. Back to blue base!');
+            }
+        });
+        this.updateFlags(runner);
+        if (this.clock > this.noticeUntil) {
+            let text = this.carrying ? 'You have the flag! Return to the blue base on the left.' : 'Take the red flag on the right back to the blue base.';
+            if (this.blueStolen && !this.carrying) text = 'Red has your flag! Tag the carrier on your side before they get home.';
+            if (player.jail > 0) text = `Tagged / respawning in ${Math.ceil(player.jail)} seconds.`;
+            if (this.status.textContent !== text) this.status.textContent = text;
+        }
+    }
+
+    draw() {
+        const ctx = this.ctx;
+        ctx.clearRect(0, 0, this.width, this.height);
+        ctx.fillStyle = '#b2dce7';
+        ctx.fillRect(0, 0, this.width, this.height);
+        this.box(0, 0, 24, 18, .5, ['#79a760', '#536c49', '#425c3b'], -.5);
+        for (let x = 0; x < 24; x++) {
+            for (let z = 0; z < 18; z++) {
+                const color = x === 11 || x === 12 ? '#c8b796' : (x + z) % 2 ? '#7baa64' : '#81af69';
+                this.polygon([this.project(x, z), this.project(x + 1, z), this.project(x + 1, z + 1), this.project(x, z + 1)], color);
+            }
+        }
+        this.box(1.7, 7.7, 2.6, 2.6, .12, ['#70b7e5', '#367aaf', '#255d87']);
+        this.box(19.7, 7.7, 2.6, 2.6, .12, ['#ec8a70', '#b84136', '#8a302b']);
+        this.box(3.5, 14.8, 3, 2, .08, ['#a1a7aa', '#6b7278', '#555e67']);
+        this.box(17.5, 14.8, 3, 2, .08, ['#a1a7aa', '#6b7278', '#555e67']);
+        this.label('BLUE BASE', 3, 6.8, .2, '#255d87');
+        this.label('RED BASE', 21, 6.8, .2, '#8a302b');
+        const objects = this.walls.map((wall) => ({
+            depth: wall.x + wall.z + (wall.w + wall.d) / 2,
+            draw: () => this.box(wall.x, wall.z, wall.w, wall.d, wall.h, ['#d6bd91', '#a88d66', '#8b7154'])
+        }));
+        [[2, 2], [4, 3], [20, 2], [22, 4], [9, 16], [14, 16]].forEach(([x, z]) => {
+            objects.push({ depth: x + z, draw: () => {
+                this.box(x, z, .4, .4, 1.1, ['#9a7354', '#745337', '#523b2b']);
+                this.box(x - .5, z - .5, 1.4, 1.4, 1.6, ['#507f4c', '#3e643e', '#305135'], 1);
+            } });
+        });
+        if (!this.carrying) objects.push({ depth: 30, draw: () => this.flag(21, 9, '#d45244') });
+        if (!this.blueStolen) objects.push({ depth: 12, draw: () => this.flag(3, 9, '#367aaf') });
+        const actors = new Set([this.player, ...this.activeBots()]);
+        if (this.speaker) actors.add(this.speaker);
+        actors.forEach((actor) => objects.push({ depth: actor.x + actor.z, draw: () => this.avatar(actor) }));
+        objects.sort((a, b) => a.depth - b.depth).forEach((object) => object.draw());
+        this.positionMessage();
+    }
+
+    frame(time) {
+        const dt = Math.min((time - this.lastFrame) / 1000, .04);
+        this.lastFrame = time;
+        const active = !this.paused && !this.replyPaused && !document.hidden && !document.querySelector('dialog[open]');
+        if (active) this.update(dt);
+        if (!document.hidden) this.draw();
+        requestAnimationFrame((next) => this.frame(next));
+    }
+}
