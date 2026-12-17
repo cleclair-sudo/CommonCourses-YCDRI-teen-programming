@@ -613,6 +613,13 @@ $('resultButton').addEventListener('click', () => {
     modalAction();
 });
 $('backButton').addEventListener('click', showInbox);
+
+window.CommonCourseGameText?.register('funny_photo', 'messages', {
+    story,
+    photo,
+    groupPhoto
+});
+
 showThread('Alex');
 paintAlex();
 $('startButton').focus();

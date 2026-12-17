@@ -324,3 +324,9 @@ const SC_ENDINGS = {
         detail: 'Stop replying and tell a trusted adult what happened. Save relevant messages before blocking/reporting with their help. If the first adult is not helpful, try another trusted adult. You do not have to wait for a threat, and you are not in trouble for asking for support.'
     }
 };
+
+window.CommonCourseGameText?.register('survival_chat', 'survival', {
+    SC_TIPS,
+    SC_STORY,
+    SC_ENDINGS
+});

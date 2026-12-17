@@ -45,7 +45,7 @@
                     <summary>Notes &amp; controls <span id="noteBadge" hidden>/ new learning note</span></summary>
                     <p class="ctf-kicker" id="chapter"></p>
                     <p class="ctf-note" id="note" hidden></p>
-                    <p class="ctf-controls">WASD / arrows or hold the direction buttons. You are <strong>@eggyfried</strong>, wearing a gold crown. The match pauses while a story choice is waiting and resumes when you respond, unless you have left the game. Messages appear above the speakers; response buttons sit inside the arena, just above this blue panel. Skilled opponents defend, intercept, and steal your flag. Both sides move slower when carrying a flag. Avoid red players in red territory; tag the flag carrier on your side to return your flag. Focus the arena and press Space to free a nearby jailed teammate. A SAFE label means brief respawn protection. First capture wins the round. The opening conversation waits for a real result; either side winning continues the story. You can leave and get help at any time.</p>
+                    <p class="ctf-controls">WASD / arrows or hold the direction buttons. You are <strong>@eggyfried</strong>, wearing a gold crown. The match pauses while a story choice is waiting and resumes when you respond, unless you have left the game. Messages appear above the speakers; response buttons sit inside the arena, just above this blue panel. Skilled opponents defend, intercept, and steal your flag. Both sides move slower when carrying a flag. Avoid red players in red territory; tag the flag carrier on your side to return your flag. Focus the arena and press Space to free a nearby jailed teammate. A SAFE label means brief respawn protection. The story opens after the first fictional round; the scoreboard tracks the separate practice arena. You can leave and get help at any time.</p>
                     <p class="ctf-fine">Fictional players only. Not connected to or affiliated with Roblox. All replies stay in this page.</p>
                 </details>
             </section>
@@ -74,6 +74,10 @@
 </main>
 {% endblock %}
 {% block extra_js %}
+{% if game_editor_enabled %}
+<script src="{{ url_for('plugin_game_editor.static', filename='game-text.js') }}"></script>
+<script src="{{ url_for('plugin_game_editor.text_script', plugin_id=course.id) }}"></script>
+{% endif %}
 <script src="{{ url_for('.static', filename='arena/story.js') }}"></script>
 <script src="{{ url_for('.static', filename='arena/world.js') }}"></script>
 <script src="{{ url_for('.static', filename='arena/arena.js') }}"></script>

@@ -1071,4 +1071,14 @@ $('feed').addEventListener('touchend', (event) => {
     touchStart = undefined;
     if (distance > 70) nextPost();
 }, { passive: true });
+
+window.CommonCourseGameText?.register('cyberbullying_accountability', 'phone', {
+    adventure,
+    endings,
+    actionNames,
+    actionHints,
+    pathLabels,
+    feedTopics
+});
+
 reset();

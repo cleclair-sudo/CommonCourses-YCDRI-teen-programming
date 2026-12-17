@@ -17,24 +17,8 @@ const CTF_STORY = {
     welcome: {
         chapter: '01 / YOUR FIRST SERVER',
         title: 'A new computer. A new game.',
-        context: 'You finally got a computer for your birthday. You join Capture the Flag as @eggyfried against @Bluemymind. The round is live: the first flag capture wins. Take the red flag back to your blue base, or defend your flag from the other player. The conversation continues after someone actually scores. You can leave and get help at any time.',
-        messages: [['Server', 'First capture wins the round. Take the red flag back to the blue base. WASD or arrows to move.'], ['Bluemymind', 'ready? come get the flag']],
+        context: 'You finally got a computer for your birthday and join a Capture the Flag game as @eggyfried. Only one other player joins: @Bluemymind. The game starts, and he wins the first round.',
         mode: 'duel',
-        waitForRound: true,
-        choices: []
-    },
-    roundWon: {
-        chapter: '01 / ROUND WON',
-        title: 'You captured the flag.',
-        context: 'You brought the red flag back to your blue base and won the round. The blue score has increased. The match is paused while you decide whether to play again.',
-        messages: [['Bluemymind', 'gg. you got that one. another round?']],
-        choices: [ctfChoice('Play again', 'rematch')]
-    },
-    roundLost: {
-        chapter: '01 / ROUND LOST',
-        title: '@Bluemymind captured your flag.',
-        context: '@Bluemymind brought your blue flag back to the red base and won the round. The red score has increased. You can try another round without having to win to continue the program.',
-        messages: [['Bluemymind', 'got your flag. another round?']],
         choices: [ctfChoice('Play again', 'rematch')]
     },
     rematch: {
@@ -73,7 +57,7 @@ const CTF_STORY = {
         context: 'They dismiss your request to stop. You feel embarrassed and upset.',
         messages: [['Bluemymind', 'it was just a joke. play better if you do not want comments']],
         choices: [
-            ctfChoice('Log off', 'break', CTF_NOTES.leave),
+            ctfChoice('Log off', 'breakEnd', CTF_NOTES.leave),
             ctfChoice('Apologize and keep playing', 'apology', CTF_NOTES.apology, 'Sorry, I guess I was being dramatic.'),
             ctfChoice('Tell them off', 'escalation', CTF_NOTES.retaliation, 'You are being mean. Stop.'),
             ctfChoice('Block them', 'blocked', CTF_NOTES.block)
@@ -99,7 +83,7 @@ const CTF_STORY = {
         choices: [
             ctfChoice('Ignore them and continue to play', 'jail'),
             ctfChoice('Jokingly ask them to knock it off', 'teamHint', '', 'Aha, not too much on your teammate.'),
-            ctfChoice('Tell them it bothers you and ask them to stop', 'teamBoundary', CTF_NOTES.boundary, 'The jokes are getting old. Please stop.')
+            ctfChoice('Tell them it bothers you and ask them to stop', 'embarrassed', CTF_NOTES.boundary, 'The jokes are getting old. Please stop.')
         ]
     },
     teamHint: {
@@ -108,7 +92,7 @@ const CTF_STORY = {
         context: 'Others echo @Bluemymind instead of letting the joke go.',
         messages: [['Bluemymind', 'not our fault you are awful'], ['SammyP', 'yeah lol']],
         choices: [
-            ctfChoice('Send a joking reply back', 'humor', CTF_NOTES.humor, 'I am sobbing.'),
+            ctfChoice('Send a joking reply back', 'teamHumor', CTF_NOTES.humor, 'I am sobbing.'),
             ctfChoice('Explain that you are a newbie', 'embarrassed', CTF_NOTES.boundary, 'I am still learning the controls.'),
             ctfChoice('Keep playing', 'jail')
         ]
@@ -116,10 +100,10 @@ const CTF_STORY = {
     embarrassed: {
         chapter: '02 / NOTHING TO PROVE',
         title: 'You feel more embarrassed.',
-        context: 'Explaining that you are new does not stop the comments. You started playing to have fun, not to feel bad.',
+        context: 'You tell them you are new and ask them to stop. Their responses leave you feeling more embarrassed. You started playing to have fun, not to feel bad.',
         messages: [['SammyP', 'we can tell you are new']],
         choices: [
-            ctfChoice('Log off and take a break', 'break', CTF_NOTES.leave),
+            ctfChoice('Log off and take a break', 'breakAgain', CTF_NOTES.leave),
             ctfChoice('Keep playing', 'jail')
         ]
     },
@@ -129,10 +113,11 @@ const CTF_STORY = {
         context: 'The other players dismiss your feelings and keep piling on. That does not make your feelings invalid.',
         messages: [['SammyP', 'it was just a joke. you are so sensitive'], ['Bluemymind', 'play better then']],
         choices: [
-            ctfChoice('Log off', 'break', CTF_NOTES.leave),
+            ctfChoice('Log off', 'breakEnd', CTF_NOTES.leave),
             ctfChoice('Apologize and keep playing', 'apology', CTF_NOTES.apology, 'Sorry for making a big deal out of it.'),
             ctfChoice('Tell them off', 'escalation', CTF_NOTES.retaliation, 'You need to stop treating me like this.'),
-            ctfChoice('Do not respond and keep playing', 'jail')
+            ctfChoice('Block them', 'blocked', CTF_NOTES.block),
+            ctfChoice('Do not respond and keep playing', 'respawn')
         ]
     },
     jail: {
@@ -153,8 +138,7 @@ const CTF_STORY = {
         effect: 'release',
         messages: [['Bluemymind', 'whoops, missed it. follow me']],
         choices: [
-            ctfChoice('Follow them', 'ambush'),
-            ctfChoice('Go the other way', 'grief', CTF_NOTES.grief)
+            ctfChoice('Follow them', 'ambush')
         ]
     },
     jailComment: {
@@ -164,7 +148,7 @@ const CTF_STORY = {
         messages: [['SammyP', 'blue is doing better with eggyfried in jail'], ['Bluemymind', 'remember, no jokes or they will cry']],
         choices: [
             ctfChoice('Ignore the message', 'respawn'),
-            ctfChoice('Send a joking reply', 'humor', CTF_NOTES.humor, 'I am sobbing.'),
+            ctfChoice('Send a joking reply', 'teamHumor', CTF_NOTES.humor, 'I am sobbing.'),
             ctfChoice('Defend yourself', 'teamBoundary', CTF_NOTES.boundary, 'I already asked you to stop.')
         ]
     },
@@ -174,7 +158,7 @@ const CTF_STORY = {
         context: 'Your jail window ends. You see your blue teammates waiting by the woods.',
         effect: 'release',
         choices: [
-            ctfChoice('Follow them', 'ambush'),
+            ctfChoice('Follow them', 'secondAmbush'),
             ctfChoice('Go the other way', 'grief', CTF_NOTES.grief)
         ]
     },
@@ -186,7 +170,7 @@ const CTF_STORY = {
         messages: [['You', 'Watch out, red nearby!']],
         choices: [
             ctfChoice('Ask the blue team for a rescue', 'secondInvite', '', 'Can you help me out?'),
-            ctfChoice('Wait out the jail window', 'secondInvite')
+            ctfChoice('Wait out the jail window', 'jailComment')
         ]
     },
     secondInvite: {
@@ -196,8 +180,19 @@ const CTF_STORY = {
         effect: 'release',
         messages: [['frizzB67', 'sorry, busy'], ['Bluemymind', 'gotta wait it out']],
         choices: [
-            ctfChoice('Follow them again', 'grief', CTF_NOTES.grief),
+            ctfChoice('Follow them again', 'secondAmbush', CTF_NOTES.grief),
             ctfChoice('Go the other way', 'grief', CTF_NOTES.grief)
+        ]
+    },
+    secondAmbush: {
+        chapter: '03 / RECOGNIZING GRIEFING',
+        title: 'They leave you to be captured again.',
+        context: 'You follow your teammates into the woods again. Red players surround you, and the blue teammates leave you to be captured. After the second ambush, you are convinced they are setting you up.',
+        effect: 'ambush',
+        choices: [
+            ctfChoice('Block them', 'blocked', CTF_NOTES.block),
+            ctfChoice('Call them out', 'escalation', CTF_NOTES.retaliation, 'You are setting me up on purpose. Stop.'),
+            ctfChoice('Log off', 'break', CTF_NOTES.leave)
         ]
     },
     grief: {
@@ -236,8 +231,7 @@ const CTF_STORY = {
         title: 'You did not cause this.',
         context: 'Apologizing might feel like a way to make the conflict disappear, but it does not mean the comments stop hurting. The people making the comments are responsible for their behavior.',
         choices: [
-            ctfChoice('Return to the safety options', 'safety'),
-            ctfChoice('Keep playing without responding', 'jail')
+            ctfChoice('Go back to the options', 'returnOptions')
         ]
     },
     humor: {
@@ -246,18 +240,16 @@ const CTF_STORY = {
         context: 'A player laughs at your reply and the conversation shifts away from your mistakes. You get some space to learn the controls. Humor happened to help this time; it is not your responsibility to entertain people into treating you well.',
         messages: [['Bluemymind', 'wait, okay, that was funny']],
         choices: [
-            ctfChoice('Finish with a reflection', 'finishHumor'),
-            ctfChoice('Try the larger team game', 'team')
+            ctfChoice('Finish with a reflection', 'finishHumor')
         ]
     },
-    safety: {
-        chapter: 'REFLECT / YOUR NEXT MOVE',
-        title: 'Choose what helps you.',
-        context: 'You do not have to wait for things to get extreme to use safety tools. Combining actions can help more than using just one.',
+    teamHumor: {
+        chapter: 'REFLECT / A CHANGE IN TONE',
+        title: 'The conversation moves on.',
+        context: 'SammyP laughs at your reply and the conversation shifts away from your mistakes. You get some space to learn the controls. Humor happened to help this time; it is not your responsibility to entertain people into treating you well.',
+        messages: [['SammyP', 'wait, okay, that was funny']],
         choices: [
-            ctfChoice('Block the players', 'blocked', CTF_NOTES.block),
-            ctfChoice('Report the harassment', 'reported', CTF_NOTES.report),
-            ctfChoice('Leave and take a break', 'break', CTF_NOTES.leave)
+            ctfChoice('Finish with a reflection', 'finishHumor')
         ]
     },
     blocked: {
@@ -266,9 +258,7 @@ const CTF_STORY = {
         context: 'The fictional players and their messages are now hidden. The practice arena continues, but blocking by itself does not end a real match or guarantee that harassment cannot happen again. What else would you pair with it?',
         effect: 'block',
         choices: [
-            ctfChoice('Also report what happened', 'reported', CTF_NOTES.report),
-            ctfChoice('Leave and take a break', 'break', CTF_NOTES.leave),
-            ctfChoice('Finish and plan a safer next session', 'finishSafety')
+            ctfChoice('Go back to the options', 'returnOptions')
         ]
     },
     reported: {
@@ -277,9 +267,7 @@ const CTF_STORY = {
         context: 'In a real game, use Report to identify the relevant player, messages, and behavior. This local practice action is not sent to any platform, and it does not remove the players. What would help you in the moment?',
         effect: 'report',
         choices: [
-            ctfChoice('Also block the players', 'blocked', CTF_NOTES.block),
-            ctfChoice('Leave and get support', 'break', CTF_NOTES.leave),
-            ctfChoice('Finish with a safety plan', 'finishSafety')
+            ctfChoice('Go back to the options', 'returnOptions')
         ]
     },
     break: {
@@ -288,21 +276,47 @@ const CTF_STORY = {
         context: 'The arena is paused. You noticed that the game was not fun and gave yourself space. You can talk to a trusted adult and keep evidence privately when safe. Your friends should respect a request to stop, too.',
         effect: 'pause',
         choices: [
-            ctfChoice('Pair leaving with blocking', 'blocked', CTF_NOTES.block),
-            ctfChoice('Pair leaving with reporting', 'reported', CTF_NOTES.report),
+            ctfChoice('Go back to the options', 'returnOptions')
+        ]
+    },
+    breakEnd: {
+        chapter: 'SAFETY TOOL / TAKE A BREAK',
+        title: 'You stepped away.',
+        context: 'You noticed that the game was not fun and gave yourself space. Taking a break can help when people are not respecting your boundaries.',
+        effect: 'pause',
+        choices: [
+            ctfChoice('Finish and plan a safer next session', 'finishSafety')
+        ]
+    },
+    breakAgain: {
+        chapter: 'SAFETY TOOL / TAKE A BREAK',
+        title: 'You stepped away.',
+        context: 'You noticed that the game was not fun and gave yourself space. Would you like to try playing again?',
+        effect: 'pause',
+        choices: [
             ctfChoice('Try again the next day', 'nextDay'),
+            ctfChoice('Finish and plan a safer next session', 'finishSafety')
+        ]
+    },
+    blockedNextDay: {
+        chapter: 'SAFETY TOOL / BLOCK',
+        title: 'Blocked in this practice session.',
+        context: 'The fictional players and their messages are now hidden. On real platforms, blocking can limit contact, but it does not guarantee that you will never encounter someone again.',
+        effect: 'block',
+        choices: [
             ctfChoice('Finish and plan a safer next session', 'finishSafety')
         ]
     },
     nextDay: {
         chapter: '05 / THE NEXT DAY',
         title: 'A familiar username.',
-        context: 'You log in for another session and notice @SammyP in a lobby again. This is a new fictional server; a block is not a guarantee of never seeing someone again.',
+        context: 'You log in the next day, play a few games, and start feeling more confident. After your team wins, you notice @SammyP from the previous session. This feels like the same situation happening again. What do you do?',
         effect: 'newDay',
+        mode: 'team',
         choices: [
-            ctfChoice('Block them in this server', 'blocked', CTF_NOTES.block),
+            ctfChoice('Block them in this server', 'blockedNextDay', CTF_NOTES.block),
             ctfChoice('Log off and try a different game', 'finishDifferent', CTF_NOTES.leave),
-            ctfChoice('Keep playing', 'team')
+            ctfChoice('Keep playing', 'jail')
         ]
     }
 };
@@ -312,3 +326,9 @@ const CTF_ENDINGS = {
     finishSafety: ['Your safety is not a scoreboard', 'For your next session, consider playing with friends you know, reviewing privacy and chat settings with a trusted adult, or using a private server when available. You never owe strangers another round.'],
     finishDifferent: ['A different game is a valid choice', 'Recognizing a situation you do not want to repeat is a useful skill. Choose an experience and people that let you have fun without being targeted.']
 };
+
+window.CommonCourseGameText?.register('capture_the_flag', 'arena', {
+    CTF_NOTES,
+    CTF_STORY,
+    CTF_ENDINGS
+});

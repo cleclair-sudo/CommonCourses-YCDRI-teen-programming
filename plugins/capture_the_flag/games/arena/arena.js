@@ -5,6 +5,7 @@
     const world = new CtfWorld($('world'), $('objective'));
     const finish = $('finish');
     const history = $('history');
+    const reflections = ['blocked', 'reported', 'break', 'apology'];
     let currentId = 'welcome';
     let step = 0;
     let ended = false;
@@ -14,6 +15,7 @@
     let saving = false;
     let latestNote = '';
     let pending = false;
+    let returnPoint = null;
     let storyTimer = null;
     let queuedAction = null;
     let remaining = 0;
@@ -55,7 +57,7 @@
     }
 
     function setPending(value) {
-        pending = value || Boolean(CTF_STORY[currentId].waitForRound);
+        pending = value;
         world.setReplyPaused(!pending);
         $('responsePanel').hidden = pending;
         $('flowStatus').textContent = pending ? 'Conversation in progress...' : 'Match paused / choose your response';
@@ -127,6 +129,20 @@
         if (choice.reply) message('You', choice.reply);
         latestNote = choice.note || '';
         if (latestNote) log('Learning note', latestNote);
+        if (choice.next === 'returnOptions') {
+            if (!returnPoint) throw new Error('No earlier options to return to.');
+            world.paused = returnPoint.worldPaused;
+            const target = returnPoint.scene;
+            returnPoint = null;
+            showScene(target);
+            return;
+        }
+        if (reflections.includes(choice.next) && !reflections.includes(currentId)) {
+            returnPoint = {
+                scene: currentId,
+                worldPaused: world.paused
+            };
+        }
         const advance = () => {
             if (Object.hasOwn(CTF_ENDINGS, choice.next)) endStory(choice.next);
             else showScene(choice.next);
@@ -154,7 +170,11 @@
             reported = true;
             message('Server', 'Practice report noted locally. Nothing was sent to Roblox or any other platform.');
         }
-        if (scene.effect === 'newDay') blocked = false;
+        if (scene.effect === 'newDay') {
+            blocked = false;
+            reported = false;
+            returnPoint = null;
+        }
         $('chapter').textContent = scene.chapter;
         $('sceneTitle').textContent = scene.title;
         $('context').textContent = scene.context;
@@ -227,13 +247,12 @@
         if (ended) return;
         const winner = event.detail.winner;
         log('Round result', `${winner === 'blue' ? 'Blue' : 'Red'} won with a flag capture. Score: Blue ${world.scores.blue}, Red ${world.scores.red}.`);
-        if (currentId === 'welcome') showScene(winner === 'blue' ? 'roundWon' : 'roundLost');
     });
     $('leave').addEventListener('click', () => {
         if (ended) return;
         latestNote = CTF_NOTES.leave;
         log('Leave & get help', latestNote);
-        showScene('break');
+        showScene('breakEnd');
     });
     $('historyButton').addEventListener('click', () => {
         world.stop();
@@ -254,6 +273,7 @@
         ended = false;
         blocked = false;
         reported = false;
+        returnPoint = null;
         latestNote = '';
         step = 0;
         cancelStoryTimer();

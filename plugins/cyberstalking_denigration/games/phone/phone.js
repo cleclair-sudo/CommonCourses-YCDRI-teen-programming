@@ -1959,4 +1959,19 @@ sheet.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') closePanel();
 });
 
+window.CommonCourseGameText?.register('cyberstalking_denigration', 'phone', {
+    storyText,
+    classmateStory,
+    storyLabels,
+    popupLines,
+    postText,
+    stockPosts,
+    commentText,
+    starComments,
+    adventure,
+    endings,
+    actionNames,
+    actionHints
+});
+
 reset();

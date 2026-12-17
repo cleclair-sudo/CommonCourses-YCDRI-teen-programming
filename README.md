@@ -1,6 +1,6 @@
-# CommonCourses
+# Interactive Education on CT
 
-An interactive educational platform for teaching about topics with a modern plugin system for easy course creation. Plugins can be developed with Python, Javascript & HTMl (leaving for no educational limitations.)
+An interactive educational platform for teaching about AI, with a modern plugin system for easy course creation.
 
 ## Overview
 
@@ -41,25 +41,18 @@ It's incredibly simple:
 
 For detailed instructions, see [QUICKSTART.md](QUICKSTART.md).
 
-## Platform Configuration
-
-Platform branding and theme defaults are set in `plugins/config.json`. To create it, copy `plugins/config.example.json`; if the local file is absent, the app uses the example automatically.
-
-```bash
-cp plugins/config.example.json plugins/config.json
-```
-
-`plugins/config.json` is ignored by Git, keeping local settings separate from base-code updates. Restart the app after editing it. See [CONFIG.md](CONFIG.md) for all available settings.
-
 ## Courses
 
 Currently included:
 
 - **Not Open To AI: Avoiding & Disabling** - Understand AI limitations and when (and how) to turn it off
-- **Open to AI: Risks, Benefits, Community Impact & Self Assessment** - Resource simulator, data center city sim, and a personal AI self-assessment
-- **Platform Development Basics** - Learn how the platform works and how to build, run, and share course plugins
+- **Open to AI: Risks, Benefits, Community Impact & Self Assessment** - Resource simulator, data center city sim, personal AI self-assessment, and activities for asking questions and checking answers. Ask about laptop help, McArthur Library Tech Help, or fun facts in prepared conversations; each includes an intentionally wrong answer that is corrected at the end. The practice activities do not use a live AI service.
 
 All courses are in the `plugins/` directory.
+
+The phone, computer, and hidden-AI simulations can be navigated with Tab and activated with Enter or Space. The phone activity runs on a laptop and does not require a phone. The city simulation shows one fictional resident message at a time and summarizes the effects of each choice. Its values are illustrative, its research links describe real examples, and its ten-minute clock continues during pauses and decisions.
+
+Both pathways include the Maine scam-spotting simulation. Each scenario starts with a notification on a practice iPhone, where players use simulated apps and pop-ups to handle fictional texts, emails, social messages, calls, and mail. Each scenario explains how AI could be used, while noting that scams can happen without it. Optional hints point to warning signs, and simulated government pages let players practice checking independently. The simulation makes no real calls or payments, sends no messages, and asks players not to enter personal information; course progress is saved when the activity is finished.
 
 ## Plugin System
 
@@ -83,9 +76,12 @@ The platform uses an auto-discovery plugin system:
 
 - [QUICKSTART.md](QUICKSTART.md) - 30-second guide to creating your first course
 - [PLUGINS.md](PLUGINS.md) - Complete plugin development reference
-- [CONFIG.md](CONFIG.md) - Platform branding and theme settings
-- [STARTUP.md](STARTUP.md) - Starting and running the app
+- [ADMIN.md](ADMIN.md) - The `/admin` dashboard (rename/reorder/recolor courses, site text, login)
 - [ARCHITECTURE.md](ARCHITECTURE.md) - Technical deep dive
+
+## Admin Panel
+
+Go to `http://localhost:5000/admin` and sign in with `admin` / `admin` (change it on the Account tab - the dashboard will nag you until you do). From there you can rename courses, drag them into a new order, pick colors/icons, hide courses, rename/reorder modules, edit the homepage text and theme, and hot-reload plugin course data. See [ADMIN.md](ADMIN.md).
 
 ## Project Structure
 
@@ -97,15 +93,20 @@ The platform uses an auto-discovery plugin system:
 ├── core/                       # BUILT-IN - the platform itself
 │   ├── plugin_base.py          # Base class for plugins
 │   ├── plugin_loader.py        # Finds + loads plugins/<name>/course.py
-│   ├── templates/              # base, homepage, course page
+│   ├── admin.py                # /admin routes + json api
+│   ├── store.py                # Saves admin login, course overrides, site config
+│   ├── templates/              # base, homepage, course page, admin/
 │   └── static/                 # css/js for those pages
+│
+├── data/                       # Created on first run (Git-ignored)
+│   ├── admin.json              # Hashed login + session secret
+│   └── overrides.json          # Course renames, order, colors, hidden flags
 │
 └── plugins/                    # PLUGINS - one folder per course
     ├── config.example.json     # Default platform settings
     ├── config.json             # Optional local settings (Git-ignored; copy the example)
     ├── _template/course.py     # Copy this folder to make a new course
     ├── disabling_ai/course.py
-    ├── platform_development/course.py
     └── using_ai_safely/
         ├── course.py
         └── games/mayor/        # Data center city sim (html, js, css)

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Game editor login{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+{% endblock %}
+
+{% block content %}
+<main class="adm-login-wrap">
+    <form class="adm-login" id="editorLogin" method="post" action="{{ url_for('admin.login') }}">
+        <h1>Admin login</h1>
+        <p class="adm-muted">Sign in to edit {{ course.title }}.</p>
+        <div class="adm-alert adm-alert-err" id="loginError" role="alert" hidden></div>
+        <label>Username <input name="username" autocomplete="username" required autofocus></label>
+        <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+        <button class="btn btn-primary" type="submit">Sign in</button>
+        <a class="adm-back" href="{{ url_for('course', course_id=course.id) }}">Back to course</a>
+    </form>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('plugin_game_editor.static', filename='login.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Game text editor{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+<link rel="stylesheet" href="{{ url_for('plugin_game_editor.static', filename='game-text.css') }}">
+{% endblock %}
+
+{% block content %}
+<header class="adm-top">
+    <div class="adm-brand">{{ course.title }} · Game text</div>
+    <div class="adm-top-right">
+        <a class="btn btn-secondary btn-small" href="{{ url_for('course', course_id=course.id) }}">Back to course</a>
+        <a class="btn btn-secondary btn-small" href="/admin">Back to admin</a>
+        <form method="post" action="{{ url_for('admin.logout') }}">
+            <button class="btn btn-secondary btn-small" type="submit">Log out ({{ username }})</button>
+        </form>
+    </div>
+</header>
+
+<main class="gt-main">
+    <header class="gt-intro">
+        <h1>Edit {{ course.title }}</h1>
+        <p>Pick a scene. Choices show their destinations, so you can follow each branch. Only existing text fields are editable.</p>
+    </header>
+
+    <section class="gt-toolbar" aria-label="Choose a game">
+        <label{% if games|length == 1 %} hidden{% endif %}>
+            Game
+            <select id="gameSelect"></select>
+        </label>
+        <label class="gt-search">
+            Find a scene or text group
+            <input id="sceneSearch" type="search" placeholder="Search by scene name or ID">
+        </label>
+    </section>
+
+    <div class="gt-layout">
+        <nav class="gt-nav" aria-label="Game scenes" id="sceneNav"></nav>
+        <section class="gt-workspace">
+            <header class="gt-scene-head">
+                <div>
+                    <p class="gt-kicker" id="sceneGroup"></p>
+                    <h2 id="sceneTitle">Choose a game</h2>
+                </div>
+                <button class="btn btn-secondary btn-small" type="button" id="resetSection" disabled>Reset this section</button>
+            </header>
+            <section class="gt-branches" id="branchList" hidden aria-label="Choices and destinations"></section>
+            <div class="gt-fields" id="textFields">
+                <p class="gt-empty">Select a game to load its text.</p>
+            </div>
+        </section>
+    </div>
+
+    <footer class="gt-actions">
+        <span id="saveStatus" role="status" aria-live="polite"></span>
+        <button class="btn btn-secondary" type="button" id="resetGame" disabled>Reset all game text</button>
+        <button class="btn btn-primary" type="button" id="saveGame" disabled>Save game text</button>
+    </footer>
+</main>
+
+<iframe id="gameSource" title="Game text source" tabindex="-1"></iframe>
+<div id="toast" class="adm-toast" role="status" aria-live="polite"></div>
+{% endblock %}
+
+{% block extra_js %}
+<script>window.editorGames = {{ games | tojson }};</script>
+<script src="{{ url_for('plugin_game_editor.static', filename='game-text-admin.js') }}"></script>
+{% endblock %}

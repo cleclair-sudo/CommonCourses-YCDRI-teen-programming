@@ -488,4 +488,6 @@ $('restartButton').addEventListener('click', () => {
     renderScene('start');
 });
 
+window.CommonCourseGameText?.register('cyberbullying_webs', 'instagram', { scenes });
+
 renderScene('start');
