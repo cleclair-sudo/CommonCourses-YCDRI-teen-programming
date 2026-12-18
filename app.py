@@ -121,5 +121,8 @@ def get_progress(course_id):
     return jsonify({'completed': session['progress'].get(course_id, [])})
 
 
+loader.load_addons(app, store)
+
+
 if __name__ == '__main__':
     app.run(debug=True, port=5000)

@@ -124,7 +124,6 @@ def main():
 
     import app as commoncourse
 
-    commoncourse.app.register_blueprint(make_editor(commoncourse.store, commoncourse.loader))
     commoncourse.app.run(host=args.host, port=args.port, debug=False, use_reloader=False)
 
 

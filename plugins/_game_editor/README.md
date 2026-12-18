@@ -1,6 +1,8 @@
 # Plugin game editors
 
-Start CommonCourse through this plugin launcher so the individual editor pages are registered. On Windows, run `plugins\_game_editor\start.bat`. To use port 5001 instead, run:
+The editor starts automatically with CommonCourse whenever this plugin is installed. No separate activation or server is needed: start the app normally with `python app.py`, a Flask CLI command, or a WSGI server.
+
+The existing launcher still works. On Windows, run `plugins\_game_editor\start.bat`. To use port 5001 instead, run:
 
 ```powershell
 .\plugins\_game_editor\start.bat --port 5001
@@ -10,4 +12,4 @@ With a regular Python installation and the project dependencies installed, you c
 
 Open `/course/<plugin_id>/editor`, for example `/course/cyberbullying_webs/editor`, and sign in using the existing CommonCourse admin account. Each page edits only that plugin's games. Select a scene to see its text and branching choices; save after editing. Game text is saved in `data/game-text.json`, separately from the plugin source. Reset controls restore plugin defaults.
 
-The launcher is required for the editor and saved game text overrides. Starting the unmodified CommonCourse app directly still runs the original games without those overrides.
+The plugin's `plugin.py` startup hook registers the editor routes before requests are served. Its presence does not change the admin account or add editor-specific behavior to installations without this plugin. Restart the server after installing or updating it.
