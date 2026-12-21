@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}AI Chats{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('.static', filename='chat/chat.css', v='4') }}">
+{% endblock %}
+
+{% block content %}
+<main class="ac-page" id="aiChats" data-asset-base="{{ url_for('.static', filename='chat/') }}">
+    <header class="ac-header">
+        <div>
+            <a class="ac-back" href="{{ url_for('course', course_id=course.id) }}">&larr; Back to course</a>
+            <p class="ac-eyebrow">A COMMONCOURSE INTERACTIVE STORY</p>
+            <h1>AI Chats<span class="ac-title-dot" aria-hidden="true">.</span></h1>
+            <p class="ac-subtitle">A made-up conversation. Real consequences.</p>
+        </div>
+        <div class="ac-header-actions">
+            {% if show_toggle %}
+            <button class="ac-small-button" id="themeToggle" type="button"></button>
+            {% endif %}
+            {% if game_editor_enabled %}
+            <a class="ac-small-button" href="{{ url_for('plugin_game_editor.editor', plugin_id=course.id) }}">Game editor</a>
+            {% endif %}
+            <button class="ac-small-button" id="restartButton" type="button" disabled>Start over</button>
+        </div>
+    </header>
+
+    <p class="ac-disclaimer">Fictional practice only. All conversations are prewritten. Nothing is sent to AI, Instagram, or another person.</p>
+    <p class="ac-load-status" id="loadStatus" role="status">Loading your story...</p>
+    <button class="ac-small-button" id="reloadButton" type="button" hidden>Try loading again</button>
+
+    <div class="ac-board" id="storyBoard" hidden>
+        <aside class="ac-story-panel" aria-label="Story context" aria-live="polite">
+            <p class="ac-eyebrow">AI CHATS</p>
+            <h2>Your story so far</h2>
+            <section class="ac-timeline" aria-label="Your story timeline">
+                <ol id="pathEntries"></ol>
+            </section>
+        </aside>
+
+        <section class="ac-device" aria-label="Fictional phone">
+            <div class="ac-device-top" aria-hidden="true">
+                <span>9:41</span>
+                <span class="ac-island"></span>
+                <span>Wi-Fi &#9648;</span>
+            </div>
+            <div class="ac-app-header">
+                <span class="ac-app-back" aria-hidden="true">&#8249;</span>
+                <span class="ac-app-icon" id="appIcon" aria-hidden="true">AI</span>
+                <div>
+                    <strong id="appName">AI chat</strong>
+                    <span id="appSubtitle">A fictional conversation</span>
+                </div>
+                <span class="ac-practice-pill">PRACTICE</span>
+            </div>
+            <div class="ac-screen" id="phoneScreen" role="region" aria-label="Current story content" tabindex="0"></div>
+            <section class="ac-phone-actions" id="phoneActions" aria-labelledby="decisionTitle">
+                <h2 id="decisionTitle"></h2>
+                <p class="ac-suggestion-label" id="decisionNote">Suggested responses</p>
+                <div class="ac-choices" id="choices"></div>
+                <div class="ac-composer" id="composer" hidden>
+                    <span class="ac-composer-plus" aria-hidden="true">+</span>
+                    <label class="ac-compose-field">
+                        <span class="ac-sr-only" id="composerLabel">Simulated message</span>
+                        <textarea id="composeText" rows="1" readonly aria-labelledby="composerLabel" placeholder="Choose a suggested response"></textarea>
+                    </label>
+                    <span class="ac-send-icon" aria-hidden="true">&#8593;</span>
+                </div>
+                <p class="ac-send-status ac-sr-only" id="sendStatus" role="status" aria-live="polite"></p>
+            </section>
+            <div class="ac-instagram-nav" aria-hidden="true">
+                <span>⌂</span><span>⌕</span><span>⊞</span><span>♡</span><span>◯</span>
+            </div>
+            <div class="ac-device-bottom" aria-hidden="true"><span></span></div>
+        </section>
+
+        <section class="ac-decision-panel" id="reflectionPanel" aria-label="Reflection" hidden>
+            <p class="ac-eyebrow">YOUR STORY</p>
+            <div class="ac-completion" id="completion" hidden>
+                <h3>What to take with you</h3>
+                <ul id="takeaways"></ul>
+                <p id="progressStatus" role="status" aria-live="polite"></p>
+                <button class="ac-small-button" id="retrySave" type="button" hidden>Retry saving progress</button>
+                <div class="ac-end-actions">
+                    <button class="ac-choice" id="playAgain" type="button">Explore another path</button>
+                    <a class="ac-small-button" href="{{ url_for('course', course_id=course.id) }}">Back to course</a>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer class="ac-footer">
+        <span>Based on the supplied <em>Cyberbullying Webs (9)</em> &mdash; AI Chats flowchart.</span>
+        <details>
+            <summary>Stock photo credits</summary>
+            <p>Setting images only; the photos do not depict the fictional students.</p>
+            <ul>
+                <li>Ruins: <a href="https://www.pexels.com/photo/a-historical-building-on-the-mountain-9950574/" target="_blank" rel="noopener noreferrer">cottonbro studio / Pexels</a></li>
+                <li>Mountains: <a href="https://www.pexels.com/photo/snowy-mountain-landscape-in-karnten-austria-30560968/" target="_blank" rel="noopener noreferrer">Simon Berger / Pexels</a></li>
+                <li>Caf&eacute;: <a href="https://www.pexels.com/photo/interior-of-cafe-16817038/" target="_blank" rel="noopener noreferrer">Julia Schmidt / Pexels</a></li>
+            </ul>
+            <a href="https://www.pexels.com/license/" target="_blank" rel="noopener noreferrer">Pexels license</a>
+        </details>
+    </footer>
+
+    <dialog class="ac-dialog" id="textDialog" aria-labelledby="dialogTitle">
+        <div class="ac-dialog-heading">
+            <p class="ac-eyebrow">STORY DETAIL</p>
+            <button class="ac-small-button" id="closeDialog" type="button" aria-label="Close story detail">Close</button>
+        </div>
+        <h2 id="dialogTitle"></h2>
+        <p id="dialogDetail"></p>
+        <div class="ac-dialog-messages" id="dialogMessages"></div>
+        <button class="ac-choice" id="dialogContinue" type="button" hidden>Continue</button>
+    </dialog>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+{% if game_editor_enabled %}
+<script src="{{ url_for('plugin_game_editor.static', filename='game-text.js') }}"></script>
+<script src="{{ url_for('plugin_game_editor.text_script', plugin_id=course.id) }}"></script>
+{% endif %}
+<script id="storyData" type="application/json">{{ ai_chats_story | tojson }}</script>
+<script src="{{ url_for('.static', filename='chat/chat.js', v='4') }}"></script>
+{% endblock %}

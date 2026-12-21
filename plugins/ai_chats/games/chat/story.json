@@ -1,0 +1,767 @@
+{
+  "scenes": {
+    "start": {
+      "kind": "ai",
+      "title": "The wrong ending",
+      "tag": "YOU + AMIYAH",
+      "context": "You and your friend Amiyah just finished a three-season TV show. The main character ended up with the wrong person in the love triangle, and you are both devastated. You decide to use ChatGPT to rewrite Parker's love confession, this time to the RIGHT guy.",
+      "prompt": "Who should Parker have ended up with?",
+      "image": "ruins.jpg",
+      "imageAlt": "Stock photograph of historic stone ruins in a mountain landscape.",
+      "messages": [
+        { "from": "Amiyah", "text": "Three seasons. THREE. We need a different ending." },
+        { "from": "You", "text": "Let's ask for a rewrite. But first: who should Parker choose?" }
+      ],
+      "choices": [
+        {
+          "label": "Elijah",
+          "note": "The nerdy, golden-retriever archaeologist who has been Parker's assistant throughout the series.",
+          "reply": "Rewrite Parker's love confession to Elijah.", "to": "AI chat", "next": "elijah"
+        },
+        {
+          "label": "Theodore",
+          "note": "The moody, Robin Hood-type treasure hunter who has gone back and forth between working with and competing against Parker.",
+          "reply": "Rewrite Parker's love confession to Theodore.", "to": "AI chat", "next": "theodore"
+        }
+      ]
+    },
+    "elijah": {
+      "kind": "ai",
+      "title": "Team Elijah",
+      "tag": "FICTIONAL AI REWRITE",
+      "context": "You ask for a love confession from Parker to Elijah, the enthusiastic archaeologist who has stuck by Parker throughout the series.",
+      "prompt": "Read the rewrite, then see what happens next.",
+      "image": "ruins.jpg",
+      "imageAlt": "Stock photograph of historic stone ruins, used as the fictional show's setting.",
+      "preview": "elijah",
+      "choices": [
+        { "label": "Continue with Amiyah", "next": "rewrite_result" }
+      ]
+    },
+    "theodore": {
+      "kind": "ai",
+      "title": "Team Theodore",
+      "tag": "FICTIONAL AI REWRITE",
+      "context": "You ask for a love confession from Parker to Theodore, the rival treasure hunter who keeps returning to help, compete, or both.",
+      "prompt": "Read the rewrite, then see what happens next.",
+      "image": "mountains.jpg",
+      "imageAlt": "Stock photograph of snowy mountains, used as the fictional adventure setting.",
+      "preview": "theodore",
+      "choices": [
+        { "label": "Continue with Amiyah", "next": "rewrite_result" }
+      ]
+    },
+    "rewrite_result": {
+      "kind": "ai",
+      "title": "Funny... but not quite them",
+      "tag": "A NEW IDEA",
+      "image": "cafe.jpg",
+      "imageAlt": "Stock photograph of a cafe interior, setting the scene for a conversation with a friend.",
+      "context": "The rewrite is hilarious. It sort of sounds like the characters, but the tones are wrong, the nicknames are overly romantic, and the conversation is cringey. You try other imaginary pairings. Then Amiyah suggests a pretend conversation between you and your crush.",
+      "prompt": "Amiyah wants to try one more prompt.",
+      "messages": [
+        { "from": "Amiyah", "text": "Okay but imagine it writing a conversation with your actual crush." },
+        { "from": "You", "text": "It'd be so exaggerated." }
+      ],
+      "choices": [
+        {
+          "label": "Generate a pretend conversation",
+          "note": "You are treating it as a private joke. The person being imitated has not agreed to it.",
+          "reply": "Write a pretend conversation between me and my crush.", "to": "AI chat", "next": "crush_chat"
+        }
+      ]
+    },
+    "crush_chat": {
+      "kind": "ai",
+      "title": "A conversation that never happened",
+      "tag": "PREWRITTEN AI EXAMPLE",
+      "context": "You and Amiyah both make fake conversations with your crushes and text them to each other. Yours is with Samantha. The exaggerated, random dialogue seems funny at the time. This example is scripted for the activity; no AI request is sent.",
+      "prompt": "Look at the fake texts before moving ahead.",
+      "preview": "crush",
+      "choices": [
+        { "label": "A few days later...", "next": "posted" }
+      ]
+    },
+    "posted": {
+      "kind": "feed",
+      "title": "Your private joke is on the feed",
+      "tag": "A FEW DAYS LATER",
+      "context": "You are scrolling on Instagram when Drama of SMS, an anonymous middle-school gossip account, posts your fake conversation with Samantha. Classmates have already started commenting. The iMessage-style image shows Samantha's name, but not yours. You have no idea how the account got it.",
+      "prompt": "Only one other person had those messages.",
+      "post": {
+        "handle": "drama.of.sms",
+        "caption": "Looks like someone decided to confess their love @Samantha.James.",
+        "comments": [
+          { "from": "classmate.one", "text": "Wait, who is the other person?" },
+          { "from": "classmate.two", "text": "Samantha??? Is this real?" }
+        ]
+      },
+      "choices": [
+        {
+          "label": "Send the post to Amiyah and ask why she shared it",
+          "note": "Amiyah is the only person you sent the fake texts to. You assume she must have shared them.",
+          "reply": "Why would you send our fake texts to Drama of SMS?", "to": "Amiyah", "next": "amiyah"
+        }
+      ]
+    },
+    "amiyah": {
+      "kind": "messages",
+      "title": "Amiyah finds out what happened",
+      "tag": "MESSAGES / AMIYAH",
+      "context": "Amiyah is also freaking out. Ten minutes later, she finds out her little brother snuck into her phone. He thought the fake messages were with HER crush and submitted them to tease her.",
+      "messages": [
+        { "from": "You", "text": "Why would you send our fake texts to Drama of SMS?" },
+        { "from": "Amiyah", "text": "I DIDN'T. I have no idea how they got them." },
+        { "note": "Ten minutes later" },
+        { "from": "Amiyah", "text": "It was my little brother. He went on my phone and thought Samantha was MY crush. He sent it in to tease me. I'm so sorry." }
+      ],
+      "prompt": "What do you do about the post?",
+      "choices": [
+        {
+          "label": "DM the account asking them to take it down",
+          "note": "The post shares fake messages and makes fun of something Samantha never did. You hope it disappears before she sees it.",
+          "notice": "Taking down a false or nonconsensual post matters, even if the person has not seen it. But people may already have seen, copied, or talked about it. Removal cannot erase what everyone remembers.",
+          "reply": "This doesn't seem like something Samantha would say. Please take this down.", "to": "Drama of SMS", "next": "dm_repost"
+        },
+        {
+          "label": "Make a joking comment to cover up the situation",
+          "note": "Tag Samantha and say, \"Not our fake Dancing with the Stars love confessions being taken as real.\" You hope a joke shuts down the drama.",
+          "reply": "Not our fake Dancing with the Stars love confessions being taken as real.", "to": "Instagram comments", "next": "joke_reply"
+        },
+        {
+          "label": "Ignore it",
+          "note": "Your name is not on the image. You do not want anyone finding out you made fake texts with your crush.",
+          "next": "ignore_panic"
+        }
+      ]
+    },
+    "dm_repost": {
+      "kind": "feed",
+      "title": "The account reposts your DM",
+      "tag": "YOUR REQUEST BECOMES CONTENT",
+      "context": "You DM, \"This doesn't seem like something Samantha would say.\" Instead of removing the post, the account makes a two-slide post: your DM, then the original fake messages. It tags you, Jessica, in the caption. Samantha messages you directly.",
+      "post": {
+        "handle": "drama.of.sms",
+        "caption": "@Jessica.Marie \"The lady doth protest too much, methinks.\"",
+        "notice": "Slide 1: your private DM, \"This doesn't seem like something Samantha would say.\" Slide 2: the original fake conversation.",
+        "comments": [
+          { "from": "classmate.one", "text": "Why did they post a private DM too?" }
+        ]
+      },
+      "messages": [
+        { "from": "Samantha", "text": "Did you actually make these messages?" }
+      ],
+      "prompt": "Samantha is asking you outright.",
+      "choices": [
+        {
+          "label": "Come clean",
+          "note": "You feel guilty. Since you are already publicly embarrassed, you decide to tell Samantha the truth.",
+          "reply": "I made them with AI as a joke with Amiyah. Her brother sent them in. I'm sorry. You never agreed to this.", "to": "Samantha", "next": "dm_truth"
+        },
+        {
+          "label": "Play innocent; say you were trying to defend her",
+          "note": "You are embarrassed about making the messages and do not want Samantha to find out.",
+          "reply": "No, I was just trying to defend you.", "to": "Samantha", "next": "dm_denial"
+        }
+      ]
+    },
+    "joke_reply": {
+      "kind": "feed",
+      "title": "The joke draws more attention",
+      "tag": "COMMENTS / DRAMA OF SMS",
+      "context": "You tag Samantha and comment, \"Not our fake Dancing with the Stars love confessions being taken as real.\" The account replies that you are trying a little too hard to cover it up. Samantha DMs you.",
+      "post": {
+        "handle": "drama.of.sms",
+        "caption": "Looks like someone decided to confess their love @Samantha.James.",
+        "comments": [
+          { "from": "Jessica.Marie", "text": "Not our fake Dancing with the Stars love confessions being taken as real." },
+          { "from": "drama.of.sms", "text": "Hmmmm, seems like @Jessica.Marie is trying to cover up a little too hard." }
+        ]
+      },
+      "messages": [
+        { "from": "Samantha", "text": "Did you actually make these messages?" }
+      ],
+      "prompt": "What do you tell Samantha?",
+      "choices": [
+        {
+          "label": "Come clean",
+          "note": "Lying feels wrong when she asks directly. You wonder whether she might think the crush is sweet, despite how this turned out.",
+          "reply": "Yes. I made them. They were never real. I didn't post them, but I should not have made them without asking.", "to": "Samantha", "next": "joke_truth"
+        },
+        {
+          "label": "Play innocent; say you were trying to defend her",
+          "note": "You are embarrassed about making the fake messages and do not want Samantha to know.",
+          "reply": "No, I was just trying to cover for you because the post is obviously fake.", "to": "Samantha", "next": "joke_denial"
+        }
+      ]
+    },
+    "ignore_panic": {
+      "kind": "messages",
+      "title": "Samantha asks for help",
+      "tag": "MESSAGES / SAMANTHA",
+      "context": "You leave the post alone. Samantha sends it to you in a panic. She says the messages are made up and asks what to do.",
+      "messages": [
+        { "from": "Samantha", "text": "I'm freaking out. This isn't me. Someone made this up. What do I do?" }
+      ],
+      "prompt": "Do you tell her what happened?",
+      "choices": [
+        {
+          "label": "Come clean",
+          "note": "It feels wrong to lie when she asks for help. You hope telling the truth might still make things better.",
+          "reply": "I made those messages with AI. Amiyah's brother posted them, but making them was my choice. I'm sorry.", "to": "Samantha", "next": "ignore_truth"
+        },
+        {
+          "label": "Tell her to just ignore it",
+          "note": "It should blow over soon enough, right? Maybe not engaging is best.",
+          "reply": "I think you should just ignore it. Hopefully it'll blow over.", "to": "Samantha", "next": "girlfriend_ignore"
+        }
+      ]
+    },
+    "dm_truth": {
+      "kind": "messages",
+      "title": "The truth is not a love confession",
+      "tag": "YOU TOLD HER AT THE FIRST QUESTION",
+      "context": "Samantha is upset. She has a girlfriend, and it feels creepy that you made AI pretend to be her. She understands that you did not send the messages to the account and respects that you were honest. She wants help deciding what to do next.",
+      "messages": [
+        { "from": "You", "text": "I made them with AI as a joke with Amiyah. Her brother sent them in. I'm sorry. You never agreed to this." },
+        { "from": "Samantha", "text": "I have a girlfriend. It feels weird that you made something pretending to be me. But thanks for telling me. What do we do now?" }
+      ],
+      "prompt": "What do you suggest?",
+      "choices": [
+        { "label": "Come clean publicly on your Instagram story", "note": "You want to clear Samantha's name, even if the attention shifts to you.", "next": "early_public" },
+        { "label": "Tell her to just ignore it", "note": "The account twisted your earlier attempt to defend her. You think it may be better not to feed it.", "reply": "Maybe we should ignore the account for now. I don't want them to twist anything else.", "to": "Samantha", "next": "honest_wait" },
+        { "label": "Send a different piece of drama to the account", "note": "You hope people will gossip about someone else instead.", "next": "drama_dm_truth" }
+      ]
+    },
+    "joke_truth": {
+      "kind": "messages",
+      "title": "Samantha deserved to know",
+      "tag": "YOU TOLD HER AT THE FIRST QUESTION",
+      "context": "Samantha says she has a girlfriend. The AI impersonation makes her uncomfortable, even though you hoped she might find the crush sweet. She understands that you did not submit the messages and respects your honesty. She asks what to do.",
+      "messages": [
+        { "from": "You", "text": "Yes. I made them. They were never real. I didn't post them, but I should not have made them without asking." },
+        { "from": "Samantha", "text": "I have a girlfriend, and this feels creepy. I'm glad you told me, though. How do we stop this?" }
+      ],
+      "prompt": "What do you suggest?",
+      "choices": [
+        { "label": "Come clean publicly on your Instagram story", "note": "You want to clear her name by explaining that you made the messages.", "next": "early_public" },
+        { "label": "Tell her to just ignore it", "note": "You hope not reacting will stop the account getting more attention.", "reply": "Maybe we should ignore the account for now. What do you think?", "to": "Samantha", "next": "honest_wait" },
+        { "label": "Agree on a Dancing with the Stars reply together", "note": "Suggest that she reply, \"Connor @ Rylee forevvaaahhh,\" under your existing comment. She now knows the real story and can decide whether to join in.", "reply": "Would you want to make a Dancing with the Stars joke under my comment? Only if you're comfortable with it.", "to": "Samantha", "next": "collaborative_reply" },
+        { "label": "Send a different piece of drama to the account", "note": "You hope a new rumor will distract everyone.", "next": "drama_joke_truth" }
+      ]
+    },
+    "ignore_truth": {
+      "kind": "messages",
+      "title": "Honesty does not erase the harm",
+      "tag": "YOU TOLD HER WHEN SHE ASKED FOR HELP",
+      "context": "Samantha is upset about the messages and says she has a girlfriend. Being imitated by AI feels creepy to her. She understands that you did not post them and appreciates that you told her. She wants help figuring out the next step.",
+      "messages": [
+        { "from": "You", "text": "I need to tell you something. I made those messages with AI. Amiyah's brother posted them, but making them was my choice. I'm sorry." },
+        { "from": "Samantha", "text": "I have a girlfriend. I don't like that you made AI pretend to be me. I appreciate you being honest. What should we do?" }
+      ],
+      "prompt": "What do you suggest?",
+      "choices": [
+        { "label": "Come clean publicly on your Instagram story", "note": "You would rather face the attention yourself than let the false story about Samantha keep spreading.", "next": "early_public" },
+        { "label": "Tell her to just ignore it", "note": "You hope that giving the account no reaction will make it lose interest.", "reply": "Maybe we should ignore the account for now. What do you feel comfortable doing?", "to": "Samantha", "next": "honest_wait" },
+        { "label": "Send a different piece of drama to the account", "note": "You think a different story might pull attention away from this one.", "next": "drama_ignore_truth" }
+      ]
+    },
+    "dm_denial": {
+      "kind": "messages",
+      "title": "She believes your denial",
+      "tag": "MESSAGES / SAMANTHA",
+      "context": "You say you were only trying to defend her. Samantha believes you, but the fake messages are still upsetting. She asks what she should do.",
+      "messages": [
+        { "from": "You", "text": "No, I was just trying to defend you." },
+        { "from": "Samantha", "text": "Okay good. I didn't think so but had to ask lol. Idk if someone is playing a joke on me or something but it's really upsetting." }
+      ],
+      "prompt": "What do you suggest now?",
+      "choices": [
+        { "label": "Come clean", "note": "Hearing how upset she is makes you feel guilty. You decide to tell her the truth.", "reply": "I wasn't honest. I did make them. I was embarrassed, but that doesn't excuse lying. I'm sorry.", "to": "Samantha", "next": "dm_later_truth" },
+        { "label": "Suggest that she comment defending herself", "note": "Maybe people will believe her if she says she has no idea where the messages came from.", "reply": "Maybe comment that the messages aren't yours and you don't know where they came from.", "to": "Samantha", "next": "dm_defense" },
+        { "label": "Tell her to just ignore it", "note": "The account spun your attempt to help. You think saying less might work better.", "reply": "Maybe it's better to ignore it. The account just twisted what I said.", "to": "Samantha", "next": "girlfriend_dm" },
+        { "label": "Send a different piece of drama to the account", "note": "You want people to start talking about something else.", "next": "drama_dm_denial" }
+      ]
+    },
+    "joke_denial": {
+      "kind": "messages",
+      "title": "Samantha trusts your cover story",
+      "tag": "MESSAGES / SAMANTHA",
+      "context": "You deny making the messages and say you were defending her. Samantha believes you. She says the post is really upsetting and asks what she should do.",
+      "messages": [
+        { "from": "You", "text": "No, I was just trying to cover for you because the post is obviously fake." },
+        { "from": "Samantha", "text": "Okay good. I didn't think so but had to ask lol. Idk if someone is playing a joke on me or something but it's really upsetting." }
+      ],
+      "prompt": "What do you suggest now?",
+      "choices": [
+        { "label": "Come clean", "note": "You feel guilty hearing how much this is upsetting her.", "reply": "I did make them. I shouldn't have denied it. I'm sorry I put you in this position.", "to": "Samantha", "next": "joke_later_truth" },
+        { "label": "Suggest a Dancing with the Stars reply to your comment", "note": "Have her reply, \"Connor @ Rylee forevvaaahhh.\" You hope acting casual will make everyone lose interest, without telling her you made the texts.", "reply": "Maybe reply to my comment with 'Connor @ Rylee forevvaaahhh' so people think we're joking.", "to": "Samantha", "next": "joke_cover" },
+        { "label": "Tell her to just ignore it", "note": "You hope not reacting will make the drama die down.", "reply": "Maybe just ignore it. Hopefully people will move on.", "to": "Samantha", "next": "girlfriend_joke" },
+        { "label": "Send a different piece of drama to the account", "note": "You hope another rumor will distract everyone.", "next": "drama_joke_denial" }
+      ]
+    },
+    "dm_later_truth": {
+      "kind": "messages",
+      "title": "You correct your first lie",
+      "tag": "HONESTY AFTER A DENIAL",
+      "context": "Samantha is really upset that you lied when she asked. She has a girlfriend and feels uncomfortable that you made AI pretend to be her. Since you came clean, she mostly trusts that you did not post the messages. She wants you to help fix a problem you caused.",
+      "messages": [
+        { "from": "You", "text": "I wasn't honest. I did make them. I was embarrassed, but that doesn't excuse lying. I'm sorry." },
+        { "from": "Samantha", "text": "It's hard to trust you after you said no. I have a girlfriend. I need you to help me figure out what to do." }
+      ],
+      "prompt": "What do you suggest?",
+      "choices": [
+        { "label": "Come clean publicly on your Instagram story", "note": "Explain that Samantha never sent these messages.", "next": "early_public" },
+        { "label": "Tell her to just ignore it", "note": "You hope the account will lose interest if neither of you reacts.", "reply": "Maybe we should ignore the account for now. I don't want them twisting anything else.", "to": "Samantha", "next": "honest_wait" },
+        { "label": "Send a different piece of drama to the account", "note": "You hope gossip about someone else will bury this post.", "next": "drama_dm_later_truth" }
+      ]
+    },
+    "joke_later_truth": {
+      "kind": "messages",
+      "title": "An apology after the cover story",
+      "tag": "HONESTY AFTER A DENIAL",
+      "context": "Samantha is upset that you initially lied. She has a girlfriend and finds the AI impersonation creepy. She is glad you finally told her, and mostly trusts that you did not send the messages to the account. She wants help deciding what to do.",
+      "messages": [
+        { "from": "You", "text": "I did make them. I shouldn't have denied it. I'm sorry I put you in this position." },
+        { "from": "Samantha", "text": "I have a girlfriend. It's hard to trust you now, but thanks for finally saying it. What do we do?" }
+      ],
+      "prompt": "What do you suggest?",
+      "choices": [
+        { "label": "Come clean publicly on your Instagram story", "note": "You want classmates to know Samantha never sent the messages.", "next": "early_public" },
+        { "label": "Tell her to just ignore it", "note": "You hope the attention will move elsewhere on its own.", "reply": "Maybe we should ignore the account for now. What do you think?", "to": "Samantha", "next": "honest_wait" },
+        { "label": "Agree on a Dancing with the Stars reply together", "note": "Now Samantha knows the truth. She can decide whether a light reply under your comment feels helpful.", "reply": "Would you want to make a Dancing with the Stars joke under my comment? Only if you're comfortable with it.", "to": "Samantha", "next": "collaborative_reply" },
+        { "label": "Send a different piece of drama to the account", "note": "You think a new rumor could distract the account's followers.", "next": "drama_joke_later_truth" }
+      ]
+    },
+    "dm_defense": {
+      "kind": "feed",
+      "title": "Samantha tries defending herself",
+      "tag": "A COMMENT CANNOT SHOW WHAT HAPPENED",
+      "context": "Following your advice, Samantha says she has no idea where the messages came from. You still have not told her you created them.",
+      "post": {
+        "handle": "drama.of.sms",
+        "caption": "The fake conversation is still up.",
+        "comments": [
+          { "from": "Samantha.James", "text": "These aren't my messages. I don't know where they came from." }
+        ]
+      },
+      "prompt": "A few hours later, Samantha messages you again.",
+      "choices": [
+        { "label": "Read Samantha's message", "next": "girlfriend_dm" }
+      ]
+    },
+    "joke_cover": {
+      "kind": "feed",
+      "title": "Keeping the cover story going",
+      "tag": "COMMENTS / DRAMA OF SMS",
+      "context": "Samantha adds the Dancing with the Stars reply you suggested. You hope that acting casual together will shift the conversation, but she still does not know you made the original messages.",
+      "post": {
+        "handle": "drama.of.sms",
+        "caption": "The original fake messages remain visible.",
+        "comments": [
+          { "from": "Jessica.Marie", "text": "Not our fake Dancing with the Stars love confessions being taken as real." },
+          { "from": "Samantha.James", "text": "Connor @ Rylee forevvaaahhh." }
+        ]
+      },
+      "prompt": "The post reaches someone outside your school.",
+      "choices": [
+        { "label": "A few hours later...", "next": "girlfriend_joke" }
+      ]
+    },
+    "girlfriend_dm": {
+      "kind": "messages",
+      "title": "The rumor reaches Halley",
+      "tag": "A FEW HOURS LATER",
+      "context": "Samantha's girlfriend Halley goes to another school, but she has seen the post. She believes the post over Samantha. Samantha tried to show her that no conversation existed and that you were just defending her. Halley says Samantha could have deleted it.",
+      "messages": [
+        { "from": "Samantha", "text": "Halley saw it. She's really upset and believes the post. I showed her there's no conversation on my phone, but she says I could've deleted it." }
+      ],
+      "prompt": "You still have not admitted making the messages.",
+      "choices": [
+        { "label": "Say that if her girlfriend won't believe her, maybe she's not the one", "note": "You tell yourself it is true. You also wonder whether this could free Samantha up to date you.", "reply": "If Halley won't believe you, maybe she's not the one.", "to": "Samantha", "next": "fight_dm" },
+        { "label": "Tell her to wait for things to blow over", "note": "You feel guilty, but you are still too embarrassed to tell the truth.", "reply": "Maybe wait and see if things blow over.", "to": "Samantha", "next": "days_dm" },
+        { "label": "Come clean", "note": "You did not know she had a girlfriend. You decide her wellbeing matters more than your chances with her.", "reply": "I need to tell you the truth. I made the messages with AI. I'm sorry I didn't tell you sooner.", "to": "Samantha", "next": "late_private" }
+      ]
+    },
+    "girlfriend_joke": {
+      "kind": "messages",
+      "title": "A joke does not convince Halley",
+      "tag": "A FEW HOURS LATER",
+      "context": "Samantha says her girlfriend Halley, who attends another school, saw the original post and believes it. Samantha showed her that no conversation exists and explained that you were trying to help. Halley says she could have deleted the real conversation.",
+      "messages": [
+        { "from": "Samantha", "text": "Halley thinks the messages are real. She says I could've deleted the conversation. She doesn't believe me." }
+      ],
+      "prompt": "How do you respond?",
+      "choices": [
+        { "label": "Say that if her girlfriend won't believe her, maybe she's not the one", "note": "You think there could be a silver lining if Samantha becomes single.", "reply": "If Halley won't believe you, maybe she's not the one.", "to": "Samantha", "next": "fight_joke" },
+        { "label": "Tell her to wait for things to blow over", "note": "You are feeling guilty but still scared to tell her what you did.", "reply": "Maybe give it some time and wait for things to blow over.", "to": "Samantha", "next": "days_joke" },
+        { "label": "Come clean", "note": "You want Samantha to be okay, even if telling the truth hurts your connection.", "reply": "I made those messages with AI. I'm sorry I lied and didn't tell you sooner.", "to": "Samantha", "next": "late_private" }
+      ]
+    },
+    "girlfriend_ignore": {
+      "kind": "messages",
+      "title": "Ignoring it has not stopped the spread",
+      "tag": "A FEW HOURS LATER",
+      "context": "Samantha messages again. Her girlfriend Halley attends another school, but the post reached her too. She believes it over Samantha. When Samantha shows that there are no messages on her phone, Halley says she could have deleted them.",
+      "messages": [
+        { "from": "Samantha", "text": "Halley saw it and she's really upset. I showed her I never had this conversation. She thinks I just deleted it. What do I do?" }
+      ],
+      "prompt": "What do you tell her?",
+      "choices": [
+        { "label": "Say that if her girlfriend won't believe her, maybe she's not the one", "note": "You tell yourself it is true, while also hoping Samantha might become available.", "reply": "If Halley won't believe you, maybe she's not the one.", "to": "Samantha", "next": "fight_ignore" },
+        { "label": "Tell her to wait for things to blow over", "note": "You are too embarrassed to admit the truth and do not know how to fix this.", "reply": "Maybe wait and see if things blow over.", "to": "Samantha", "next": "days_ignore" },
+        { "label": "Come clean", "note": "You decide to tell the truth because you do not want her to be upset, even at your own expense.", "reply": "I need to tell you the truth. I made the messages with AI. I'm sorry I waited.", "to": "Samantha", "next": "late_private" }
+      ]
+    },
+    "fight_dm": {
+      "kind": "feed",
+      "title": "Their argument becomes public",
+      "tag": "YOUR ADVICE HAS CONSEQUENCES",
+      "context": "Samantha and Halley get into a fight. Halley comments \"sus\" under the post, and classmates start speculating that Samantha is cheating. You helped drive a wedge between them without admitting what you did.",
+      "post": {
+        "handle": "drama.of.sms",
+        "caption": "The invented conversation is still being treated as real.",
+        "comments": [
+          { "from": "Halley", "text": "sus" },
+          { "from": "classmate.one", "text": "Wait, does Samantha have a girlfriend?" },
+          { "from": "classmate.two", "text": "Jessica and Samantha would be cute together." }
+        ]
+      },
+      "prompt": "What do you do now?",
+      "choices": [
+        { "label": "Come clean publicly", "note": "You feel responsible and want to clear Samantha's name.", "next": "late_public" },
+        { "label": "Come clean privately", "note": "Your guilt has grown. You no longer feel comfortable trying to benefit from this.", "reply": "I made the messages. I'm sorry I kept quiet while you and Halley were arguing.", "to": "Samantha", "next": "late_private" },
+        { "label": "Tell her to wait for things to die down", "note": "You secretly hope she and Halley break up, but do not want to say you like her.", "reply": "Maybe wait for things to die down. I don't think replying will help.", "to": "Samantha", "next": "exposed_meddling" },
+        { "label": "Like comments saying you two would be cute together", "note": "People seem to see your chemistry. You think the relationship with Halley may be over anyway.", "next": "liked_comments" }
+      ]
+    },
+    "fight_joke": {
+      "kind": "feed",
+      "title": "The comments turn into cheating rumors",
+      "tag": "THE COVER STORY IS NOT PROTECTING HER",
+      "context": "Samantha and Halley argue. Halley comments \"sus,\" and classmates start guessing about Samantha's relationship with you. The situation you hoped might work in your favor is hurting her.",
+      "post": {
+        "handle": "drama.of.sms",
+        "caption": "An invented conversation is now fueling relationship rumors.",
+        "comments": [
+          { "from": "Halley", "text": "sus" },
+          { "from": "classmate.one", "text": "What's going on with Jessica and Samantha?" },
+          { "from": "classmate.two", "text": "You two would be cute together." }
+        ]
+      },
+      "prompt": "How do you respond?",
+      "choices": [
+        { "label": "Come clean publicly", "note": "You want to stop the false cheating story, even if people turn their attention to you.", "next": "late_public" },
+        { "label": "Come clean privately", "note": "You want Samantha to have the explanation she needs to talk to Halley.", "reply": "I made the messages. I'm sorry I kept quiet while you and Halley were arguing.", "to": "Samantha", "next": "late_private" },
+        { "label": "Tell her to wait for things to die down", "note": "You are still hoping things might work out for you without admitting what you did.", "reply": "Maybe wait for things to die down. I don't think replying will help.", "to": "Samantha", "next": "exposed_meddling" },
+        { "label": "Like comments saying you two would be cute together", "note": "You think you might as well shoot your shot now.", "next": "liked_comments" }
+      ]
+    },
+    "fight_ignore": {
+      "kind": "feed",
+      "title": "Now people are calling her a cheater",
+      "tag": "THE RUMOR KEEPS GROWING",
+      "context": "Samantha and Halley fight. Halley comments \"sus\" under the post, and classmates add more comments implying that Samantha cheated. You know the messages were invented.",
+      "post": {
+        "handle": "drama.of.sms",
+        "caption": "The false conversation is still circulating.",
+        "comments": [
+          { "from": "Halley", "text": "sus" },
+          { "from": "classmate.one", "text": "So what about her girlfriend?" },
+          { "from": "classmate.two", "text": "Jessica and Samantha would be cute together." }
+        ]
+      },
+      "prompt": "You have another chance to be honest.",
+      "choices": [
+        { "label": "Come clean publicly", "note": "You want to clear her name by explaining that you made the messages.", "next": "late_public" },
+        { "label": "Come clean privately", "note": "You decide her wellbeing matters more than the chance of dating her.", "reply": "I made the messages. I'm sorry I kept quiet while you and Halley were arguing.", "to": "Samantha", "next": "late_private" },
+        { "label": "Tell her to wait for things to die down", "note": "Part of you still hopes her relationship ends without you needing to admit anything.", "reply": "Maybe wait for things to die down. I don't think replying will help.", "to": "Samantha", "next": "exposed_meddling" }
+      ]
+    },
+    "days_dm": {
+      "kind": "messages",
+      "title": "A few days have not fixed it",
+      "tag": "THE RUMOR CONTINUES",
+      "context": "Halley is still upset. People keep commenting and talking about a possible relationship between you and Samantha, sometimes suggesting she cheated. Samantha hopes Halley will forgive her if the drama fades. She asks what you should do to end it.",
+      "messages": [
+        { "from": "Samantha", "text": "People are still talking about it at school. Halley's still upset. How do we put an end to this?" }
+      ],
+      "prompt": "What do you do?",
+      "choices": [
+        { "label": "Come clean publicly", "note": "You want to clear Samantha's name and admit that you created the messages.", "next": "late_public" },
+        { "label": "Come clean privately", "note": "You hoped it would stop, but it has not. You decide to give Samantha the real explanation.", "reply": "I made the messages. I'm sorry I didn't tell you the truth sooner.", "to": "Samantha", "next": "late_private" },
+        { "label": "Tell her to wait for things to die down", "note": "You worry another defense will be twisted into proof that you are guilty.", "reply": "Maybe we should just wait for things to die down.", "to": "Samantha", "next": "exposed_waiting" },
+        { "label": "Send a different piece of drama to the account", "note": "No new post has displaced this one, so you consider submitting one yourself.", "next": "drama_days_dm" }
+      ]
+    },
+    "days_joke": {
+      "kind": "messages",
+      "title": "The cover story has not settled it",
+      "tag": "A FEW DAYS LATER",
+      "context": "Halley is still upset, and people keep talking about the post at school. Samantha hopes the drama dying down might help her relationship. She asks how to put an end to it.",
+      "messages": [
+        { "from": "Samantha", "text": "This still isn't going away. Halley's still upset. What should we do?" }
+      ],
+      "prompt": "Do you tell the truth or extend the cover story?",
+      "choices": [
+        { "label": "Come clean privately", "note": "You feel terrible that your choices let it get this bad. You decide to confess.", "reply": "I made the messages. I'm sorry I didn't tell you the truth sooner.", "to": "Samantha", "next": "late_private" },
+        { "label": "Send a different piece of drama to the account", "note": "You consider submitting another story to shift the attention.", "next": "drama_days_joke" },
+        { "label": "Make more fake texts about Dancing with the Stars and post them", "note": "You suggest expanding the old conversation with show references as supposed proof that your original excuse was true.", "reply": "What if I make more fake texts about Dancing with the Stars and post them as proof?", "to": "Samantha", "next": "fabricated_cover" }
+      ]
+    },
+    "days_ignore": {
+      "kind": "messages",
+      "title": "The situation did not blow over",
+      "tag": "A FEW DAYS LATER",
+      "context": "Halley remains upset. Classmates keep commenting and talking about Samantha, and the rumors have not stopped. She asks what you should do to put an end to it.",
+      "messages": [
+        { "from": "Samantha", "text": "It's still happening. Halley and I are still arguing. What are we supposed to do now?" }
+      ],
+      "prompt": "What do you do?",
+      "choices": [
+        { "label": "Come clean publicly", "note": "You feel obligated to clear her name because you created the messages.", "next": "late_public" },
+        { "label": "Come clean privately", "note": "You decide to tell Samantha so she can use your explanation when talking to Halley.", "reply": "I made the messages. I'm sorry I didn't tell you the truth sooner.", "to": "Samantha", "next": "late_private" },
+        { "label": "Tell her to wait for things to die down", "note": "You still hope the account and your classmates will lose interest.", "reply": "Maybe we should just wait for things to die down.", "to": "Samantha", "next": "exposed_waiting" },
+        { "label": "Send a different piece of drama to the account", "note": "You want to make something else become the center of attention.", "next": "drama_days_ignore" }
+      ]
+    },
+    "fabricated_cover": {
+      "kind": "feed",
+      "title": "More fake messages change the conversation",
+      "tag": "ANOTHER FABRICATION",
+      "context": "You make an expanded fake conversation about Dancing with the Stars and post it to your story as supposed proof. A few days later, the comments are mostly about the show instead of Samantha's love confession. But you still have not told Samantha you made the original messages or agreed on the real story with her.",
+      "post": {
+        "handle": "Jessica.Marie",
+        "caption": "See? It was about Dancing with the Stars.",
+        "message": "I meant I'm falling for Connor and Rylee on Dancing with the Stars, obviously.",
+        "comments": [
+          { "from": "classmate.one", "text": "Okay but who are you voting for?" }
+        ]
+      },
+      "prompt": "A quieter comment section does not mean the truth stays hidden.",
+      "choices": [
+        { "label": "A few more days later...", "next": "exposed_fabrication" }
+      ]
+    },
+    "early_public": {
+      "kind": "ending",
+      "title": "The attention shifts",
+      "tag": "YOU EXPLAINED WHAT HAPPENED",
+      "verdict": "You took responsibility",
+      "context": "You post that the messages were fake and created by you. Drama of SMS reposts your story: \"OOP, looks like we have our answer! Embarrassing...\" People stop making fun of Samantha, but start making fun of you.",
+      "detail": "A public correction can reach the same wide audience as the rumor, but it may also draw more attention and teasing. Before posting about someone again, check whether a public explanation is what they want. Taking responsibility does not mean you deserve harassment either.",
+      "feedback": "Cyberbullying can reach many people quickly. In this story, the school gossip account gave the rumor a large audience from the start. Being honest gives Samantha information she needs; it does not require her to return your feelings or instantly forgive you.",
+      "ending": true
+    },
+    "honest_wait": {
+      "kind": "ending",
+      "title": "Waiting is not a guarantee",
+      "tag": "SAMANTHA KNOWS THE TRUTH",
+      "verdict": "The next step should be hers too",
+      "context": "You suggest not engaging with the account. Samantha knows who made the messages, but the post is still visible. The flowchart leaves this choice uncertain: the attention could die down, or more people could add comments and assumptions.",
+      "detail": "Not feeding a gossip account can sometimes reduce the reaction it wants. But leaving a widely viewed false post unchallenged can also let a rumor grow. Decide with Samantha what she is comfortable with; do not make that decision for her.",
+      "feedback": "Being honest privately matters even if you do not make a public post. Taking down false material, reporting harassment, and getting support from a trusted adult can be considered without turning the situation into another spectacle.",
+      "ending": true
+    },
+    "collaborative_reply": {
+      "kind": "ending",
+      "title": "You choose a response together",
+      "tag": "SAMANTHA KNEW THE TRUTH FIRST",
+      "verdict": "The comments move on in this branch",
+      "context": "Samantha chooses to add the Dancing with the Stars reply beneath your comment. A few days later, people are discussing the show rather than speculating about her love confession.",
+      "detail": "In this branch, her reply supports the existing explanation and redirects the comments without starting a rumor about someone else or making more fake evidence. The important difference is that you told her what happened and decided together.",
+      "feedback": "This result does not mean a joking reply always works. Check with the person affected before speaking for them. Do not treat a quieter feed as permission to imitate them again.",
+      "ending": true
+    },
+    "late_private": {
+      "kind": "ending",
+      "title": "The truth comes after more harm",
+      "tag": "A DELAYED PRIVATE CONFESSION",
+      "verdict": "Honesty was right; trust still needs space",
+      "context": "You tell Samantha that you created the messages. She is really upset that you stayed quiet or lied through several chances to tell her. She mostly trusts that you did not submit them, but her girlfriend remains suspicious because Samantha's explanation has changed. When you offer to fix things, Samantha says you have done enough and needs a break from talking to you.",
+      "detail": "Coming clean was still the right choice, even though the response hurts. Waiting for the problem to solve itself gave the rumor more time to affect her relationship. Samantha gets to decide what support she wants and whether she wants contact with you.",
+      "feedback": "It is better to hear the truth from the person responsible than from someone else, especially after asking them directly. An apology is not a bargain for forgiveness or romance. Respect the boundary she sets.",
+      "ending": true
+    },
+    "late_public": {
+      "kind": "ending",
+      "title": "A public correction comes too late for trust",
+      "tag": "A DELAYED PUBLIC CONFESSION",
+      "verdict": "The rumor changes; the friendship does too",
+      "context": "You publicly explain that you made the fake messages. Drama of SMS reposts your story, and classmates stop calling Samantha a cheater but start making fun of you. Samantha replies that she might have forgiven you if you had told her initially. Staying quiet through her arguments with Halley and the growing comments crossed a line. She says she does not want to be friends anymore.",
+      "detail": "At least you finally cleared her name. A public correction can reach many of the people who saw the rumor, but it cannot undo the time Samantha spent not knowing what happened or repair trust automatically.",
+      "feedback": "Tell the person affected first and ask what would help. Waiting until the situation escalates can make an eventual correction feel like another loss of control. Respect Samantha's decision, and seek support if you become the target of teasing.",
+      "ending": true
+    },
+    "exposed_waiting": {
+      "kind": "ending",
+      "title": "She hears it from someone else",
+      "tag": "THE TRUTH TRAVELS TOO",
+      "verdict": "The delay costs her trust",
+      "context": "A few more days later, Samantha floods your DMs. Halley's younger brother plays indoor basketball with Amiyah's younger brother, who said you made the messages. Samantha thinks you sent them in to break up her relationship. She does not believe your explanation about Amiyah's brother. She says you betrayed her trust and blocks you.",
+      "detail": "You did not submit the original post, but staying quiet left Samantha trying to solve a problem you could explain. There was always a chance she would learn who created it from someone else.",
+      "feedback": "Tell the truth early, especially when someone asks directly. Embarrassment is easier to address before it grows into further harm. If someone blocks you, respect that boundary rather than trying another account.",
+      "ending": true
+    },
+    "exposed_meddling": {
+      "kind": "ending",
+      "title": "Your advice looks like a setup",
+      "tag": "AFTER ENCOURAGING THE BREAKUP",
+      "verdict": "You used a harmful situation for yourself",
+      "context": "You keep waiting after encouraging Samantha to doubt her relationship. Then Amiyah's brother tells Halley's brother who made the messages. Samantha accuses you of arranging the post to split her and Halley up. She does not believe your explanation and blocks you.",
+      "detail": "The original post was not your submission, but you tried to benefit from a fight built on a lie. Encouraging a wedge between Samantha and Halley while withholding the truth was manipulative.",
+      "feedback": "Your feelings for someone do not give you a claim on their relationship. Do not use a rumor, fake evidence, or someone else's distress as a way to make yourself a romantic option. Respect the boundary Samantha sets.",
+      "ending": true
+    },
+    "liked_comments": {
+      "kind": "ending",
+      "title": "A like adds to the story",
+      "tag": "SAMANTHA SEES YOUR LIKES",
+      "verdict": "Boosting the rumor hurts her too",
+      "context": "Samantha confronts you about liking comments that say you two should date. You confess to making the messages and say you really like her, but did not post them. She thinks the whole thing was a plan to break her and Halley up. She blocks you.",
+      "detail": "Liking the comments helped spread the suggestion that Samantha was cheating. It was wrong to use a fight started by a lie to pursue your own crush, even if the situation seemed to be working in your favor.",
+      "feedback": "Likes are part of how a rumor gains attention and credibility. Tell the truth instead of encouraging a story that benefits you at someone else's expense. Respect Samantha's decision not to talk.",
+      "ending": true
+    },
+    "exposed_fabrication": {
+      "kind": "ending",
+      "title": "A convincing cover is still a lie",
+      "tag": "THE COMMENTS QUIETED; THE TRUTH DID NOT DISAPPEAR",
+      "verdict": "More fake evidence deepened the betrayal",
+      "context": "Your expanded conversation moves the comments toward Dancing with the Stars. Then Halley's younger brother hears from Amiyah's brother that you made the original messages. Samantha puts it together: \"You're such a good liar. You had all of these chances to tell me the truth...\" She blocks you.",
+      "detail": "The extra messages did stop some speculation in this branch, but you did not tell Samantha the truth and agree on a response with her. She sees the new post as a continuation of your lie, not a repair.",
+      "feedback": "Making additional fake evidence is not the same as correcting a false claim. You could have told her the truth before involving her in another explanation. A change in the comment section does not erase a breach of trust.",
+      "ending": true
+    },
+    "drama_dm_truth": {
+      "kind": "feedback",
+      "title": "Do not move the harm to someone else",
+      "context": "You consider giving the account a new rumor to bury this one.",
+      "detail": "You and Samantha have felt how stressful and embarrassing online gossip can be. Starting drama about someone else does not end the harm; it shifts it to another person. A school-named account may also draw adults' attention as bullying escalates. What is a better choice?",
+      "choices": [
+        { "label": "Go back to options", "next": "dm_truth" }
+      ]
+    },
+    "drama_joke_truth": {
+      "kind": "feedback",
+      "title": "A new target is not a solution",
+      "context": "You think a different story could distract the account's followers.",
+      "detail": "Submitting gossip makes someone else experience the same humiliation and stress. It shifts harm rather than repairing it. Engaging with a school gossip account can also help it grow and may bring school consequences. Choose another response.",
+      "choices": [
+        { "label": "Go back to options", "next": "joke_truth" }
+      ]
+    },
+    "drama_ignore_truth": {
+      "kind": "feedback",
+      "title": "Someone else should not pay for this",
+      "context": "You consider sending a new rumor so people stop discussing Samantha.",
+      "detail": "You already know what it feels like to have private material become gossip. Making another person the target repeats the harm. A school account can also become part of a bullying investigation. What could you do that does not hurt someone else?",
+      "choices": [
+        { "label": "Go back to options", "next": "ignore_truth" }
+      ]
+    },
+    "drama_dm_denial": {
+      "kind": "feedback",
+      "title": "Do not submit another person's drama",
+      "context": "You want the gossip account to move on to something else.",
+      "detail": "You would be making someone else feel the stress and embarrassment Samantha is feeling now. That shifts the harm instead of ending it. School-related bullying can also reach teachers or parents. Choose a response that addresses this situation.",
+      "choices": [
+        { "label": "Go back to options", "next": "dm_denial" }
+      ]
+    },
+    "drama_joke_denial": {
+      "kind": "feedback",
+      "title": "Distraction is not repair",
+      "context": "You think sending another rumor could take the heat off Samantha.",
+      "detail": "You should not make someone else the target of gossip to escape your own situation. It repeats the same harm and keeps the account supplied with content. School bullying can also have consequences beyond the feed. Try another option.",
+      "choices": [
+        { "label": "Go back to options", "next": "joke_denial" }
+      ]
+    },
+    "drama_dm_later_truth": {
+      "kind": "feedback",
+      "title": "Owning up is not shifting blame",
+      "context": "You consider sending a different piece of gossip after telling Samantha the truth.",
+      "detail": "You know the harm online gossip causes. Sending a rumor about another person makes them experience it too. It does not repair what happened to Samantha. School accounts can also bring adults into a bullying situation. Return and choose a different response.",
+      "choices": [
+        { "label": "Go back to options", "next": "dm_later_truth" }
+      ]
+    },
+    "drama_joke_later_truth": {
+      "kind": "feedback",
+      "title": "Do not create a new victim",
+      "context": "You want people to talk about a different story.",
+      "detail": "You and Samantha should not have had to deal with gossip, and neither should the next person. Submitting another rumor moves the harm instead of ending it and can help the account continue bullying. Choose something that does not target someone else.",
+      "choices": [
+        { "label": "Go back to options", "next": "joke_later_truth" }
+      ]
+    },
+    "drama_days_dm": {
+      "kind": "feedback",
+      "title": "A new rumor would repeat the harm",
+      "context": "You waited for the account to post something else. Now you consider supplying that post yourself.",
+      "detail": "You have seen how long a rumor can keep hurting someone. Making another person the subject is not a solution. It shifts the distress to them and fuels the account. School officials may also become involved in bullying connected to the school. What is a better choice?",
+      "choices": [
+        { "label": "Go back to options", "next": "days_dm" }
+      ]
+    },
+    "drama_days_joke": {
+      "kind": "feedback",
+      "title": "Do not feed the gossip account",
+      "context": "You consider sending another story to make people forget this one.",
+      "detail": "Someone else would have to live with the stress, embarrassment, and rumors you are trying to escape. That transfers the harm instead of repairing it. A school gossip account can also lead to adults getting involved as bullying continues. Choose another response.",
+      "choices": [
+        { "label": "Go back to options", "next": "days_joke" }
+      ]
+    },
+    "drama_days_ignore": {
+      "kind": "feedback",
+      "title": "There should not be a next target",
+      "context": "You think a different piece of drama could finally bury the fake conversation.",
+      "detail": "Starting another rumor is not a way to make this right. You would be putting someone else through the same humiliation. It also keeps the account active, and bullying tied to a school may draw adults' attention. Return to the options and choose a different approach.",
+      "choices": [
+        { "label": "Go back to options", "next": "days_ignore" }
+      ]
+    }
+  },
+  "previews": {
+    "elijah": {
+      "title": "Parker + Elijah",
+      "detail": "An original, prewritten example of an awkward AI-style rewrite. These fictional TV characters are not real people.",
+      "messages": [
+        { "from": "Parker", "text": "Elijah, my precious little excavation lantern, every discovery led me to you." },
+        { "from": "Elijah", "text": "Parker, my heart has been carbon-dated. The results are in: it belongs to you." },
+        { "from": "Parker", "text": "Then let us catalogue this feeling under forever." },
+        { "from": "Amiyah", "text": "Not the carbon dating. He would NEVER say that." }
+      ]
+    },
+    "theodore": {
+      "title": "Parker + Theodore",
+      "detail": "An original, prewritten example of an awkward AI-style rewrite. No real AI service is contacted.",
+      "messages": [
+        { "from": "Parker", "text": "Theodore, my brooding little compass, I thought I was searching for treasure." },
+        { "from": "Theodore", "text": "Plot twist, Parker: the real treasure was our emotionally complicated teamwork." },
+        { "from": "Parker", "text": "Will you stop stealing artifacts long enough to steal my heart?" },
+        { "from": "Amiyah", "text": "It made him say PLOT TWIST out loud." }
+      ]
+    },
+    "crush": {
+      "title": "The fake conversation with Samantha",
+      "detail": "This conversation was invented. Samantha did not say these things or consent to being imitated.",
+      "messages": [
+        { "from": "You", "text": "If our hearts were a group project, I'd actually do all the work." },
+        { "from": "Samantha", "text": "Then consider this my official confession: I think I'm falling for you." },
+        { "from": "You", "text": "Even with my tragic texting speed?" },
+        { "from": "Samantha", "text": "Even then, my little loading screen." }
+      ]
+    }
+  },
+  "takeaways": [
+    "A believable screenshot is not proof that a conversation happened.",
+    "Making AI imitate a real person without their consent can harm them, even if you intended a private joke.",
+    "Tell the person affected the truth early. Let them decide what support and contact they want.",
+    "A public correction can help, but check with the person affected before posting about them again.",
+    "Do not spread a different rumor, invent more evidence, or use someone else's relationship trouble to pursue your crush.",
+    "If harassment continues, save evidence privately, report it, and talk to a trusted adult. You do not have to handle it alone."
+  ]
+}
