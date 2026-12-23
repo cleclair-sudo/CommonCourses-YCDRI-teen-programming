@@ -14,8 +14,14 @@ Open `/course/<plugin_id>/editor`, for example `/course/cyberbullying_webs/edito
 
 The plugin's `plugin.py` startup hook registers the editor routes before requests are served. Its presence does not change the admin account or add editor-specific behavior to installations without this plugin. Restart the server after installing or updating it.
 
-Capture the Flag exposes its situations, choices, yellow hover explanations (`hint`),
+Capture the Flag exposes its situations, choices, player replies (`reply`), yellow hover explanations (`hint`),
 chat messages, and ending text under `CTF_STORY` and `CTF_ENDINGS`. A separate panel
 below the arena shows the current scene's edited situation above the options
 without covering the game. Editing a choice in one scene does not change the same
 choice in another scene. Player movements, timing, and layout remain in the game source.
+
+The arena pauses while reading messages, choosing options, and waiting to continue
+after an event. Spoken replies appear above the player's head before the next
+event starts. Team colors come from team membership, and contact/tagging applies
+in both story mode and regular play. Scripted captures keep their two-minute jail
+window; ordinary tags respawn after four seconds.

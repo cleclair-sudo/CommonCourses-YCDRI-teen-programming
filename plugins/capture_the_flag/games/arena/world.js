@@ -33,13 +33,13 @@ class CtfWorld {
     }
 
     reset() {
-        this.player = { x: 3, z: 9, name: 'YOU', color: '#800020', team: 'blue', jail: 0, vx: 0, vz: 0, protectedUntil: 1.5 };
+        this.player = { x: 3, z: 9, name: 'YOU', team: 'blue', jail: 0, storyJail: false, vx: 0, vz: 0, protectedUntil: 1.5 };
         this.bots = [
-            { x: 18, z: 7, name: 'Bluemymind', color: '#b84136', team: 'red', jail: 0 },
-            { x: 18, z: 12, name: 'SammyP', color: '#ce5545', team: 'red', jail: 0 },
-            { x: 5, z: 7, name: 'frizzB67', color: '#367aaf', team: 'blue', jail: 0 },
-            { x: 20, z: 6, name: 'Redline', color: '#a63238', team: 'red', jail: 0 },
-            { x: 17, z: 12, name: 'PixelRush', color: '#dc6951', team: 'red', jail: 0 }
+            { x: 18, z: 7, name: 'Bluemymind', team: 'red', jail: 0 },
+            { x: 18, z: 12, name: 'SammyP', team: 'red', jail: 0 },
+            { x: 5, z: 7, name: 'frizzB67', team: 'blue', jail: 0 },
+            { x: 20, z: 6, name: 'Redline', team: 'red', jail: 0 },
+            { x: 17, z: 12, name: 'PixelRush', team: 'red', jail: 0 }
         ];
         this.scores = { blue: 0, red: 0 };
         this.carrying = false;
@@ -80,6 +80,7 @@ class CtfWorld {
             this.speaker = who === 'You' ? this.player : this.bots.find((bot) => bot.name === who);
             if (!this.speaker) throw new Error(`Unknown arena speaker: ${who}`);
         }
+        this.message.dataset.team = this.speaker ? this.speaker.team : '';
         this.positionMessage();
     }
 
@@ -89,12 +90,12 @@ class CtfWorld {
         const height = this.canvas.clientHeight;
         const reserved = 16;
         const bottom = height - reserved;
-        this.message.style.setProperty('--message-room', `${Math.max(24, Math.min(110, bottom - 100))}px`);
+        this.message.style.setProperty('--message-room', `${Math.max(24, Math.min(110, height - 70))}px`);
         const point = this.ctx && this.speaker ? this.project(this.speaker.x, this.speaker.z, 3.1) :
             { x: width / 2, y: this.message.offsetHeight + 48 };
         const half = this.message.offsetWidth / 2;
         const center = Math.max(half + 10, Math.min(width - half - 10, point.x));
-        const top = Math.min(bottom, Math.max(this.message.offsetHeight + 44, point.y));
+        const top = Math.min(bottom, Math.max(this.message.offsetHeight + 8, point.y));
         this.message.style.left = `${center}px`;
         this.message.style.top = `${top}px`;
         const tail = Math.max(16, Math.min(this.message.offsetWidth - 16, point.x - center + half));
@@ -144,7 +145,6 @@ class CtfWorld {
         this.teamMode = mode === 'team';
         const opponent = this.bots[0];
         opponent.team = this.teamMode ? 'blue' : 'red';
-        opponent.color = this.teamMode ? '#367aaf' : '#b84136';
         this.carrying = false;
         this.blueStolen = false;
         this.jailRemaining = 0;
@@ -225,6 +225,7 @@ class CtfWorld {
     jailPhases() {
         return [{
             duration: 12,
+            capture: 'You',
             notice: 'Red is closing in. Your blue teammates keep playing.',
             targets: {
                 You: { x: 16, z: 8 },
@@ -242,12 +243,12 @@ class CtfWorld {
         return [
             {
                 duration: 6, notice: '@Bluemymind takes your flag.',
-                targets: { Bluemymind: { x: 3, z: 9 } },
+                targets: { Bluemymind: { x: 3, z: 9, radius: 1 } },
                 finish: () => { this.blueStolen = true; }
             },
             {
                 duration: 6, notice: '@Bluemymind returns to red base.',
-                targets: { Bluemymind: { x: 21, z: 9 } },
+                targets: { Bluemymind: { x: 21, z: 9, radius: 1 } },
                 finish: () => {
                     this.scores.red++;
                     this.blueStolen = false;
@@ -298,6 +299,7 @@ class CtfWorld {
             },
             {
                 duration: 6, notice: 'Red players surround you. Your teammates move away.',
+                capture: 'You',
                 targets: {
                     You: { x: 14.5, z: 4 },
                     Bluemymind: { x: 6, z: 3 }, frizzB67: { x: 6, z: 5 },
@@ -336,11 +338,21 @@ class CtfWorld {
     moveGuidedActor(actor, target, dt) {
         if (actor.jail > 0) return;
         if (!this.canMove(target.x, target.z)) target = this.nearestNode(target);
+        const remaining = Math.hypot(target.x - actor.x, target.z - actor.z) - (target.radius || 0);
+        if (remaining <= 0) {
+            actor.vx = 0;
+            actor.vz = 0;
+            return;
+        }
+        const threats = !this.teamMode && actor !== this.player
+            ? this.taggingThreats(actor, this.activeBots())
+            : [];
         if (!actor.route || this.clock >= actor.nextPlan) {
-            actor.route = this.findRoute(actor, target);
+            actor.route = this.findRoute(actor, target, threats);
             actor.nextPlan = this.clock + (actor === this.player ? .4 : .15);
         }
-        while (actor.route.length > 1 && this.clearPath(actor, actor.route[1])) actor.route.shift();
+        while (actor.route.length > 1 && this.clearPath(actor, actor.route[1]) &&
+            this.routeDanger(actor, actor.route[1], threats) < .5) actor.route.shift();
         while (actor.route.length && Math.hypot(actor.route[0].x - actor.x, actor.route[0].z - actor.z) < .1) actor.route.shift();
         const next = actor.route[0];
         if (!next) {
@@ -351,7 +363,7 @@ class CtfWorld {
         const distance = Math.hypot(next.x - actor.x, next.z - actor.z);
         const runner = this.activeBots().find((bot) => bot.team === 'red');
         const speed = actor === this.player ? 3 : this.botSpeed(actor, runner);
-        const step = Math.min(distance, speed * dt);
+        const step = Math.min(distance, remaining, speed * dt);
         const x = actor.x;
         const z = actor.z;
         this.move(actor, (next.x - x) / distance * step, (next.z - z) / distance * step);
@@ -379,6 +391,11 @@ class CtfWorld {
         const runner = bots.find((bot) => bot.team === 'red');
         const actors = [this.player, ...bots];
         for (const actor of actors) {
+            if (actor.jail <= 0 || actor.storyJail) continue;
+            actor.jail -= dt;
+            if (actor.jail <= 0) this.respawn(actor);
+        }
+        for (const actor of actors) {
             const name = actor === this.player ? 'You' : actor.name;
             const target = phase?.targets?.[name];
             if (target) this.moveGuidedActor(actor, target, dt);
@@ -387,13 +404,16 @@ class CtfWorld {
                 this.moveGuidedActor(actor, this.patrolTarget(actor), dt);
             } else this.moveBot(actor, bots, runner, dt);
         }
+        this.resolveTags(bots);
         if (!transition) return;
         transition.elapsed += dt;
         const arrived = actors.every((actor) => {
+            if (actor.storyJail && phase.capture === 'You') return true;
             const target = phase.targets?.[actor === this.player ? 'You' : actor.name];
-            return !target || Math.hypot(actor.x - target.x, actor.z - target.z) < .2;
+            return !target || Math.hypot(actor.x - target.x, actor.z - target.z) < (target.radius || .2) + .001;
         });
-        const jail = this.player.jail > 0 ? ` Jail: ${Math.ceil(this.jailRemaining)} seconds remaining.` : '';
+        const remaining = this.player.storyJail ? this.jailRemaining : this.player.jail;
+        const jail = this.player.jail > 0 ? ` Jail: ${Math.ceil(remaining)} seconds remaining.` : '';
         this.status.textContent = `${phase.notice || 'Keep playing. Continue when the next part is ready.'}${jail}`;
         if (transition.elapsed < phase.duration || !arrived) return;
         phase.finish?.();
@@ -402,7 +422,7 @@ class CtfWorld {
         actors.forEach((actor) => { actor.route = null; });
         if (transition.index < transition.phases.length) return;
         this.transition = null;
-        this.setReplyPaused(this.replyPaused);
+        this.setReplyPaused(true);
         this.notice('Continue the story when you are ready.');
         transition.ready();
     }
@@ -467,12 +487,14 @@ class CtfWorld {
     }
 
     avatar(actor) {
-        const { x, z, color } = actor;
+        const { x, z } = actor;
         const moving = !this.reducedMotion.matches && !this.paused && !this.replyPaused && actor.jail <= 0 && Math.hypot(actor.vx || 0, actor.vz || 0) > .1;
         const stride = moving ? Math.sin(this.clock * 9 + x) * .1 : 0;
         const waving = this.guided && this.storyStage === 'release' && actor !== this.player && actor.team === 'blue';
         const skin = ['#f9d1a2', '#dfaf80', '#b97e55'];
-        const shirt = [color, color, '#26384b'];
+        const shirt = actor.team === 'blue'
+            ? ['#70b7e5', '#367aaf', '#255d87']
+            : ['#ec8a70', '#b84136', '#8a302b'];
         this.box(x - .29, z - .12, .23, .42, .65 + stride, ['#344456', '#263447', '#1d2938']);
         this.box(x + .06, z - .12, .23, .42, .65 - stride, ['#344456', '#263447', '#1d2938']);
         this.box(x - .37, z - .19, .74, .48, .8, shirt, .65);
@@ -491,7 +513,7 @@ class CtfWorld {
         }
         const protectedSpawn = actor.protectedUntil > this.clock && actor.jail <= 0;
         const tag = actor.jail > 0 ? ' / JAILED' : protectedSpawn ? ' / SAFE' : '';
-        this.label(`${actor.name}${tag}`, x, z, 2.65, actor === this.player ? '#800020' : '#173145');
+        this.label(`${actor.name}${tag}`, x, z, 2.65, actor.team === 'blue' ? '#255d87' : '#8a302b');
         if (actor === this.player && this.carrying) this.flag(x + .7, z, '#d45244');
         if (this.blueStolen && actor === this.activeBots().find((bot) => bot.team === 'red')) {
             this.flag(x + .7, z, '#367aaf');
@@ -509,8 +531,15 @@ class CtfWorld {
     }
 
     move(actor, dx, dz) {
-        if (this.canMove(actor.x + dx, actor.z)) actor.x += dx;
-        if (this.canMove(actor.x, actor.z + dz)) actor.z += dz;
+        const opponents = [this.player, ...this.activeBots()].filter((other) =>
+            other !== actor && other.team !== actor.team && other.jail <= 0);
+        const canStand = (x, z) => this.canMove(x, z) && opponents.every((other) =>
+            Math.hypot(x - other.x, z - other.z) >= .75);
+        const steps = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dz)) / .1));
+        for (let i = 0; i < steps; i++) {
+            if (canStand(actor.x + dx / steps, actor.z)) actor.x += dx / steps;
+            if (canStand(actor.x, actor.z + dz / steps)) actor.z += dz / steps;
+        }
     }
 
     clearPath(from, to) {
@@ -798,8 +827,11 @@ class CtfWorld {
     }
 
     sendToJail(actor) {
-        actor.jail = this.guided && actor === this.player ? 120 : 4;
-        if (this.guided && actor === this.player) this.jailRemaining = 120;
+        if (actor.jail > 0) return;
+        const phase = this.transition?.phases[this.transition.index];
+        actor.storyJail = this.guided && actor === this.player && phase?.capture === 'You';
+        actor.jail = actor.storyJail ? 120 : 4;
+        if (actor === this.player) this.jailRemaining = actor.storyJail ? 120 : 0;
         actor.x = actor === this.player || actor.team === 'blue' ? 19 : 5;
         actor.z = 15.8;
         if (actor === this.player) this.carrying = false;
@@ -809,6 +841,7 @@ class CtfWorld {
         actor.route = null;
         actor.mark = null;
         actor.markUntil = 0;
+        if (actor === this.player) this.setReplyPaused(this.replyPaused);
     }
 
     respawn(actor) {
@@ -817,12 +850,14 @@ class CtfWorld {
         actor.x = actor.team === 'blue' ? 3 : 21;
         actor.z = actor === this.player ? 9 : lanes[teammates.indexOf(actor) % lanes.length];
         actor.jail = 0;
+        actor.storyJail = false;
         actor.vx = 0;
         actor.vz = 0;
         actor.route = null;
         actor.mark = null;
         actor.markUntil = 0;
         actor.protectedUntil = this.clock + 1.5;
+        if (actor === this.player) this.setReplyPaused(this.replyPaused);
     }
 
     activeBots() {
@@ -856,7 +891,11 @@ class CtfWorld {
                 if (Math.hypot(friend.x - opponent.x, friend.z - opponent.z) >= .9) return;
                 if (friend.x > 12 && opponent.x > 12) {
                     this.sendToJail(friend);
-                    if (friend === this.player) this.notice('Tagged! Auto-respawn in 4 seconds. No story progress lost.');
+                    if (friend === this.player) {
+                        this.notice(friend.storyJail
+                            ? 'Tagged! The two-minute jail window has started.'
+                            : 'Tagged! Auto-respawn in 4 seconds. No story progress lost.');
+                    }
                 } else if (friend.x < 12 && opponent.x < 12) {
                     this.sendToJail(opponent);
                     if (friend === this.player) this.notice('You tagged a red player in blue territory.');

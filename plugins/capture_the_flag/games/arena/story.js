@@ -1,6 +1,6 @@
 'use strict';
 
-const ctfChoice = (label, next, hint = '') => ({ label, next, hint });
+const ctfChoice = (label, next, hint = '', reply = '') => ({ label, next, hint, reply });
 
 const CTF_FEEDBACK = {
     humor: 'Sometimes, acting like we aren’t bothered by bullying actually gets them to stop. Bullies try to get a reaction out of you, and responding with a deadpan or a joke back can help to make the conversation feel lighter or move in a new direction.',
@@ -49,6 +49,7 @@ const CTF_STORY = {
     rematch: {
         title: 'Play again',
         context: 'You and @Bluemymind keep playing and he’s running laps around you. He keeps trash talking and saying that you’re dogwater, trashbucket, etc. You haven’t won once.',
+        messages: [['Bluemymind', 'dogwater'], ['Bluemymind', 'trashbucket']],
         stage: 'duel',
         choices: [
             ctfChoice('KEEP PLAYING 1 V 1 WITH @BLUEMYMIND', 'duel', 'There’s a chance you could still beat him!!! ... right?'),
@@ -58,8 +59,9 @@ const CTF_STORY = {
     duel: {
         title: 'One versus one',
         context: '@Bluemymind keeps commenting on your skills, saying that he’s never seen anyone play SO horribly and he’s honestly getting second hand embarrassment for you.',
+        messages: [['Bluemymind', 'second hand embarrassment for you.']],
         choices: [
-            ctfChoice('JOKINGLY ASK HIM TO KNOCK IT OFF (AHA DON’T WORRY, I KNOW THAT YOU’RE WINNING, NOT TOO MUCH ON ME NOW)', 'duelHint', CTF_HINTS.subtle),
+            ctfChoice('JOKINGLY ASK HIM TO KNOCK IT OFF (AHA DON’T WORRY, I KNOW THAT YOU’RE WINNING, NOT TOO MUCH ON ME NOW)', 'duelHint', CTF_HINTS.subtle, 'AHA DON’T WORRY, I KNOW THAT YOU’RE WINNING, NOT TOO MUCH ON ME NOW'),
             ctfChoice('TELL THEM YOU’RE BOTHERED AND ASK THEM TO STOP', 'duelBoundary', 'He’s spent the whole game joking about how bad you are and you’re tired of it. You ask him to stop and tell him that you’ve never played before.')
         ]
     },
@@ -68,7 +70,7 @@ const CTF_STORY = {
         context: '@bluemymind responds saying, “it’s not my fault that you’re so awful”',
         messages: [['Bluemymind', 'it’s not my fault that you’re so awful']],
         choices: [
-            ctfChoice('SEND A JOKING REPLY BACK (“I’M SOBBING”)', 'humor', CTF_HINTS.humor),
+            ctfChoice('SEND A JOKING REPLY BACK (“I’M SOBBING”)', 'humor', CTF_HINTS.humor, 'I’M SOBBING'),
             ctfChoice('TRY TO EXPLAIN THAT YOU’RE A NEWBIE', 'duelBoundary', CTF_HINTS.newbie)
         ]
     },
@@ -105,7 +107,7 @@ const CTF_STORY = {
         context: 'They continue to make jokes that you’re the butt of and now everyone is joining in. At first you thought it was kind of funny/weren’t too bothered but now that they haven’t stopped, you’re getting a little self-conscious.',
         choices: [
             ctfChoice('IGNORE/ CONTINUE TO PLAY', 'jail', 'You guess that this is just how online game chats go, and feel a bit silly for taking these comments to heart.'),
-            ctfChoice('JOKINGLY ASK THEM TO KNOCK IT OFF (AHA NOT TOO MUCH ON YOUR BOY” )', 'teamHint', CTF_HINTS.subtle),
+            ctfChoice('JOKINGLY ASK THEM TO KNOCK IT OFF (AHA NOT TOO MUCH ON YOUR BOY” )', 'teamHint', CTF_HINTS.subtle, 'AHA NOT TOO MUCH ON YOUR BOY'),
             ctfChoice('TELL THEM YOU’RE BOTHERED AND ASK THEM TO STOP', 'embarrassed', CTF_HINTS.boundary)
         ]
     },
@@ -114,7 +116,7 @@ const CTF_STORY = {
         context: '@bluemymind responds saying, “it’s not our fault that you’re so awful” Others chime in reemphasizing how bad you are',
         messages: [['Bluemymind', 'it’s not our fault that you’re so awful']],
         choices: [
-            ctfChoice('SEND A JOKING REPLY BACK (“I’M SOBBING”)', 'teamHumor', CTF_HINTS.teamHumor),
+            ctfChoice('SEND A JOKING REPLY BACK (“I’M SOBBING”)', 'teamHumor', CTF_HINTS.teamHumor, 'I’M SOBBING'),
             ctfChoice('KEEP PLAYING', 'jail', CTF_HINTS.prove),
             ctfChoice('TRY TO EXPLAIN THAT YOU’RE A NEWBIE', 'embarrassed', CTF_HINTS.newbie)
         ]
@@ -189,7 +191,7 @@ const CTF_STORY = {
         ],
         choices: [
             ctfChoice('IGNORE THE MESSAGE', 'respawn', 'They’re trying to bait you and you’ve learned from how they responded to you defending yourself last time that you asking them to stop won’t do anything. You decide to just ignore the message and hope they stop when they get no response from you.'),
-            ctfChoice('SEND A JOKING REPLY BACK (“I’M SOBBING”)', 'teamHumor', CTF_HINTS.humor),
+            ctfChoice('SEND A JOKING REPLY BACK (“I’M SOBBING”)', 'teamHumor', CTF_HINTS.humor, 'I’M SOBBING'),
             ctfChoice('DEFEND YOURSELF', 'teamBoundary', 'They won’t stop trying to embarrass you and make fun of you for playing. You already asked them once, but maybe if you repeat it they’ll listen')
         ]
     },

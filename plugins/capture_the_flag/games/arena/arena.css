@@ -26,13 +26,14 @@
 .ctf-pad button { padding: 0; background: #172f42e8; color: #fff; border: 1px solid #ffffff80; touch-action: none; user-select: none; }
 .ctf-pad [data-move="up"] { grid-column: 2; }
 .ctf-pad [data-move="left"] { grid-column: 1; }
-.ctf-message { position: absolute; z-index: 2; transform: translate(-50%, -100%); width: max-content; max-width: min(390px, calc(100% - 24px)); padding: 10px 14px; border: 3px solid #800020; border-radius: 14px; background: #fff8fb; color: #341823; box-shadow: 0 6px 24px #0005; overflow-wrap: anywhere; }
-.ctf-message::after { content: ""; position: absolute; left: calc(var(--tail-x, 50%) - 7px); bottom: -10px; width: 15px; height: 15px; transform: rotate(45deg); background: inherit; border-right: 3px solid #800020; border-bottom: 3px solid #800020; }
+.ctf-message { position: absolute; z-index: 6; transform: translate(-50%, -100%); width: max-content; max-width: min(390px, calc(100% - 24px)); padding: 10px 14px; border: 3px solid #800020; border-radius: 14px; background: #fff8fb; color: #341823; box-shadow: 0 6px 24px #0005; overflow-wrap: anywhere; }
+.ctf-message::after { content: ""; position: absolute; left: calc(var(--tail-x, 50%) - 7px); bottom: -10px; width: 15px; height: 15px; transform: rotate(45deg); background: inherit; border-right: 3px solid; border-bottom: 3px solid; border-color: inherit; }
 .ctf-message strong { display: block; margin-bottom: 4px; font-size: 11px; color: #800020; }
 .ctf-message span { display: block; max-height: var(--message-room, 110px); overflow-y: auto; font-size: 15px; font-weight: 600; line-height: 1.4; }
-.ctf-message[data-who="You"] { background: #800020; color: #fff; border-color: #efb6c8; }
-.ctf-message[data-who="You"]::after { border-color: #efb6c8; }
-.ctf-message[data-who="You"] strong { color: #ffe3ec; }
+.ctf-message[data-team="blue"] { background: #edf7ff; color: #173145; border-color: #367aaf; }
+.ctf-message[data-team="blue"] strong { color: #255d87; }
+.ctf-message[data-team="red"] { background: #fff2ef; color: #41201c; border-color: #b84136; }
+.ctf-message[data-team="red"] strong { color: #8a302b; }
 .ctf-message[data-who="Server"]::after { display: none; }
 .ctf-pad button:disabled { opacity: .5; cursor: default; }
 .ctf-stage[data-reply-paused="true"] .ctf-pad { visibility: hidden; }

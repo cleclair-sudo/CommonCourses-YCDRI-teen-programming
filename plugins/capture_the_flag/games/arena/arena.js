@@ -71,6 +71,7 @@
         label.textContent = name;
         const body = document.createElement('span');
         body.textContent = text;
+        body.tabIndex = 0;
         $('chatMessage').dataset.who = who;
         $('chatMessage').replaceChildren(label, body);
         $('chatMessage').hidden = false;
@@ -130,6 +131,23 @@
     }
 
     function choose(choice) {
+        if (choice.reply) {
+            pending = true;
+            world.setReplyPaused(true);
+            $('responsePanel').hidden = true;
+            message('You', choice.reply);
+            $('flowStatus').textContent = 'Game paused. Read your message, then continue.';
+            $('continueStory').textContent = 'Continue';
+            $('continueStory').disabled = false;
+            $('continueStory').hidden = false;
+            $('continueStory').onclick = () => advanceChoice(choice);
+            $('continueStory').focus({ preventScroll: true });
+            return;
+        }
+        advanceChoice(choice);
+    }
+
+    function advanceChoice(choice) {
         if (Object.hasOwn(CTF_ENDINGS, choice.next)) {
             showEnding(choice.next, choice.label);
             return;
@@ -146,6 +164,7 @@
         world.playScene(scene, () => {
             $('flowStatus').textContent = 'Continue the story when you are ready.';
             $('continueStory').disabled = false;
+            $('continueStory').focus({ preventScroll: true });
         });
         $('world').focus({ preventScroll: true });
     }
