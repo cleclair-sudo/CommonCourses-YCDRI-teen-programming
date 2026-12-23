@@ -483,13 +483,54 @@ function showChoices() {
     $('nextChat').textContent = node.thread;
     $('away').hidden = busy || inboxOpen || currentThread === node.thread || Boolean(node.ending);
     if (!available) return;
-    node.choices.forEach((choice) => {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.textContent = choice.label;
-        button.addEventListener('click', () => choose(choice));
-        $('options').append(button);
+    const form = document.createElement('form');
+    form.className = 'reply-composer';
+    const label = document.createElement('label');
+    label.textContent = 'Choose your response';
+    const select = document.createElement('select');
+    select.required = true;
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = 'Choose a response…';
+    placeholder.disabled = true;
+    placeholder.selected = true;
+    select.append(placeholder);
+    node.choices.forEach((choice, index) => {
+        const option = document.createElement('option');
+        option.value = String(index);
+        option.textContent = choice.label;
+        select.append(option);
     });
+    const send = document.createElement('button');
+    send.type = 'submit';
+    send.textContent = 'Send';
+    send.disabled = true;
+    select.addEventListener('change', () => { send.disabled = false; });
+    form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        if (select.value !== '') choose(node.choices[Number(select.value)]);
+    });
+    label.append(select);
+    form.append(label, send);
+    $('options').append(form);
+}
+
+async function typeOutgoing(thread, text, version) {
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble out';
+    if (!inboxOpen && currentThread === thread) $('messages').append(bubble);
+    const chars = Array.from(text);
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reducedMotion) {
+        for (let i = 0; i < chars.length; i += 3) {
+            bubble.textContent = chars.slice(0, i + 3).join('');
+            $('messages').scrollTop = $('messages').scrollHeight;
+            await pause(35);
+            if (version !== generation) return;
+        }
+    }
+    bubble.remove();
+    addMessage(thread, { text, out: true });
 }
 
 function alertResult(title, text, label, action) {
@@ -558,6 +599,7 @@ async function enter(id) {
 async function choose(choice) {
     if (busy || inboxOpen || $('result').hidden === false || currentThread !== story[scene].thread) return;
     busy = true;
+    const version = generation;
     showChoices();
     const destination = choice.to || currentThread;
     const lines = [];
@@ -572,7 +614,10 @@ async function choose(choice) {
     });
     if (choice.to) showThread(choice.to);
     if (choice.photo) addMessage(choice.to, { ...photo, out: true });
-    if (choice.text) addMessage(choice.to || currentThread, { text: choice.text, out: true });
+    if (choice.text) {
+        await typeOutgoing(choice.to || currentThread, choice.text, version);
+        if (version !== generation) return;
+    }
     if (choice.notice) {
         busy = false;
         scene = choice.next;
@@ -582,6 +627,7 @@ async function choose(choice) {
         return;
     }
     await pause(350);
+    if (version !== generation) return;
     enter(choice.next);
 }
 

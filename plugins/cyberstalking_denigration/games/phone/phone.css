@@ -135,6 +135,15 @@
 .cb-result p { margin-bottom: 0; }
 .cb-message { padding: 10px 12px; margin-bottom: 10px; border-radius: 12px; background: #eee8f5; overflow-wrap: anywhere; }
 .cb-message strong { display: block; font-size: 11px; }
+.cb-instagram-dm-panel { background: #fff; }
+.cb-dm-thread { display: flex; flex-direction: column; min-height: 100px; gap: 5px; }
+.cb-dm-thread .cb-message { align-self: flex-end; max-width: 82%; margin: 0; border-radius: 18px 18px 4px 18px; background: #7862d2; color: #fff; }
+.cb-instagram-dm-panel form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.cb-instagram-dm-panel form label { width: 100%; }
+.cb-instagram-dm-panel form textarea { flex: 1; width: auto; min-width: 0; min-height: 44px; margin: 0; border-radius: 22px; }
+.cb-instagram-dm-panel form .cb-chip-row:empty,
+.cb-instagram-dm-panel form .cb-error:empty { display: none; }
+.cb-instagram-dm-panel form > .cb-button { width: auto; margin: 0; background: #7862d2; }
 .cb-small { color: #69636f; font-size: 11px !important; }
 .cb-profile-avatar { display: grid; place-items: center; width: 70px; height: 70px; margin: 0 auto 12px; border-radius: 50%; background: #e92450; color: #fff; font-size: 30px; }
 .cb-profile-handle { text-align: center; font-weight: 700; }

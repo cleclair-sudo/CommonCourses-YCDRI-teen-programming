@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+
+{% block title %}Including Jordan{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('cyberstalking_denigration.static', filename='phone/phone.css') }}">
+<link rel="stylesheet" href="{{ url_for('cyberbullying_webs.static', filename='instagram/instagram.css') }}">
+<link rel="stylesheet" href="{{ url_for('.static', filename='inclusion/inclusion.css') }}">
+{% endblock %}
+
+{% block content %}
+<main class="cb-page">
+    <section class="cb-experience">
+        <aside class="cb-coach" aria-live="polite">
+            <p class="cb-kicker" id="series"></p>
+            <h2 id="historyTitle" tabindex="-1"></h2>
+            <p id="historyIntro"></p>
+            <section class="cb-timeline" aria-label="Your story timeline">
+                <ol id="timelineEntries"></ol>
+            </section>
+        </aside>
+
+        <div class="cb-phone" id="phone" aria-label="Fictional group chat simulation">
+            <div class="cb-phone-top">
+                <span>9:41</span><span class="cb-island" aria-hidden="true"></span><span>Wi-Fi &nbsp; ▰</span>
+            </div>
+            <div class="cb-screen">
+                <div class="cb-app" id="instagramApp" data-app="instagram">
+                    <div class="cb-feed">
+                        <div class="cb-post-photo" role="img" aria-label="Illustrated fictional soccer post"></div>
+                        <div class="cb-feed-shade"></div>
+                        <div class="cb-instagram-header">
+                            <strong>Instagram</strong>
+                            <span class="cb-instagram-header-icons" aria-hidden="true">
+                                <svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg>
+                                <svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z M22 2 11 13"/></svg>
+                            </span>
+                        </div>
+                        <div class="cb-instagram-stories" aria-label="Stories">
+                            <div class="cb-instagram-story"><span class="cb-instagram-story-ring">Y</span><span>You</span></div>
+                            <div class="cb-instagram-story"><span class="cb-instagram-story-ring">M</span><span>Marcus</span></div>
+                            <div class="cb-instagram-story"><span class="cb-instagram-story-ring">M</span><span>Matthias</span></div>
+                            <div class="cb-instagram-story"><span class="cb-instagram-story-ring">⚽</span><span>Team</span></div>
+                        </div>
+                        <div class="cb-instagram-account">
+                            <div class="cb-instagram-profile">
+                                <span class="cb-instagram-account-avatar">⚽</span>
+                                <span class="cb-instagram-account-info">
+                                    <strong id="accountName"></strong>
+                                    <span id="accountDetail"></span>
+                                </span>
+                            </div>
+                        </div>
+                        <span class="cb-fiction-label" id="fictionLabel"></span>
+                        <div class="cb-post-overlay">
+                            <span id="postTag"></span>
+                            <h2 id="postHeadline"></h2>
+                        </div>
+                        <div class="cb-post-info">
+                            <strong id="postAccount"></strong>
+                            <p id="postCaption"></p>
+                        </div>
+                        <div class="cb-feed-progress">
+                            <button class="cb-scroll-button" id="choicesButton" type="button"></button>
+                        </div>
+                    </div>
+                    <nav class="cb-bottom-nav" aria-label="Instagram navigation">
+                        <button id="homeButton" type="button"><span aria-hidden="true">⌂</span><span>Home</span></button>
+                        <button id="inboxButton" type="button"><span aria-hidden="true">▣</span><span>Inbox</span></button>
+                    </nav>
+                </div>
+                <div class="inclusion-text-home" id="textHome" hidden>
+                    <header>
+                        <span id="textHomeLabel"></span>
+                        <h2 id="textHomeTitle"></h2>
+                    </header>
+                    <button id="textConversation" type="button">
+                        <span class="inclusion-home-avatar" id="homeAvatar" aria-hidden="true"></span>
+                        <span class="inclusion-home-preview">
+                            <strong id="homeConversation"></strong>
+                            <span id="homePrompt"></span>
+                        </span>
+                        <span aria-hidden="true">›</span>
+                    </button>
+                </div>
+                <section class="cb-sheet" id="actionSheet" aria-labelledby="sheetTitle" hidden>
+                    <header class="inclusion-dm-header">
+                        <button class="inclusion-back" id="closeSheet" type="button" aria-label="Back to conversations">‹</button>
+                        <span class="inclusion-avatar" id="chatAvatar" aria-hidden="true"></span>
+                        <div>
+                            <h2 id="sheetTitle" tabindex="-1"></h2>
+                            <p id="sheetSubtitle"></p>
+                        </div>
+                        <span class="inclusion-platform" id="chatPlatform"></span>
+                    </header>
+                    <div class="cb-sheet-body" id="sheetBody"></div>
+                    <div class="inclusion-playback" id="playback" hidden>
+                        <span id="typingStatus" role="status"></span>
+                        <button id="skipMessages" type="button"></button>
+                    </div>
+                    <form class="inclusion-composer" id="composer">
+                        <label for="replySelect" id="replyLabel"></label>
+                        <div class="inclusion-compose-row">
+                            <select id="replySelect" required></select>
+                            <button id="sendReply" type="submit"></button>
+                        </div>
+                        <p id="replyNote" hidden></p>
+                    </form>
+                    <div class="inclusion-ending" id="endingActions" hidden>
+                        <p id="progressStatus" role="status"></p>
+                        <button class="cb-button cb-secondary" id="retrySave" type="button" hidden></button>
+                        <button class="cb-button cb-primary" id="restart" type="button"></button>
+                        <a class="cb-button cb-secondary" href="{{ url_for('course', course_id=course.id) }}" id="backToCourse"></a>
+                    </div>
+                </section>
+                <section class="inclusion-switcher" id="appSwitcher" aria-labelledby="switcherTitle" hidden>
+                    <h2 id="switcherTitle"></h2>
+                    <div class="inclusion-switcher-window">
+                        <div class="inclusion-switcher-track" id="switcherTrack"></div>
+                    </div>
+                    <button id="skipSwitch" type="button"></button>
+                </section>
+            </div>
+            <aside class="cb-star-ar" id="jordanAvatar" data-mood="neutral" aria-live="polite">
+                <svg class="cb-ar-avatar-image" viewBox="0 0 160 280" aria-hidden="true">
+                    <ellipse cx="80" cy="271" rx="45" ry="6" fill="#2222"/>
+                    <path d="M57 176 53 246 72 249 83 193 88 249 108 247 103 176Z" fill="#353747"/>
+                    <path d="M52 244 47 263Q57 271 76 264L73 246M89 246 86 264Q107 271 117 261L106 244" fill="#a5adcc" stroke="#f3efff" stroke-width="4" stroke-linejoin="round"/>
+                    <path d="M61 91Q78 83 98 92L106 180Q82 191 49 179Z" fill="#478566"/>
+                    <g class="cb-avatar-arm cb-avatar-arm-left">
+                        <path d="M57 101Q34 111 27 144L18 120" fill="none" stroke="#478566" stroke-width="17" stroke-linecap="round"/>
+                        <path d="m18 121-4-12m4 12 4-14m-4 14-9-6" fill="none" stroke="#dba47e" stroke-width="7" stroke-linecap="round"/>
+                    </g>
+                    <g class="cb-avatar-arm cb-avatar-arm-right">
+                        <path d="M102 102Q121 121 124 162" fill="none" stroke="#478566" stroke-width="17" stroke-linecap="round"/>
+                        <path d="m124 161 1 11" stroke="#dba47e" stroke-width="10" stroke-linecap="round"/>
+                    </g>
+                    <path d="M69 76v14q11 13 21 0V76" fill="#dba47e"/>
+                    <g class="cb-avatar-head">
+                        <ellipse cx="49" cy="55" rx="6" ry="9" fill="#dba47e"/>
+                        <ellipse cx="111" cy="55" rx="6" ry="9" fill="#dba47e"/>
+                        <path d="M49 39Q79 13 111 39L108 65Q101 88 81 89 58 86 52 65Z" fill="#eaba98"/>
+                        <path d="M47 48Q37 17 64 13 104 1 115 33L110 48Q103 30 88 28 68 39 47 48Z" fill="#3c2935"/>
+                        <ellipse cx="65" cy="55" rx="6" ry="7" fill="#fff"/>
+                        <ellipse cx="96" cy="55" rx="6" ry="7" fill="#fff"/>
+                        <ellipse cx="66" cy="56" rx="3" ry="4" fill="#49352c"/>
+                        <ellipse cx="95" cy="56" rx="3" ry="4" fill="#49352c"/>
+                        <path class="cb-avatar-brow-left" d="M58 44Q64 41 71 44" fill="none" stroke="#50333c" stroke-width="3" stroke-linecap="round"/>
+                        <path class="cb-avatar-brow-right" d="M90 44Q96 41 103 44" fill="none" stroke="#50333c" stroke-width="3" stroke-linecap="round"/>
+                        <path d="m80 56-3 9h5" fill="none" stroke="#bd8369" stroke-width="1.5" stroke-linecap="round"/>
+                        <path class="cb-avatar-mouth" d="M71 75Q81 78 91 75" fill="none" stroke="#ad5865" stroke-width="2.5" stroke-linecap="round"/>
+                        <path class="cb-avatar-tear" d="M102 63q-9 12 0 12t0-12" fill="#78c6ef"/>
+                    </g>
+                </svg>
+                <div class="cb-avatar-reaction">
+                    <strong id="jordanName">Jordan</strong>
+                    <span id="jordanFeeling"></span>
+                </div>
+            </aside>
+            <div class="cb-phone-bar" aria-hidden="true"></div>
+        </div>
+    </section>
+
+</main>
+{% endblock %}
+
+{% block extra_js %}
+{% if game_editor_enabled %}
+<script src="{{ url_for('plugin_game_editor.static', filename='game-text.js') }}"></script>
+<script src="{{ url_for('plugin_game_editor.text_script', plugin_id=course.id) }}"></script>
+{% endif %}
+<script src="{{ url_for('.static', filename='inclusion/inclusion.js') }}"></script>
+{% endblock %}

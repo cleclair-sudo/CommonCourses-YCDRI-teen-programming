@@ -87,7 +87,17 @@
 .sc-dms small { display: block; margin-top: 3px; color: #666; font-size: 11px; }
 #phoneMessages { flex: 1; overflow: auto; display: flex; flex-direction: column; gap: 10px; padding: 15px 12px; }
 .sc-message { align-self: flex-start; max-width: 88%; margin: 0; padding: 12px 14px; border-radius: 16px 16px 16px 4px; background: #efefef; color: #242424; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
-.sc-message[data-from="you"] { align-self: flex-end; border-radius: 16px 16px 4px 16px; background: #800020; color: #fff; }
+.sc-message[data-from="you"] { align-self: flex-end; border-radius: 16px 16px 4px 16px; background: #007aff; color: #fff; }
+.cb-app[data-app="instagram"] .sc-message[data-from="you"] { background: #7862d2; }
+.cb-app[data-app="messages"] .sc-dms > header { background: #f7f7f9; }
+.cb-app[data-app="messages"] .sc-dms .cb-instagram-account-avatar { border: 0; background: #a9aeb9; box-shadow: none; }
+.sc-typing { align-self: flex-start; margin: 0; padding: 8px 13px; border-radius: 18px; background: #efefef; color: #737373; }
+.sc-phone-compose { display: flex; align-items: end; gap: 8px; padding: 8px 12px; border-top: 1px solid #eee; }
+.sc-phone-compose label { display: grid; flex: 1; min-width: 0; gap: 4px; color: #666; font-size: 11px; }
+.sc-phone-compose select { width: 100%; padding: 9px; border: 1px solid #d5d5da; border-radius: 18px; background: #fff; color: #222; font: inherit; }
+.sc-phone-compose button { padding: 9px 5px; border: 0; background: transparent; color: #007aff; font: inherit; font-weight: 700; cursor: pointer; }
+.cb-app[data-app="instagram"] .sc-phone-compose button { color: #7862d2; }
+.sc-phone-compose button:disabled { opacity: .45; cursor: default; }
 .sc-social .cb-bottom-nav { flex-shrink: 0; min-height: 50px; border-top: 1px solid #eee; background: #fff; }
 .sc-social .cb-bottom-nav button { font-size: 12px; }
 .sc-page .sc-finish, .sc-page .sc-wardrobe { width: min(620px, calc(100% - 30px)); max-height: calc(100dvh - 40px); overflow: auto; overscroll-behavior: contain; margin: auto; padding: 30px; border: 1px solid #ba8197; border-radius: 16px; background: #301c27; color: #fff1f5; }

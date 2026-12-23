@@ -27,12 +27,13 @@ not alternate branches. The timeline shows the current scene and earlier choices
 with the newest scene first. The takedown caveat is a separate pop-up before the
 DM outcome.
 
-Choices appear inside the phone. For actions that send a message or comment, the
-selected prewritten reply is typed into the simulated composer and shown as sent
-before the story continues. When a different conversation opens, the phone shows
-a brief transition through the message list. Other choices, such as ignoring a
-post, advance without inventing a message. Animations are skipped with
-reduced-motion settings.
+Choices appear inside the phone. When a reply is available, choose a response
+and send it; the prewritten message is typed into the simulated composer before
+the story continues. Incoming messages appear in sequence and can be shown at
+once. Instagram DMs and iMessage use different bubble colors. When a different
+conversation opens, the phone shows a brief transition through the message list.
+Other choices, such as ignoring a post, advance without inventing a message.
+Animations are skipped with reduced-motion settings.
 
 The flow keeps these distinctions:
 

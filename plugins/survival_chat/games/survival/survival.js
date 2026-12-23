@@ -78,6 +78,7 @@
     let storyWait = 0;
     let storyDue = 0;
     let returnToReplies = false;
+    const phoneThreads = new Map();
 
     function cancelStoryTimer() {
         window.clearTimeout(storyTimer);
@@ -178,6 +179,28 @@
         const messages = $('phoneMessages');
         messages.append(message);
         messages.scrollTop = messages.scrollHeight;
+        return message;
+    }
+
+    function typePhoneMessage(text, done) {
+        const message = phoneMessage('you', '');
+        message.setAttribute('aria-live', 'off');
+        const chars = Array.from(text);
+        let index = 0;
+        function typeNext() {
+            index = Math.min(chars.length, index + 3);
+            message.textContent = chars.slice(0, index).join('');
+            $('phoneMessages').scrollTop = $('phoneMessages').scrollHeight;
+            if (index >= chars.length || reducedMotion.matches) {
+                message.textContent = text;
+                message.setAttribute('aria-label', `You: ${text}`);
+                message.removeAttribute('aria-live');
+                done();
+                return;
+            }
+            queueStory(typeNext, 35);
+        }
+        typeNext();
     }
 
     function setPhoneView(view) {
@@ -190,13 +213,18 @@
     }
 
     function switchApp(scene) {
+        if (currentApp !== 'game') {
+            const typing = $('phoneMessages').querySelector('.sc-typing');
+            if (typing) typing.remove();
+            phoneThreads.set(currentApp, Array.from($('phoneMessages').children));
+        }
         currentApp = scene.app || 'game';
         const game = currentApp === 'game';
         $('arenaPanel').hidden = !game;
         $('socialPanel').hidden = game;
         $('yourBubble').hidden = true;
         $('theirBubble').hidden = true;
-        $('phoneMessages').replaceChildren();
+        $('phoneMessages').replaceChildren(...(phoneThreads.get(currentApp) || []));
         keys.clear();
         destination = null;
         if (game) {
@@ -209,10 +237,10 @@
         $('appName').textContent = instagram ? 'INSTAGRAM' : offline ? 'GAME NOTIFICATIONS' : 'TEXT MESSAGES';
         $('phoneTitle').textContent = instagram ? 'Instagram' : offline ? 'Notifications' : 'Messages';
         $('phoneTitle').style.fontFamily = instagram ? '' : 'inherit';
-        $('phoneApp').dataset.app = instagram ? 'instagram' : 'messages';
+        $('phoneApp').dataset.app = instagram ? 'instagram' : offline ? 'offline' : 'messages';
         $('inboxButton').hidden = !instagram;
         $('phoneNav').hidden = !instagram;
-        $('requestLabel').textContent = instagram ? 'Message request / unverified account' : offline ? 'Game notification previews' : 'Fictional text conversation';
+        $('requestLabel').textContent = instagram ? 'Message request / unverified account' : offline ? 'Game notification previews' : 'iMessage · Fictional conversation';
         $('platformNote').textContent = instagram
             ? 'The story has switched to the same Instagram-style phone used in the other games. No real accounts are connected.'
             : offline ? 'You are logged out. These are simulated game notifications, not a live game conversation.'
@@ -232,7 +260,15 @@
         $('choices').replaceChildren();
         if (currentMessage < scene.messages.length - 1) {
             $('flowStatus').textContent = `${teammate.name} is typing...`;
+            if (currentApp !== 'game' && !(currentApp === 'instagram' && scene.view === 'post')) {
+                const typing = paragraph('•••', 'sc-typing');
+                typing.setAttribute('aria-label', `${teammate.name} is typing`);
+                $('phoneMessages').append(typing);
+                $('phoneMessages').scrollTop = $('phoneMessages').scrollHeight;
+            }
             queueStory(() => {
+                const typing = $('phoneMessages').querySelector('.sc-typing');
+                if (typing) typing.remove();
                 currentMessage += 1;
                 showMessage();
             }, readingDelay(text));
@@ -244,11 +280,54 @@
     function showChoices() {
         pending = false;
         $('flowStatus').textContent = 'Choose your reply.';
-        SC_STORY[currentId].choices.forEach((choice) => {
-            button(choice.label, () => choose(choice));
-        });
+        const scene = SC_STORY[currentId];
+        const phoneChat = currentApp === 'texts' ||
+            (currentApp === 'instagram' && scene.view !== 'post');
+        if (phoneChat) {
+            const form = document.createElement('form');
+            form.className = 'sc-phone-compose';
+            const label = document.createElement('label');
+            label.textContent = 'Choose your response';
+            const select = document.createElement('select');
+            select.required = true;
+            const placeholder = document.createElement('option');
+            placeholder.value = '';
+            placeholder.textContent = 'Choose a response...';
+            placeholder.disabled = true;
+            placeholder.selected = true;
+            select.append(placeholder);
+            scene.choices.forEach((choice, index) => {
+                const option = document.createElement('option');
+                option.value = String(index);
+                option.textContent = choice.label;
+                select.append(option);
+            });
+            const send = document.createElement('button');
+            send.type = 'submit';
+            send.textContent = 'Send';
+            send.disabled = true;
+            select.addEventListener('change', () => {
+                const choice = scene.choices[Number(select.value)];
+                send.textContent = (choice.text || choice.label).startsWith('[') ? 'Continue' : 'Send';
+                send.disabled = false;
+            });
+            form.addEventListener('submit', (event) => {
+                event.preventDefault();
+                if (select.value !== '') choose(scene.choices[Number(select.value)]);
+            });
+            label.append(select);
+            form.append(label, send);
+            $('directMessages').append(form);
+        } else {
+            scene.choices.forEach((choice) => {
+                button(choice.label, () => choose(choice));
+            });
+        }
         if (returnToReplies && document.activeElement === document.body) {
-            $('choices').querySelector('button').focus({ preventScroll: true });
+            const control = phoneChat
+                ? $('directMessages').querySelector('.sc-phone-compose select')
+                : $('choices').querySelector('button');
+            if (control) control.focus({ preventScroll: true });
         }
         returnToReplies = false;
     }
@@ -269,6 +348,8 @@
         $('sceneTime').textContent = scene.time;
         $('sceneContext').textContent = scene.context;
         $('choices').replaceChildren();
+        const composer = $('directMessages').querySelector('.sc-phone-compose');
+        if (composer) composer.remove();
         switchApp(scene);
         log(scene.title, scene.context);
         document.querySelector('.sc-scene-copy').scrollTop = 0;
@@ -283,16 +364,28 @@
         const text = choice.text || choice.label;
         log('Your choice', choice.label, 'choice');
         $('caption').textContent = `You: ${text}`;
-        if (currentApp === 'game') showBubble('you', text);
-        else if (currentApp !== 'instagram' || SC_STORY[currentId].view !== 'post') phoneMessage('you', text);
         $('choices').replaceChildren();
+        const composer = $('directMessages').querySelector('.sc-phone-compose');
+        if (composer) composer.remove();
         if (choice.tip) {
             $('feedback').textContent = `Learning note: ${choice.tip}`;
             $('feedback').hidden = false;
             log('Worth knowing', choice.tip, 'feedback');
         }
-        $('flowStatus').textContent = 'Reply sent...';
-        queueStory(() => enter(choice.next), readingDelay(text, 3200));
+        const continueStory = () => {
+            $('flowStatus').textContent = 'Reply sent...';
+            queueStory(() => enter(choice.next), readingDelay(text, 3200));
+        };
+        if (currentApp === 'game') {
+            showBubble('you', text);
+        } else if (currentApp !== 'offline' &&
+                   (currentApp !== 'instagram' || SC_STORY[currentId].view !== 'post') &&
+                   !text.startsWith('[')) {
+            $('flowStatus').textContent = 'Typing your reply...';
+            typePhoneMessage(text, continueStory);
+            return;
+        }
+        continueStory();
     }
 
     async function saveProgress() {
@@ -339,6 +432,8 @@
         $('finishTitle').textContent = ending.title;
         $('finishDetail').textContent = ending.detail;
         $('choices').replaceChildren();
+        const composer = $('directMessages').querySelector('.sc-phone-compose');
+        if (composer) composer.remove();
         button('Review ending', () => {
             $('finish').showModal();
             $('finishTitle').focus();
@@ -351,6 +446,9 @@
     function restart() {
         cancelStoryTimer();
         session += 1;
+        phoneThreads.clear();
+        currentApp = 'game';
+        $('phoneMessages').replaceChildren();
         ended = false;
         pending = false;
         step = 0;

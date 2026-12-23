@@ -1199,6 +1199,7 @@ function renderTimeline() {
 function openPanel(title, opener = document.activeElement) {
     hideHint();
     if (sheet.hidden) panelOpener = $('appContent').contains(opener) ? opener : $('choicesButton');
+    body.classList.remove('cb-instagram-dm-panel');
     body.replaceChildren();
     $('sheetTitle').textContent = title;
     sheet.hidden = false;
@@ -1748,13 +1749,18 @@ function compose(label, placeholder, suggestions, submitText, onSubmit) {
 
 function messagePanel(name, attached = false) {
     openPanel(`Message ${name.toLowerCase()}`);
+    const instagram = adventure[current].app === 'instagram';
+    body.classList.toggle('cb-instagram-dm-panel', instagram);
     body.append(paragraph(`${name} is part of this mock inbox. No messages are sent outside this page.`, 'cb-small'));
-    state().messages.forEach((message) => body.append(
-        element('div', 'cb-message', message.text)
-    ));
+    const thread = element('div', instagram ? 'cb-dm-thread' : '');
+    thread.setAttribute('role', 'log');
+    state().messages
+        .filter((message) => !instagram || message.name === name)
+        .forEach((message) => thread.append(element('div', 'cb-message', message.text)));
+    body.append(thread);
     if (attached) body.append(paragraph('Current post attached in the simulation.', 'cb-result'));
-    compose('Your message', 'Write a quick message…', [], 'Send message', (text) => {
-        state().messages.push({ text });
+    compose('Your message', instagram ? 'Message…' : 'Write a quick message…', [], instagram ? 'Send' : 'Send message', (text) => {
+        state().messages.push({ name, text });
         if (name === 'Classmates' && adventure[current].paths.messageClassmates) {
             takePath('messageClassmates');
             return;

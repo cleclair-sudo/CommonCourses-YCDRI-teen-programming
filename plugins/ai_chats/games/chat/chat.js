@@ -19,6 +19,8 @@
     let saving = false;
     let sending = false;
     let generation = 0;
+    let renderVersion = 0;
+    let revealing = false;
 
     function element(tag, className, text) {
         const node = document.createElement(tag);
@@ -90,7 +92,7 @@
         return card;
     }
 
-    function renderPhone(scene) {
+    async function renderPhone(scene, version) {
         const screen = $('phoneScreen');
         root.classList.remove('ac-switch-out', 'ac-switch-in');
         screen.replaceChildren();
@@ -111,7 +113,42 @@
             );
         }
         if (scene.post) screen.append(postCard(scene.post));
-        for (const message of scene.messages || []) screen.append(messageCard(message));
+        const messages = scene.messages || [];
+        if (messages.length && (scene.kind === 'messages' || scene.kind === 'feed')) {
+            let skip = false;
+            let wakeTyping;
+            const skipButton = element('button', 'ac-skip-messages', 'Show messages now');
+            skipButton.type = 'button';
+            skipButton.addEventListener('click', () => {
+                skip = true;
+                skipButton.disabled = true;
+                if (wakeTyping) wakeTyping();
+            });
+            screen.append(skipButton);
+            for (const message of messages) {
+                if (!message.note && message.from !== 'You' && !skip &&
+                    !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    const typing = element('p', 'ac-typing', `${message.from} is typing…`);
+                    typing.setAttribute('role', 'status');
+                    screen.insertBefore(typing, skipButton);
+                    await new Promise((resolve) => {
+                        const timer = setTimeout(resolve, 600);
+                        wakeTyping = () => {
+                            clearTimeout(timer);
+                            resolve();
+                        };
+                    });
+                    wakeTyping = null;
+                    typing.remove();
+                    if (version !== renderVersion) return;
+                }
+                screen.insertBefore(messageCard(message), skipButton);
+                screen.scrollTop = screen.scrollHeight;
+            }
+            skipButton.remove();
+        } else {
+            for (const message of messages) screen.append(messageCard(message));
+        }
 
         if (scene.preview) {
             const preview = element('button', 'ac-preview-button', 'Show texts');
@@ -133,7 +170,16 @@
             if (scene.feedback) reflection.append(element('p', '', scene.feedback));
             screen.append(reflection);
         }
-        screen.scrollTop = 0;
+        screen.scrollTop = scene.kind === 'messages' ? screen.scrollHeight : 0;
+    }
+
+    function setChoiceControls(disabled) {
+        const choices = $('choices');
+        choices.querySelectorAll('select').forEach((select) => { select.disabled = disabled; });
+        choices.querySelectorAll('button').forEach((button) => {
+            const select = button.form?.querySelector('select');
+            button.disabled = disabled || Boolean(select && !select.value);
+        });
     }
 
     function renderChoices(scene) {
@@ -148,6 +194,42 @@
         $('composeText').value = '';
         $('composerLabel').textContent = 'Simulated message';
         $('sendStatus').textContent = '';
+
+        if (scene.choices?.some((choice) => choice.reply)) {
+            const form = element('form', 'ac-choice-composer');
+            const label = element('label', '', 'Choose your response');
+            const select = document.createElement('select');
+            select.required = true;
+            const placeholder = element('option', '', 'Choose a response…');
+            placeholder.value = '';
+            placeholder.disabled = true;
+            placeholder.selected = true;
+            select.append(placeholder);
+            scene.choices.forEach((choice, index) => {
+                const option = element('option', '', choice.label);
+                option.value = String(index);
+                select.append(option);
+            });
+            const preview = element('p', 'ac-reply-preview');
+            const send = element('button', 'ac-choice-send', 'Send');
+            send.type = 'submit';
+            send.disabled = true;
+            select.addEventListener('change', () => {
+                const choice = scene.choices[Number(select.value)];
+                const recipient = choice.to ? `${choice.to}: ` : '';
+                preview.textContent = choice.reply ? `${recipient}"${choice.reply}"` : '';
+                send.textContent = choice.reply ? 'Send' : 'Continue';
+                send.disabled = false;
+            });
+            form.addEventListener('submit', (event) => {
+                event.preventDefault();
+                if (select.value !== '') choose(scene.choices[Number(select.value)]);
+            });
+            label.append(select);
+            form.append(label, send, preview);
+            $('choices').append(form);
+            return;
+        }
 
         for (const [index, choice] of (scene.choices || []).entries()) {
             const card = element('div', 'ac-choice-card');
@@ -184,14 +266,20 @@
         }
     }
 
-    function enter(id, focus = true) {
+    async function enter(id, focus = true) {
+        const version = ++renderVersion;
         current = id;
         const scene = data.scenes[id];
         root.dataset.scene = id;
-        renderPhone(scene);
         renderChoices(scene);
+        revealing = true;
+        setChoiceControls(true);
         renderTrail();
         if (focus) $('sceneTitle').focus();
+        await renderPhone(scene, version);
+        if (version !== renderVersion) return;
+        revealing = false;
+        setChoiceControls(false);
         if (scene.ending) saveCompletion();
     }
 
@@ -206,9 +294,7 @@
         const switching = contact && (root.dataset.app !== 'messages' || $('appName').textContent !== contact);
         if (switching) {
             sending = true;
-            $('choices').querySelectorAll('button').forEach((button) => {
-                button.disabled = true;
-            });
+            setChoiceControls(true);
             const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             const opened = await switchConversation(contact, version, reducedMotion, () => {
                 trail.push({ scene: current, label: choice.label });
@@ -296,9 +382,7 @@
         const screen = $('phoneScreen');
         const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const isComment = choice.to === 'Instagram comments';
-        $('choices').querySelectorAll('button').forEach((button) => {
-            button.disabled = true;
-        });
+        setChoiceControls(true);
         if (isComment && !screen.querySelector('.ac-post')) {
             root.dataset.app = 'feed';
             $('appIcon').textContent = 'IG';
@@ -312,20 +396,20 @@
                     .filter((message) => message.from === choice.to);
                 const opened = await switchConversation(choice.to, version, reducedMotion, () => {
                     screen.replaceChildren(...messages.map(messageCard));
-                    root.dataset.app = 'messages';
+                    root.dataset.app = choice.to === 'Drama of SMS' ? 'instagram_dm' : 'messages';
                     $('appIcon').textContent = choice.to[0];
                     $('appName').textContent = choice.to;
                     $('appSubtitle').textContent = choice.to === 'Drama of SMS' ? 'Instagram message' : 'iMessage';
                 });
                 if (!opened) return;
             }
-            root.dataset.app = 'messages';
+            root.dataset.app = choice.to === 'Drama of SMS' ? 'instagram_dm' : 'messages';
             $('appIcon').textContent = choice.to[0];
             $('appName').textContent = choice.to;
             $('appSubtitle').textContent = choice.to === 'Drama of SMS' ? 'Instagram message' : 'iMessage';
         }
         $('composeText').placeholder = isComment ? 'Add a comment...'
-            : choice.to === 'AI chat' ? 'Message' : 'iMessage';
+            : choice.to === 'AI chat' || choice.to === 'Drama of SMS' ? 'Message' : 'iMessage';
         $('composerLabel').textContent = choice.to
             ? `Simulated message to ${choice.to}` : 'Simulated message';
         $('sendStatus').textContent = choice.to
@@ -361,7 +445,7 @@
     }
 
     function choose(choice) {
-        if (sending) return;
+        if (sending || revealing) return;
         if (!choice.notice) {
             sendChoice(choice);
             return;
@@ -393,8 +477,10 @@
 
     function restart() {
         generation += 1;
+        renderVersion += 1;
         saving = false;
         sending = false;
+        revealing = false;
         trail = [];
         pendingChoice = null;
         if (dialog.open) dialog.close();

@@ -14,11 +14,13 @@ const scenes = {
             },
             {
                 text: 'Tell Kennedy that a like does not prove anything',
+                reply: 'a like doesn’t necessarily mean anything though',
                 note: 'People follow and like posts from friends, acquaintances, and many others.',
                 next: 'post'
             },
             {
                 text: 'Encourage her to talk to Max',
+                reply: 'maybe ask Max about it first?',
                 note: 'A direct conversation can give Kennedy more information than guessing from a like.',
                 next: 'post'
             },
@@ -69,6 +71,7 @@ const scenes = {
         choices: [
             {
                 text: 'Tell her to block Max',
+                reply: 'maybe just block him for now',
                 note: 'Blocking may stop contact, but it does not answer what happened or resolve the misunderstanding.',
                 next: 'blocked'
             },
@@ -89,6 +92,7 @@ const scenes = {
             },
             {
                 text: 'Encourage Kennedy to speak with Max privately',
+                reply: 'i still think you should talk to him first',
                 note: 'A calm, direct conversation gives Kennedy a chance to hear from the person she is dating.',
                 next: 'private'
             }
@@ -199,6 +203,7 @@ const scenes = {
         choices: [
             {
                 text: 'Encourage her to talk with Max privately',
+                reply: 'can you talk to Max before posting anything?',
                 note: 'Keep the focus on Max’s choices and let Kennedy decide what she wants from the relationship.',
                 next: 'private'
             },
@@ -209,6 +214,7 @@ const scenes = {
             },
             {
                 text: 'Tell her not to share the screenshots while she is upset',
+                reply: 'please don’t post those while you’re upset',
                 note: 'Pause before posting private messages; public sharing can be copied and spread.',
                 next: 'private'
             }
@@ -249,6 +255,7 @@ const scenes = {
         choices: [
             {
                 text: 'Post the screenshots to a public story',
+                reply: 'you could put the screenshots on your story',
                 note: 'A story can be copied, and the full account name can direct harassment at Sophia.',
                 next: 'backlash'
             },
@@ -259,6 +266,7 @@ const scenes = {
             },
             {
                 text: 'Keep the screenshots private and talk to Max',
+                reply: 'keep them private and talk to Max first',
                 note: 'Address the relationship issue without exposing private messages.',
                 next: 'private'
             }
@@ -339,11 +347,104 @@ const scenes = {
     }
 };
 
+const chatLines = {
+    start: [
+        { label: 'Kennedy', text: 'do you think Max is cheating?' },
+        { label: 'Kennedy', text: 'he followed this girl Sophia and liked her post' },
+        { label: 'Kennedy', text: 'he’s been acting kinda weird too' }
+    ],
+    plans: [
+        { label: 'Kennedy', text: 'i don’t want to ask him and tip him off' },
+        { label: 'Kennedy', text: 'what should i do?' }
+    ],
+    blocked: [
+        { label: 'Max', text: 'hey, do you know why Kennedy blocked me?' }
+    ],
+    confirmation: [
+        { label: 'Elliot', text: 'Sophia told me she’s dating someone named Max' }
+    ],
+    evidence: [
+        { label: 'Kennedy', text: 'i found flirty messages between Max and Sophia' },
+        { label: 'Kennedy', text: 'i sent myself screenshots. what do i do?' }
+    ],
+    exposure: [
+        { label: 'Kennedy', text: 'should i post the screenshots?' }
+    ]
+};
+
+const chatText = {
+    choose: 'Choose your response',
+    placeholder: 'Choose a response…',
+    send: 'Send',
+    continue: 'Continue',
+    skip: 'Show messages now',
+    typing: 'Typing…',
+    you: 'You'
+};
+
 const $ = (id) => document.getElementById(id);
 const timeline = $('timelineEntries');
 const panel = $('actionSheet');
 let currentScene = 'start';
 let toastTimer;
+let chatVersion = 0;
+let skipChat = false;
+let wakeChat;
+const chatThreads = new Map();
+
+function chatPause(ms) {
+    if (skipChat || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        return Promise.resolve();
+    }
+    return new Promise((resolve) => {
+        const timer = setTimeout(() => {
+            wakeChat = null;
+            resolve();
+        }, ms);
+        wakeChat = () => {
+            clearTimeout(timer);
+            wakeChat = null;
+            resolve();
+        };
+    });
+}
+
+async function addChatMessage(thread, entry, version) {
+    const outgoing = entry.type === 'outgoing';
+    const status = $('chatStatus');
+    status.textContent = outgoing ? chatText.typing : `${entry.label} ${chatText.typing}`;
+    if (!outgoing) {
+        const typing = document.createElement('div');
+        typing.className = 'cb-dm-typing';
+        typing.textContent = '•••';
+        typing.setAttribute('aria-hidden', 'true');
+        thread.append(typing);
+        $('sheetBody').scrollTop = $('sheetBody').scrollHeight;
+        await chatPause(600);
+        typing.remove();
+        if (version !== chatVersion) return;
+    }
+    const bubble = document.createElement('div');
+    bubble.className = `cb-dm-bubble${outgoing ? ' cb-dm-outgoing' : ''}`;
+    const sender = document.createElement('strong');
+    sender.textContent = entry.label;
+    const text = document.createElement('p');
+    bubble.append(sender, text);
+    thread.append(bubble);
+    const chars = Array.from(entry.text);
+    if (outgoing) {
+        for (let i = 0; i < chars.length; i += 3) {
+            text.textContent = chars.slice(0, i + 3).join('');
+            $('sheetBody').scrollTop = $('sheetBody').scrollHeight;
+            await chatPause(35);
+            if (version !== chatVersion) return;
+            if (skipChat) break;
+        }
+    }
+    text.textContent = entry.text;
+    $('sheetBody').scrollTop = $('sheetBody').scrollHeight;
+    await chatPause(outgoing ? 700 : 250);
+}
 
 function addTimelineEntry(title, text, choice) {
     const entry = document.createElement('li');
@@ -387,8 +488,91 @@ function openPanel() {
     $('sheetTitle').focus();
 }
 
+async function renderChat(id, scene) {
+    const version = ++chatVersion;
+    skipChat = false;
+    let thread = chatThreads.get(scene.handle);
+    if (!thread) {
+        thread = document.createElement('div');
+        thread.className = 'cb-dm-thread';
+        chatThreads.set(scene.handle, thread);
+    }
+    $('sheetBody').append(thread);
+    const status = document.createElement('p');
+    status.id = 'chatStatus';
+    status.className = 'cb-dm-status';
+    status.setAttribute('role', 'status');
+    const skip = document.createElement('button');
+    skip.className = 'cb-dm-skip';
+    skip.type = 'button';
+    skip.textContent = chatText.skip;
+    skip.addEventListener('click', () => {
+        skipChat = true;
+        if (wakeChat) wakeChat();
+    });
+    $('sheetBody').append(status, skip);
+
+    for (const entry of chatLines[id]) {
+        await addChatMessage(thread, entry, version);
+        if (version !== chatVersion) return;
+    }
+    status.textContent = '';
+    skip.hidden = true;
+    const form = document.createElement('form');
+    form.className = 'cb-dm-compose';
+    const label = document.createElement('label');
+    label.textContent = chatText.choose;
+    const select = document.createElement('select');
+    select.required = true;
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = chatText.placeholder;
+    placeholder.disabled = true;
+    placeholder.selected = true;
+    select.append(placeholder);
+    scene.choices.forEach((choice, index) => {
+        const option = document.createElement('option');
+        option.value = String(index);
+        option.textContent = choice.text;
+        select.append(option);
+    });
+    const note = document.createElement('p');
+    note.className = 'cb-dm-note';
+    const send = document.createElement('button');
+    send.type = 'submit';
+    send.textContent = chatText.send;
+    send.disabled = true;
+    select.addEventListener('change', () => {
+        const choice = scene.choices[Number(select.value)];
+        note.textContent = choice.note || '';
+        send.textContent = choice.reply ? chatText.send : chatText.continue;
+        send.disabled = false;
+    });
+    label.append(select);
+    form.append(label, note, send);
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (select.value === '') return;
+        const choice = scene.choices[Number(select.value)];
+        select.disabled = true;
+        send.disabled = true;
+        if (choice.reply) {
+            skipChat = false;
+            skip.hidden = false;
+            skip.disabled = false;
+            await addChatMessage(thread, { label: chatText.you, text: choice.reply, type: 'outgoing' }, version);
+            if (version !== chatVersion) return;
+        }
+        renderScene(choice.next, choice.text);
+    });
+    $('sheetBody').append(form);
+    $('sheetBody').scrollTop = $('sheetBody').scrollHeight;
+}
+
 function renderScene(id, chosenText) {
     const scene = scenes[id];
+    chatVersion += 1;
+    if (wakeChat) wakeChat();
     currentScene = id;
     $('feed').dataset.scene = id;
     $('postTag').textContent = scene.tag;
@@ -402,12 +586,14 @@ function renderScene(id, chosenText) {
 
     addTimelineEntry(scene.title, scene.message, chosenText);
 
-    const copy = document.createElement('div');
-    copy.className = 'cb-story-copy';
-    const message = document.createElement('p');
-    message.textContent = scene.message;
-    copy.append(message);
-    $('sheetBody').append(copy);
+    if (!chatLines[id]) {
+        const copy = document.createElement('div');
+        copy.className = 'cb-story-copy';
+        const message = document.createElement('p');
+        message.textContent = scene.message;
+        copy.append(message);
+        $('sheetBody').append(copy);
+    }
 
     if (scene.ending) {
         $('finishVerdict').textContent = scene.verdict;
@@ -415,6 +601,13 @@ function renderScene(id, chosenText) {
         $('finishDetail').textContent = scene.finishDetail;
         panel.hidden = true;
         $('finish').showModal();
+        return;
+    }
+
+    if (chatLines[id]) {
+        panel.hidden = false;
+        $('sheetTitle').focus();
+        renderChat(id, scene);
         return;
     }
 
@@ -483,11 +676,12 @@ $('instagramMenu').addEventListener('click', () => {
 $('restartButton').addEventListener('click', () => {
     $('finish').close();
     timeline.replaceChildren();
+    chatThreads.clear();
     $('likeButton').setAttribute('aria-pressed', 'false');
     $('bookmarkButton').setAttribute('aria-pressed', 'false');
     renderScene('start');
 });
 
-window.CommonCourseGameText?.register('cyberbullying_webs', 'instagram', { scenes });
+window.CommonCourseGameText?.register('cyberbullying_webs', 'instagram', { scenes, chatLines, chatText });
 
 renderScene('start');

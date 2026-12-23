@@ -39,6 +39,20 @@
 .cb-phone button:focus-visible { outline: 3px solid #13a9a3; outline-offset: -3px; }
 .cb-finish h3 { margin: 20px 0 8px; }
 .cb-finish li { margin-bottom: 8px; }
+.cb-dm-thread { display: grid; gap: 9px; margin-bottom: 14px; }
+.cb-dm-bubble { width: fit-content; max-width: 84%; padding: 9px 13px; border-radius: 18px 18px 18px 5px; background: #efefef; color: #262626; overflow-wrap: anywhere; }
+.cb-dm-bubble.cb-dm-outgoing { justify-self: end; border-radius: 18px 18px 5px 18px; background: #7862d2; color: #fff; }
+.cb-dm-bubble strong { display: block; margin-bottom: 3px; font-size: 10px; }
+.cb-sheet-body .cb-dm-bubble p { margin: 0; font-size: 13px; }
+.cb-dm-typing { width: fit-content; padding: 8px 13px; border-radius: 18px; background: #efefef; color: #737373; }
+.cb-dm-status { color: #69636f; font-size: 11px !important; }
+.cb-dm-skip { border: 0; background: transparent; color: #006cb4; font: inherit; cursor: pointer; }
+.cb-dm-compose { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid #e8e8ed; }
+.cb-dm-compose label { color: #69636f; }
+.cb-dm-compose select { width: 100%; margin-top: 6px; padding: 10px; border: 1px solid #dbdbdb; border-radius: 20px; background: #fff; color: #262626; font: inherit; }
+.cb-dm-compose .cb-dm-note { margin: 0; color: #69636f; font-size: 11px; }
+.cb-dm-compose button { justify-self: end; padding: 7px; border: 0; background: transparent; color: #006cb4; font: inherit; font-weight: 700; cursor: pointer; }
+.cb-dm-compose button:disabled { opacity: .5; cursor: default; }
 
 @media (max-width: 900px) {
     .cb-experience { gap: 28px; }
