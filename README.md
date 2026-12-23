@@ -207,6 +207,14 @@ python3 -c "import app; print(f'Loaded {len(app.COURSES)} courses')"
 3. Test locally
 4. Commit and push
 
+## Deploying on Elestio
+
+The repository includes a `Dockerfile` and `docker-compose.yml` for a Docker-based deployment. Connect this repository to an Elestio CI/CD pipeline that builds from Docker Compose, then configure the public reverse proxy to route HTTP traffic to port `5000`.
+
+The Compose file mounts `deploy/persisted-data/` for the admin account, session secret, and course overrides, and mounts `plugins/` so admin-edited site configuration persists. Keep both paths as persistent storage on Elestio so settings survive redeployments; Elestio recommends relative volume paths for pipeline backups.
+
+Change the default admin login from `admin` / `admin` before making the site public. For Elestio's setup steps, see the [Custom Docker Compose deployment guide](https://docs.elest.io/developer-tools/cicd-pipelines/deploy-own-docker-compose-image-using-elestio-custom-docker-compose/).
+
 ## Troubleshooting
 
 **Course not appearing?**
