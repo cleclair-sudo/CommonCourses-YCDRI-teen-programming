@@ -23,7 +23,7 @@ class CaptureTheFlagPlugin(CoursePlugin):
                 {
                     'id': 'play_your_way',
                     'title': 'More Than a Game',
-                    'content': 'Follow the griefing and harassing story from Cyberbullying Webs (7). The timeline keeps the situations and feedback you reach. Hover over an option or focus it to read the reason for choosing it. Includes descriptions of harassment; you can leave and get help at any time.',
+                    'content': 'Follow the griefing and harassing story from Cyberbullying Webs (7). The purple box in the top-left corner shows the current situation. Hover over an option or focus it to read the reason for choosing it. Includes descriptions of harassment; you can leave and get help at any time.',
                     'activity_type': 'game',
                     'game_url': '/game/capture-the-flag',
                     'button_text': 'Enter the Arena'

@@ -3,7 +3,7 @@
 
     const textFields = new Set([
         'title', 'context', 'tag', 'headline', 'caption', 'message', 'text',
-        'prompt', 'label', 'note', 'reply', 'feedback', 'notice', 'tip',
+        'prompt', 'label', 'note', 'reply', 'feedback', 'notice', 'tip', 'hint',
         'rating', 'verdict', 'detail', 'chapter', 'time', 'intro', 'series',
         'introTitle', 'photo', 'imageAlt', 'day', 'initialBoost',
         'initialStar', 'initialOwn', 'classmatesTitle'

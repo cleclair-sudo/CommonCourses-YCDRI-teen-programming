@@ -5,7 +5,6 @@
     const world = new CtfWorld($('world'), $('objective'));
     const finish = $('finish');
     let currentId = 'welcome';
-    let step = 0;
     let pending = false;
     let saved = false;
     let saving = false;
@@ -14,24 +13,6 @@
     let returnPaused = false;
 
     document.body.classList.add('ctf-page');
-
-    function paragraph(text) {
-        const node = document.createElement('p');
-        node.textContent = text;
-        return node;
-    }
-
-    function log(label, text, kind) {
-        $('timeline').querySelector('[aria-current]')?.removeAttribute('aria-current');
-        const entry = document.createElement('li');
-        entry.dataset.kind = kind;
-        entry.setAttribute('aria-current', 'step');
-        const title = document.createElement('strong');
-        title.textContent = `${String(++step).padStart(2, '0')} / ${label}`;
-        entry.append(title, paragraph(text));
-        $('timeline').append(entry);
-        $('timeline').scrollTop = $('timeline').scrollHeight;
-    }
 
     function hideHint() {
         window.clearTimeout(hintTimer);
@@ -128,7 +109,7 @@
         $('continueStory').onclick = () => playMessages(messages, index + 1);
     }
 
-    function showScene(id, record = true) {
+    function showScene(id) {
         const scene = CTF_STORY[id];
         if (!scene) throw new Error(`Unknown Capture the Flag scene: ${id}`);
         hideHint();
@@ -139,10 +120,6 @@
         $('context').textContent = scene.context;
         $('question').textContent = scene.prompt || 'What do you want to do?';
         $('sceneNotes').open = false;
-        if (record) {
-            const text = scene.prompt ? `${scene.context}\n\n${scene.prompt}` : scene.context;
-            log(scene.title, text, 'scene');
-        }
         $('choices').replaceChildren(...scene.choices.map((choice) =>
             choiceButton(choice, () => {
                 if (currentId === id && !pending && !finish.open) choose(choice);
@@ -153,7 +130,6 @@
     }
 
     function choose(choice) {
-        log('Your choice', choice.label, 'choice');
         if (Object.hasOwn(CTF_ENDINGS, choice.next)) {
             showEnding(choice.next, choice.label);
             return;
@@ -217,7 +193,6 @@
         $('finishText').textContent = ending.text;
         $('actionStatus').textContent = ending.effect === 'report' ? 'Practice report recorded.' : '';
         $('actionStatus').hidden = ending.effect !== 'report';
-        log(title, ending.text, 'feedback');
         const choices = ending.back ? [ctfChoice('GO BACK TO OPTIONS', 'returnOptions')] : ending.choices || [];
         $('finishChoices').replaceChildren(...choices.map((choice) => choiceButton(choice, () => {
             if (choice.next === 'courseMenu') {
@@ -225,14 +200,13 @@
                 return;
             }
             closeEnding();
-            if (choice.next === 'returnOptions') showScene(currentId, false);
+            if (choice.next === 'returnOptions') showScene(currentId);
             else choose(choice);
         })));
         finish.showModal();
         saveProgress();
     }
 
-    $('historyButton').addEventListener('click', () => $('timeline').focus());
     $('leave').addEventListener('click', () => {
         hideHint();
         world.stop();
@@ -243,8 +217,6 @@
     $('restart').addEventListener('click', () => {
         finish.close();
         hideHint();
-        step = 0;
-        $('timeline').replaceChildren();
         world.reset();
         world.openStory(CTF_STORY.welcome);
         showScene('welcome');

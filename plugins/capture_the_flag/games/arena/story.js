@@ -219,21 +219,21 @@ const CTF_STORY = {
         context: 'You follow them into the woods, and again, you’re suddenly ambushed by reds and your blue teammates leave you to be captured. Now that it’s happened twice, you’re pretty convinced that they’re setting you up. How do you move forward.',
         prompt: 'What do you do?',
         stage: 'ambush',
-        choices: CTF_GRIEF_CHOICES
+        choices: CTF_GRIEF_CHOICES.map((choice) => ({ ...choice }))
     },
     respawnAmbush: {
         title: 'In the woods',
         context: 'You follow them into the woods, and you’re suddenly ambushed by reds, with your blue teammates leaving you to be captured. Now that it’s happened twice, you’re pretty convinced that they’re setting you up. How do you move forward.',
         prompt: 'What do you do?',
         stage: 'ambush',
-        choices: CTF_GRIEF_CHOICES
+        choices: CTF_GRIEF_CHOICES.map((choice) => ({ ...choice }))
     },
     grief: {
         title: 'The other way',
         context: 'You start running the other way. Instead of continuing in your direction, you see your teammates’ icons coming toward you. You turn around and see that the reds are all running at you from the direction your teammates tried to bring you, and your teammates are watching. It’s clear that everyone is ganging up on you.',
         prompt: 'What do you do?',
         stage: 'otherWay',
-        choices: CTF_GRIEF_CHOICES
+        choices: CTF_GRIEF_CHOICES.map((choice) => ({ ...choice }))
     },
     escalation: {
         title: 'Game chat',
@@ -274,8 +274,6 @@ const CTF_ENDINGS = {
 };
 
 window.CommonCourseGameText?.register('capture_the_flag', 'arena', {
-    CTF_FEEDBACK,
-    CTF_HINTS,
     CTF_STORY,
     CTF_ENDINGS
 });

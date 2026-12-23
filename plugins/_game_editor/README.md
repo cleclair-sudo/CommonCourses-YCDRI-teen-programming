@@ -13,3 +13,9 @@ With a regular Python installation and the project dependencies installed, you c
 Open `/course/<plugin_id>/editor`, for example `/course/cyberbullying_webs/editor`, and sign in using the existing CommonCourse admin account. Each page edits only that plugin's games. Select a scene to see its text and branching choices; save after editing. Game text is saved in `data/game-text.json`, separately from the plugin source. Reset controls restore plugin defaults.
 
 The plugin's `plugin.py` startup hook registers the editor routes before requests are served. Its presence does not change the admin account or add editor-specific behavior to installations without this plugin. Restart the server after installing or updating it.
+
+Capture the Flag exposes its situations, choices, yellow hover explanations (`hint`),
+chat messages, and ending text under `CTF_STORY` and `CTF_ENDINGS`. The purple box
+shows the current scene's edited situation. Editing a choice in one scene does not change
+the same choice in another scene. Player movements, timing, and layout remain in
+the game source.

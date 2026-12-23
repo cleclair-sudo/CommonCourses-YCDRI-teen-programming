@@ -140,6 +140,17 @@ add-ons having started. An invalid or failing hook stops startup with an error
 rather than leaving an expected feature silently disabled. Restart the server
 after adding or changing hooks; the admin's course-data reload does not rerun them.
 
+### Game version labels
+
+The `_game_versions` add-on gives each game a bottom-right label such as
+`v. 1.0.0-a1b2c3d4`. The first part is the course plugin's version; the suffix
+identifies its game files, course definition, and shared version/editor code.
+It is calculated from the installed files at startup, so a deployment that changes
+those files changes the label without a manual version bump. Text saved through
+the editor is separate from this source version.
+
+Game templates display the shared label with `{% include 'game-version.html' %}`.
+
 ### `on_module_complete(user_id, module_id, answers)`
 Called when a user finishes a module. Override to:
 - Calculate scores
