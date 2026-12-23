@@ -55,10 +55,15 @@
         return button;
     }
 
+    function updatePauseNotice() {
+        $('choicePause').hidden = $('responsePanel').hidden || finish.open || $('pause').open;
+    }
+
     function setPending(value) {
         pending = value;
         world.setReplyPaused(!value);
         $('responsePanel').hidden = value;
+        updatePauseNotice();
         $('choices').querySelectorAll('button').forEach((button) => { button.disabled = value; });
         if (value) return;
         $('flowStatus').textContent = 'Game paused. Read the situation, then choose a response.';
@@ -88,26 +93,36 @@
         world.setSpeaker(null);
     }
 
+    function playChat(who, text, ready) {
+        setPending(true);
+        message(who, text);
+        $('continueStory').hidden = true;
+        $('flowStatus').textContent = 'Keep playing while you read the chat.';
+        world.playScene({ stage: 'chat' }, () => {
+            world.setReplyPaused(true);
+            ready();
+        });
+    }
+
     function playMessages(messages, index = 0) {
         if (index >= messages.length) {
             $('continueStory').hidden = true;
             setPending(false);
             return;
         }
-        message(...messages[index]);
-        if (index === messages.length - 1) {
-            $('continueStory').hidden = true;
-            setPending(false);
-            return;
-        }
-        pending = true;
-        world.setReplyPaused(true);
-        $('responsePanel').hidden = true;
-        $('flowStatus').textContent = 'Game paused. Continue when you have read the message.';
-        $('continueStory').textContent = 'Next message';
-        $('continueStory').disabled = false;
-        $('continueStory').hidden = false;
-        $('continueStory').onclick = () => playMessages(messages, index + 1);
+        const [who, text] = messages[index];
+        playChat(who, text, () => {
+            if (index === messages.length - 1) {
+                $('continueStory').hidden = true;
+                setPending(false);
+                return;
+            }
+            $('flowStatus').textContent = 'Game paused. Continue when you have read the message.';
+            $('continueStory').textContent = 'Next message';
+            $('continueStory').disabled = false;
+            $('continueStory').hidden = false;
+            $('continueStory').onclick = () => playMessages(messages, index + 1);
+        });
     }
 
     function showScene(id) {
@@ -132,16 +147,14 @@
 
     function choose(choice) {
         if (choice.reply) {
-            pending = true;
-            world.setReplyPaused(true);
-            $('responsePanel').hidden = true;
-            message('You', choice.reply);
-            $('flowStatus').textContent = 'Game paused. Read your message, then continue.';
-            $('continueStory').textContent = 'Continue';
-            $('continueStory').disabled = false;
-            $('continueStory').hidden = false;
-            $('continueStory').onclick = () => advanceChoice(choice);
-            $('continueStory').focus({ preventScroll: true });
+            playChat('You', choice.reply, () => {
+                $('flowStatus').textContent = 'Game paused. Read your message, then continue.';
+                $('continueStory').textContent = 'Continue';
+                $('continueStory').disabled = false;
+                $('continueStory').hidden = false;
+                $('continueStory').onclick = () => advanceChoice(choice);
+                $('continueStory').focus({ preventScroll: true });
+            });
             return;
         }
         advanceChoice(choice);
@@ -223,6 +236,7 @@
             else choose(choice);
         })));
         finish.showModal();
+        updatePauseNotice();
         saveProgress();
     }
 
@@ -230,8 +244,12 @@
         hideHint();
         world.stop();
         $('pause').showModal();
+        updatePauseNotice();
     });
-    $('pause').addEventListener('close', () => world.stop());
+    $('pause').addEventListener('close', () => {
+        world.stop();
+        updatePauseNotice();
+    });
     $('retrySave').addEventListener('click', saveProgress);
     $('restart').addEventListener('click', () => {
         finish.close();
@@ -240,8 +258,6 @@
         world.openStory(CTF_STORY.welcome);
         showScene('welcome');
     });
-    $('actionTooltip').addEventListener('pointerenter', () => window.clearTimeout(hintTimer));
-    $('actionTooltip').addEventListener('pointerleave', hideHint);
     document.addEventListener('keydown', (event) => {
         if (event.key !== 'Escape' || !hintTarget) return;
         hideHint();

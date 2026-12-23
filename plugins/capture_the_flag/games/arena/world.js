@@ -25,7 +25,10 @@ class CtfWorld {
         }
         this.bindControls();
         new ResizeObserver(() => this.resize()).observe(canvas);
-        document.addEventListener('visibilitychange', () => this.stop());
+        document.addEventListener('visibilitychange', () => {
+            this.stop();
+            this.lastFrame = 0;
+        });
         window.addEventListener('blur', () => this.stop());
         this.resize();
         this.lastFrame = 0;
@@ -190,6 +193,9 @@ class CtfWorld {
     }
 
     scenePhases(stage) {
+        if (stage === 'chat') {
+            return [{ duration: 3, notice: 'Keep playing while you read the chat.' }];
+        }
         if (stage === 'release' || (stage === 'humor' && this.player.jail > 0)) {
             return this.releasePhases(stage);
         }
@@ -242,12 +248,12 @@ class CtfWorld {
     duelPhases() {
         return [
             {
-                duration: 6, notice: '@Bluemymind takes your flag.',
+                duration: 0, notice: '@Bluemymind takes your flag.',
                 targets: { Bluemymind: { x: 3, z: 9, radius: 1 } },
                 finish: () => { this.blueStolen = true; }
             },
             {
-                duration: 6, notice: '@Bluemymind returns to red base.',
+                duration: 0, notice: '@Bluemymind returns to red base.',
                 targets: { Bluemymind: { x: 21, z: 9, radius: 1 } },
                 finish: () => {
                     this.scores.red++;
@@ -349,7 +355,8 @@ class CtfWorld {
             : [];
         if (!actor.route || this.clock >= actor.nextPlan) {
             actor.route = this.findRoute(actor, target, threats);
-            actor.nextPlan = this.clock + (actor === this.player ? .4 : .15);
+            const delay = this.isStoryRival(actor) ? .06 : .15;
+            actor.nextPlan = this.clock + (actor === this.player ? .4 : delay);
         }
         while (actor.route.length > 1 && this.clearPath(actor, actor.route[1]) &&
             this.routeDanger(actor, actor.route[1], threats) < .5) actor.route.shift();
@@ -366,7 +373,12 @@ class CtfWorld {
         const step = Math.min(distance, remaining, speed * dt);
         const x = actor.x;
         const z = actor.z;
-        this.move(actor, (next.x - x) / distance * step, (next.z - z) / distance * step);
+        const evade = this.isStoryRival(actor) && this.player.jail <= 0 && remaining > 2 &&
+            Math.hypot(actor.x - this.player.x, actor.z - this.player.z) < 3;
+        const direction = evade
+            ? this.steerBot(actor, next, speed, threats, this.activeBots())
+            : { x: (next.x - x) / distance, z: (next.z - z) / distance };
+        this.move(actor, direction.x * step, direction.z * step);
         actor.vx = dt > 0 ? (actor.x - x) / dt : 0;
         actor.vz = dt > 0 ? (actor.z - z) / dt : 0;
     }
@@ -637,7 +649,10 @@ class CtfWorld {
         if (!parents.has(goal)) throw new Error('The arena navigation graph is disconnected.');
         const route = [to];
         for (let node = goal; node; node = parents.get(node)) route.push(node);
-        return route.reverse();
+        route.reverse();
+        // Replanning must not send an actor back to its starting grid node.
+        if (route.length > 1 && this.clearPath(from, route[1])) route.shift();
+        return route;
     }
 
     prediction(actor, seconds = .4) {
@@ -654,7 +669,12 @@ class CtfWorld {
         return point;
     }
 
+    isStoryRival(actor) {
+        return this.guided && !this.teamMode && actor === this.bots[0];
+    }
+
     botSpeed(bot, runner) {
+        if (this.isStoryRival(bot)) return this.blueStolen ? 8.5 : 9.5;
         if (bot === runner && this.blueStolen) return 5.4;
         if (bot.team === 'blue') return 6;
         return this.teamMode ? 6.2 : 6.4;
@@ -897,6 +917,8 @@ class CtfWorld {
                             : 'Tagged! Auto-respawn in 4 seconds. No story progress lost.');
                     }
                 } else if (friend.x < 12 && opponent.x < 12) {
+                    // The opening opponent cannot be caught in the source story.
+                    if (this.isStoryRival(opponent)) return;
                     this.sendToJail(opponent);
                     if (friend === this.player) this.notice('You tagged a red player in blue territory.');
                 }
@@ -1005,10 +1027,18 @@ class CtfWorld {
     }
 
     frame(time) {
-        const dt = Math.min((time - this.lastFrame) / 1000, .04);
+        const elapsed = this.lastFrame ? Math.min((time - this.lastFrame) / 1000, 1) : 0;
         this.lastFrame = time;
         const active = !this.paused && !this.replyPaused && !document.hidden && !document.querySelector('dialog[open]');
-        if (active) this.update(dt);
+        if (active) {
+            let remaining = elapsed;
+            // Slow frames still need small movement steps for collision checks.
+            while (remaining > 0 && !this.paused && !this.replyPaused) {
+                const dt = Math.min(remaining, .04);
+                this.update(dt);
+                remaining -= dt;
+            }
+        }
         if (!document.hidden) this.draw();
         requestAnimationFrame((next) => this.frame(next));
     }
