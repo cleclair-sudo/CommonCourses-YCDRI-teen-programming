@@ -37,12 +37,11 @@
 .ctf-pad button:disabled { opacity: .5; cursor: default; }
 .ctf-stage[data-reply-paused="true"] .ctf-pad { visibility: hidden; }
 .ctf-responses { padding: 10px 0; }
-.ctf-situation { position: absolute; z-index: 3; top: 12px; left: 12px; width: min(380px, calc(100% - 24px)); max-height: 35%; padding: 12px 14px; border-left: 3px solid #a45eb8; border-radius: 0 8px 8px 0; background: #e2a9f1; color: #24132c; overflow: auto; overflow-wrap: anywhere; overscroll-behavior: contain; box-shadow: 0 4px 16px #0003; }
-.ctf-situation h2 { margin: 0; font-size: 16px; }
 .ctf-story { position: absolute; z-index: 3; bottom: 12px; left: 12px; right: 12px; padding: 12px 18px; border: 1px solid #526c7c; border-radius: 10px; background: #182b36f2; max-height: 45%; overflow: auto; overscroll-behavior: contain; }
+.ctf-story h2 { margin: 0; font-size: 16px; }
 .ctf-stage[data-reply-paused="false"] ~ .ctf-story { padding-right: 166px; min-height: 110px; }
 #flowStatus { color: #efc4d2; font-size: 11px; margin: 0 0 8px; }
-#context { line-height: 1.5; font-size: 14px; margin: 7px 0 0; white-space: pre-line; }
+#context { line-height: 1.5; font-size: 14px; margin: 7px 0 10px; white-space: pre-line; }
 .ctf-story-message { padding: 8px 10px; margin: 0 0 10px; border-left: 3px solid #efb6c8; background: #243d4c; line-height: 1.5; overflow-wrap: anywhere; }
 .ctf-question { margin: 0 0 8px; font-weight: 700; }
 #continueStory:disabled { opacity: .6; cursor: wait; }
@@ -66,7 +65,7 @@
     .ctf-toolbar .ctf-kicker { font-size: 8px; }
     .ctf-hud { padding: 6px 10px; font-size: 10px; }
     .ctf-story { padding: 10px; }
-    .ctf-situation h2 { font-size: 14px; }
+    .ctf-story h2 { font-size: 14px; }
     #flowStatus { font-size: 10px; }
     #choices { grid-template-columns: minmax(0, 1fr); }
     #choices button { padding: 8px 10px; }

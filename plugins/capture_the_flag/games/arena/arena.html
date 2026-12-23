@@ -22,7 +22,7 @@
         </div>
         <div class="ctf-arena" id="arena">
             <div class="ctf-stage">
-                <canvas id="world" tabindex="0" aria-label="Block-world capture the flag. Move with WASD, arrow keys, or the direction buttons.">The current situation and choices are available in the story panels.</canvas>
+                <canvas id="world" tabindex="0" aria-label="Block-world capture the flag. Move with WASD, arrow keys, or the direction buttons.">The current situation and choices are available in the story panel below.</canvas>
                 <div class="ctf-message" id="chatMessage" role="status" hidden></div>
                 <div class="ctf-pad" aria-label="Movement controls">
                     <button type="button" data-move="up" aria-label="Move north">W</button>
@@ -31,11 +31,11 @@
                     <button type="button" data-move="right" aria-label="Move east">D</button>
                 </div>
             </div>
-            <section class="ctf-situation" aria-labelledby="sceneTitle" aria-live="polite" aria-atomic="true">
-                <h2 id="sceneTitle" tabindex="-1"></h2>
-                <p id="context" tabindex="0"></p>
-            </section>
-            <section class="ctf-story" aria-label="Story controls and responses">
+            <section class="ctf-story" aria-labelledby="sceneTitle">
+                <div aria-live="polite" aria-atomic="true">
+                    <h2 id="sceneTitle" tabindex="-1"></h2>
+                    <p id="context" tabindex="0"></p>
+                </div>
                 <p class="ctf-story-message" id="storyMessage" hidden></p>
                 <p id="flowStatus" role="status"></p>
                 <button type="button" id="continueStory" hidden></button>

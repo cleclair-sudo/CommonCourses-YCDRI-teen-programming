@@ -338,7 +338,7 @@ class CtfWorld {
         if (!this.canMove(target.x, target.z)) target = this.nearestNode(target);
         if (!actor.route || this.clock >= actor.nextPlan) {
             actor.route = this.findRoute(actor, target);
-            actor.nextPlan = this.clock + .4;
+            actor.nextPlan = this.clock + (actor === this.player ? .4 : .15);
         }
         while (actor.route.length > 1 && this.clearPath(actor, actor.route[1])) actor.route.shift();
         while (actor.route.length && Math.hypot(actor.route[0].x - actor.x, actor.route[0].z - actor.z) < .1) actor.route.shift();
@@ -349,7 +349,8 @@ class CtfWorld {
             return;
         }
         const distance = Math.hypot(next.x - actor.x, next.z - actor.z);
-        const speed = actor === this.player ? 3 : 3.4;
+        const runner = this.activeBots().find((bot) => bot.team === 'red');
+        const speed = actor === this.player ? 3 : this.botSpeed(actor, runner);
         const step = Math.min(distance, speed * dt);
         const x = actor.x;
         const z = actor.z;
@@ -374,13 +375,17 @@ class CtfWorld {
         if (this.player.jail > 0) this.jailRemaining = Math.max(0, this.jailRemaining - dt);
         const transition = this.transition;
         const phase = transition?.phases[transition.index];
-        const actors = [this.player, ...this.activeBots()];
+        const bots = this.activeBots();
+        const runner = bots.find((bot) => bot.team === 'red');
+        const actors = [this.player, ...bots];
         for (const actor of actors) {
             const name = actor === this.player ? 'You' : actor.name;
             const target = phase?.targets?.[name];
             if (target) this.moveGuidedActor(actor, target, dt);
             else if (actor === this.player) this.updatePlayer(dt);
-            else this.moveGuidedActor(actor, this.patrolTarget(actor), dt);
+            else if (this.storyStage === 'surrounded' || this.storyStage === 'release') {
+                this.moveGuidedActor(actor, this.patrolTarget(actor), dt);
+            } else this.moveBot(actor, bots, runner, dt);
         }
         if (!transition) return;
         transition.elapsed += dt;
@@ -621,9 +626,9 @@ class CtfWorld {
     }
 
     botSpeed(bot, runner) {
-        if (bot === runner && this.blueStolen) return 3;
-        if (bot.team === 'blue') return 3.4;
-        return this.teamMode ? 3.3 : 3.4;
+        if (bot === runner && this.blueStolen) return 5.4;
+        if (bot.team === 'blue') return 6;
+        return this.teamMode ? 6.2 : 6.4;
     }
 
     interceptTarget(bot, actor, runner) {
@@ -673,6 +678,7 @@ class CtfWorld {
             if (!this.teamMode && this.player.jail <= 0 && this.player.x > 10.5) {
                 return this.interceptTarget(bot, this.player, runner);
             }
+            if (this.guided) return this.patrolTarget(bot);
             return { x: 3, z: 9 };
         }
         if (bot.team === 'red') {
@@ -699,7 +705,10 @@ class CtfWorld {
             return { x: bot.name === 'Redline' ? 19 : 15, z: 9 + Math.sin(this.clock * .5 + lane) * 4.5 };
         }
         if (intruders.length) return this.prediction(intruders[0], .25);
-        if (this.player.jail > 0) return { x: this.player.x, z: this.player.z };
+        if (this.player.jail > 0) {
+            if (this.guided) return this.patrolTarget(bot);
+            return { x: this.player.x, z: this.player.z };
+        }
         if (bot.name === 'Bluemymind') return { x: this.player.x, z: Math.max(1, this.player.z - 2) };
         return { x: 7, z: 9 + Math.sin(this.clock * .4) * 4 };
     }
@@ -760,7 +769,7 @@ class CtfWorld {
             bot.route = this.findRoute(bot, { x: target.x, z: target.z }, threats);
             const nearby = [this.player, ...bots].some((actor) => actor.team !== bot.team &&
                 actor.jail <= 0 && Math.hypot(actor.x - bot.x, actor.z - bot.z) < 4);
-            bot.nextPlan = this.clock + (nearby && bot.team === 'red' ? .12 : .35 + this.bots.indexOf(bot) * .035);
+            bot.nextPlan = this.clock + (nearby ? .1 : .25 + this.bots.indexOf(bot) * .02);
         }
         while (bot.route.length > 1 && this.clearPath(bot, bot.route[1]) &&
             this.routeDanger(bot, bot.route[1], threats) < .5) bot.route.shift();
