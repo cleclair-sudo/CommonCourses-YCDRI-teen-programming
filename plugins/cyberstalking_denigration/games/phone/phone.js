@@ -1312,7 +1312,7 @@ function toggleBookmark() {
 function shareMenu() {
     openPanel('Share to');
     body.append(
-        paragraph('Choose what to do with this video. Nothing leaves this page.'),
+        paragraph('Choose what to do with this video.'),
         button(state().reposted ? 'Remove repost' : 'Repost to your followers', () => {
             state().reposted = !state().reposted;
             updateCounts();
@@ -1323,7 +1323,9 @@ function shareMenu() {
             record(state().reposted ? 'Reposted the video' : 'Removed the repost', state().reposted
                 ? actionHints[current].repost || ''
                 : 'Repost removed.');
-            result(state().reposted ? 'Reposted' : 'Repost removed', 'This action only happened in the simulation.');
+            result(state().reposted ? 'Reposted' : 'Repost removed', state().reposted
+                ? 'The video was added to your profile.'
+                : 'The video was removed from your profile.');
         }, 'cb-menu-item', 'repost'),
         button('Send to a friend', () => {
             if (adventure[current].paths.shareFriend) takePath('shareFriend');
@@ -1331,8 +1333,7 @@ function shareMenu() {
             else messagePanel('Friend', true);
         }, 'cb-menu-item', adventure[current].paths.shareFriend ? 'shareFriend' : current === 'ownVideo' ? 'sendFriend' : undefined),
         button('Copy link', () => {
-            record('Copied the link', 'A link was saved in the phone’s activity history, not copied to your computer.');
-            result('Link copied', 'This is just a simulation. Nothing was copied or sent.');
+            result('Copy unavailable', 'No link was copied.');
         })
     );
 }
@@ -1379,12 +1380,11 @@ function starProfile() {
     profile.setAttribute('aria-hidden', 'true');
     body.append(profile, paragraph('@Pepper', 'cb-profile-handle'));
     if (!scene.starOptions) {
-        body.append(paragraph('This is a fictional account for the story.', 'cb-small'));
         return;
     }
     body.append(
         element('h3', '', 'Comment on her post'),
-        paragraph('Pick one of these comments. It stays in the simulation.', 'cb-small')
+        paragraph('Pick one of these comments.', 'cb-small')
     );
     let selected;
     const choices = element('div', 'cb-preset-list');
@@ -1477,7 +1477,7 @@ function commentsPanel(replyTo) {
     }
     body.append(
         element('h3', '', replyTo ? `Reply to ${replyTo}` : 'Add a comment'),
-        paragraph('Pick one of these replies. It stays in the simulation.', 'cb-small'),
+        paragraph('Pick one of these replies.', 'cb-small'),
         button('Choose a reply', () => commentComposer(replyTo), 'cb-button cb-primary', 'comment')
     );
 }
@@ -1537,7 +1537,7 @@ function commentComposer(replyTo) {
         option.setAttribute('aria-pressed', 'false');
         choices.append(option);
     });
-    body.append(choices, send, paragraph('Comments stay on this page and reset if you restart.', 'cb-small'));
+    body.append(choices, send);
 }
 
 function reportMenu() {
@@ -1545,14 +1545,14 @@ function reportMenu() {
     body.append(paragraph('Why are you reporting this video?'));
     ['Bullying or harassment', 'Unwanted repeated contact', 'Something else'].forEach((reason) => {
         body.append(button(reason, () => {
-            const detail = `You reported the video for ${reason.toLowerCase()}. The app can review it, but a report may take time.`;
+            const detail = `Practice report: ${reason.toLowerCase()}. Reports can take time to review.`;
             state().reported = true;
             if (adventure[current].paths.reportPost) {
-                takePath('reportPost');
+                takePath('reportPost', detail);
                 return;
             }
-            record('Reported the video', detail);
-            result('Report sent', detail);
+            record('Practice report recorded', detail);
+            result('Practice report recorded', detail);
         }));
     });
 }
@@ -1575,8 +1575,7 @@ function creatorProfile() {
         openPanel('@classmates');
         body.append(
             element('div', 'cb-profile-avatar', 'C'),
-            paragraph('@classmates', 'cb-profile-handle'),
-            paragraph('This is a fictional friend group in the story.', 'cb-small')
+            paragraph('@classmates', 'cb-profile-handle')
         );
         return;
     }
@@ -1584,7 +1583,6 @@ function creatorProfile() {
     const profile = element('div', 'cb-profile-avatar', adventure[current].avatar);
     profile.setAttribute('aria-hidden', 'true');
     body.append(profile, paragraph(adventure[current].handle, 'cb-profile-handle'));
-    body.append(paragraph('This is a fictional account for the story.', 'cb-small'));
     body.append(button(state().blocked ? 'Unfollow Blue.haze' : 'Block or unfollow Blue.haze', () => {
         if (adventure[current].paths.block) {
             state().blocked = true;
@@ -1593,7 +1591,7 @@ function creatorProfile() {
         }
         state().blocked = !state().blocked;
         record(state().blocked ? 'Blocked Blue.haze' : 'Unfollowed Blue.haze', 'You can stop seeing posts from this account.');
-        result('Account updated', 'This only changes the mock profile in this simulation.');
+        result('Account updated', state().blocked ? 'Account blocked.' : 'Account unfollowed.');
     }, 'cb-menu-item', 'block'));
 }
 
@@ -1604,8 +1602,8 @@ function postOptions() {
         button('Save a private note about this post', () => {
             state().saved = true;
             updateCounts();
-            record('Saved a private note', 'You saved the post to your mock profile. It is not shared with anyone.');
-            result('Saved privately', 'This note stays in the simulation.');
+            record('Saved a private note', 'Saved to your profile.');
+            result('Note saved', 'Saved to your profile.');
         })
     );
     if (adventure[current].paths.takeDown) {
@@ -1631,7 +1629,7 @@ function postOptions() {
     }
     if (adventure[current].paths.screenrecord) {
         body.append(button(actionNames.screenrecord, () => {
-            popupNotice(classmateStory.recordNotice, () => takePath('screenrecord'));
+            popupNotice(`${classmateStory.recordNotice} No screen recording was made.`, () => takePath('screenrecord'));
         }, 'cb-menu-item', 'screenrecord'));
     }
     if (adventure[current].paths.deleteActivity) {
@@ -1744,21 +1742,21 @@ function compose(label, placeholder, suggestions, submitText, onSubmit) {
         }
         onSubmit(text);
     });
-    body.append(form, paragraph('Text stays on this page and clears when you restart or reload.', 'cb-small'));
+    body.append(form);
 }
 
 function messagePanel(name, attached = false) {
     openPanel(`Message ${name.toLowerCase()}`);
     const instagram = adventure[current].app === 'instagram';
     body.classList.toggle('cb-instagram-dm-panel', instagram);
-    body.append(paragraph(`${name} is part of this mock inbox. No messages are sent outside this page.`, 'cb-small'));
+    body.append(paragraph('Practice messages only; no one is contacted.', 'cb-small'));
     const thread = element('div', instagram ? 'cb-dm-thread' : '');
     thread.setAttribute('role', 'log');
     state().messages
         .filter((message) => !instagram || message.name === name)
         .forEach((message) => thread.append(element('div', 'cb-message', message.text)));
     body.append(thread);
-    if (attached) body.append(paragraph('Current post attached in the simulation.', 'cb-result'));
+    if (attached) body.append(paragraph('Current post attached.', 'cb-result'));
     compose('Your message', instagram ? 'Message…' : 'Write a quick message…', [], instagram ? 'Send' : 'Send message', (text) => {
         state().messages.push({ name, text });
         if (name === 'Classmates' && adventure[current].paths.messageClassmates) {
@@ -1769,15 +1767,15 @@ function messagePanel(name, attached = false) {
             takePath('shareAdult');
             return;
         }
-        record(`Messaged ${name}`, 'Message sent.');
-        result('Message sent', 'Your message stayed inside this mock phone.');
+        record(`Practice message to ${name}`, 'Message added.');
+        result('Practice message added', 'No one was contacted.');
     });
 }
 
 function contacts() {
     openPanel('Inbox');
     body.append(
-        paragraph('These are pretend conversations. Nothing gets sent.'),
+        paragraph('Practice messages'),
         button('Message a friend', () => messagePanel('Friend')),
         button('Message a trusted adult', () => messagePanel('Trusted adult'))
     );
@@ -1795,10 +1793,10 @@ function createPost() {
         return;
     }
     openPanel('Write a post');
-    compose('Post caption', 'Write a short post…', [], 'Publish to mock profile', (text) => {
+    compose('Post caption', 'Write a short post…', [], 'Publish to profile', (text) => {
         state().drafts.push(text);
         record('Published a post', 'Post published.');
-        result('Post published', 'It only appears in your mock profile.');
+        result('Post added to your profile', 'Your post is now on your profile.');
     });
 }
 

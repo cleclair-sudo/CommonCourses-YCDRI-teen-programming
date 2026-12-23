@@ -240,11 +240,11 @@
         $('phoneApp').dataset.app = instagram ? 'instagram' : offline ? 'offline' : 'messages';
         $('inboxButton').hidden = !instagram;
         $('phoneNav').hidden = !instagram;
-        $('requestLabel').textContent = instagram ? 'Message request / unverified account' : offline ? 'Game notification previews' : 'iMessage · Fictional conversation';
+        $('requestLabel').textContent = instagram ? 'Message request / unverified account' : offline ? 'Game notification previews' : 'iMessage';
         $('platformNote').textContent = instagram
-            ? 'The story has switched to the same Instagram-style phone used in the other games. No real accounts are connected.'
-            : offline ? 'You are logged out. These are simulated game notifications, not a live game conversation.'
-                : 'The story has moved off the game and into personal text messages. No actual number is used.';
+            ? 'The conversation continues on Instagram.'
+            : offline ? 'You are logged out. Game notifications still appear.'
+                : 'The conversation has moved from the game to text messages.';
         $('instagramPost').hidden = !instagram || scene.view !== 'post';
         $('directMessages').hidden = instagram && scene.view === 'post';
         if (instagram) setPhoneView(scene.view || 'messages');

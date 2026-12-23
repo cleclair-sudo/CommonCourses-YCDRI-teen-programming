@@ -26,7 +26,7 @@ class CyberbullyingWebsPlugin(CoursePlugin):
                 {
                     'id': 'cheating_boyfriend',
                     'title': 'Cheating Boyfriend',
-                    'content': 'Use the Instagram-style simulation to choose how you support Kennedy as the situation unfolds.',
+                    'content': 'Choose how you support Kennedy as the situation unfolds.',
                     'activity_type': 'game',
                     'game_url': '/game/cyberbullying-webs',
                     'button_text': 'Open Instagram'

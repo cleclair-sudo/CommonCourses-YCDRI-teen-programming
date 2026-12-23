@@ -17,13 +17,12 @@
         </div>
         <p class="sc-eyebrow">YOUR STORY</p>
         <h1>Survival Chat</h1>
-        <p class="sc-small">Fictional players. Real decisions.</p>
         <ol id="timeline" aria-label="Your choices and feedback" tabindex="0"></ol>
     </aside>
 
     <section class="sc-game" aria-label="Survival Chat game">
         <header class="sc-toolbar">
-            <div><span class="sc-live" aria-hidden="true"></span><strong id="appName">BLOCK SURVIVAL</strong><span class="sc-sim">SIMULATION</span></div>
+            <div><span class="sc-live" aria-hidden="true"></span><strong id="appName">BLOCK SURVIVAL</strong></div>
             <div class="sc-tools">
                 <button type="button" id="timelineToggle" aria-controls="timelinePanel" aria-expanded="false">Timeline</button>
                 <button type="button" id="helpButton">Leave &amp; get help</button>
@@ -40,7 +39,7 @@
                 </div>
             </div>
             <div class="sc-arena" id="arena" tabindex="0" role="group" aria-label="Move with WASD or arrow keys, or tap the ground. Collect five glowing supply crates, then enter the blue extraction pad. Zombies send you back to camp without losing supplies.">
-                <canvas id="world" aria-label="Isometric block survival world with two fictional players and roaming zombies">Use the story controls below to play the conversation without the visual arena.</canvas>
+                <canvas id="world" aria-label="Isometric block survival world with two players and roaming zombies">Use the story controls below to play the conversation without the visual arena.</canvas>
                 <div class="sc-bubble sc-bubble-you" id="yourBubble" hidden></div>
                 <div class="sc-bubble" id="theirBubble" hidden></div>
                 <div class="sc-arena-note" id="arenaNote" role="status">Collect 5 supplies. Reach the blue extraction pad.</div>
@@ -51,10 +50,10 @@
                     <button type="button" data-move="right" aria-label="Move east">D</button>
                 </div>
             </div>
-            <p class="sc-controls">WASD / arrow keys work after choosing replies too. Or tap the ground to move. You're outlined in maroon. Collect supplies and avoid zombies. Local mini-game; not connected to Roblox.</p>
+            <p class="sc-controls">WASD / arrow keys work after choosing replies too. Or tap the ground to move. You're outlined in maroon. Collect supplies and avoid zombies.</p>
         </section>
 
-        <section class="sc-social" id="socialPanel" aria-label="Simulated phone" hidden>
+        <section class="sc-social" id="socialPanel" aria-label="Phone" hidden>
             <p class="sc-platform-note" id="platformNote"></p>
             <div class="cb-phone">
                 <div class="cb-phone-top"><span>9:41</span><span class="cb-island" aria-hidden="true"></span><span>Wi-Fi</span></div>
@@ -72,9 +71,9 @@
                             </div>
                             <div class="cb-instagram-account">
                                 <span class="cb-instagram-account-avatar">AS</span>
-                                <span class="cb-instagram-account-info"><strong>anna.stephens.studio</strong><span>Fictional dance studio</span></span>
+                                <span class="cb-instagram-account-info"><strong>anna.stephens.studio</strong><span>Dance studio</span></span>
                             </div>
-                            <div class="sc-dance-art" role="img" aria-label="Illustrated dancers in blue costumes on a stage. No real people are pictured.">
+                            <div class="sc-dance-art" role="img" aria-label="Illustrated dancers in blue costumes on a stage.">
                                 <span>ANNA STEPHEN'S STUDIO</span>
                                 <svg viewBox="0 0 300 210" aria-hidden="true">
                                     <ellipse cx="150" cy="188" rx="125" ry="15" fill="#22294a"/>
@@ -89,13 +88,12 @@
                             </div>
                             <p class="sc-ig-icons" aria-hidden="true">&#9825; &nbsp; &#9711; &nbsp; &#10148;</p>
                             <p><strong>anna.stephens.studio</strong> So proud of our team and their blue costumes at the competition!</p>
-                            <p class="sc-small">Illustrated, fictional post. No actual accounts are accessed.</p>
                         </section>
                         <section class="sc-dms" id="directMessages" aria-label="Conversation with skibidi.112613">
                             <header><span class="cb-instagram-account-avatar">S</span><div><strong>skibidi.112613</strong><small id="requestLabel">Message request</small></div></header>
                             <div id="phoneMessages" role="log" aria-live="polite"></div>
                         </section>
-                        <nav class="cb-bottom-nav" aria-label="Simulated phone navigation" id="phoneNav">
+                        <nav class="cb-bottom-nav" aria-label="Phone navigation" id="phoneNav">
                             <button type="button" id="postButton">Home</button>
                             <button type="button" id="messagesButton">Messages</button>
                         </nav>

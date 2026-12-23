@@ -649,27 +649,27 @@ $('likeButton').addEventListener('click', (event) => {
     const button = event.currentTarget;
     const liked = button.getAttribute('aria-pressed') !== 'true';
     button.setAttribute('aria-pressed', String(liked));
-    showToast(liked ? 'Post liked in this fictional simulation.' : 'Like removed.');
+    showToast(liked ? 'Post liked.' : 'Like removed.');
 });
 
 $('bookmarkButton').addEventListener('click', (event) => {
     const button = event.currentTarget;
     const saved = button.getAttribute('aria-pressed') !== 'true';
     button.setAttribute('aria-pressed', String(saved));
-    showToast(saved ? 'Post saved in this fictional simulation.' : 'Saved post removed.');
+    showToast(saved ? 'Post saved.' : 'Saved post removed.');
 });
 
 $('shareButton').addEventListener('click', () => {
-    showToast('Nothing is shared outside this fictional simulation.');
+    showToast('Sharing is unavailable.');
 });
 
 $('instagramMenu').addEventListener('click', () => {
-    showToast('This is a fictional account and post.');
+    showToast('Post options are unavailable.');
 });
 
 ['friendsButton', 'createButton', 'profileButton'].forEach((id) => {
     $(id).addEventListener('click', () => {
-        showToast('This phone is a fictional learning simulation.');
+        showToast('This feature is unavailable.');
     });
 });
 

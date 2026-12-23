@@ -6,9 +6,9 @@
     const dialog = $('textDialog');
     const assetBase = new URL(root.dataset.assetBase, location.href);
     const appNames = {
-        ai: ['AI', 'AI Chat', 'Prewritten practice conversation'],
+        ai: ['AI', 'AI Chat', 'Practice conversation'],
         messages: ['S', 'Samantha', 'iMessage'],
-        feed: ['IG', 'Instagram', 'Fictional school gossip account'],
+        feed: ['IG', 'Instagram', 'School gossip account'],
         feedback: ['!', 'Pause & reflect', 'Choose a different response'],
         ending: ['END', 'Your ending', 'A moment to reflect']
     };
@@ -68,7 +68,7 @@
         if (post.notice) card.append(element('p', 'ac-post-notice', post.notice));
 
         const screenshot = element('div', 'ac-screenshot');
-        screenshot.setAttribute('aria-label', 'Invented conversation, not authentic messages');
+        screenshot.setAttribute('aria-label', 'Conversation screenshot');
         screenshot.append(element('p', 'ac-screenshot-heading', 'Samantha'));
         for (const message of data.previews.crush.messages) {
             screenshot.append(messageCard(message));
@@ -108,8 +108,7 @@
             image.src = new URL(scene.image, assetBase).href;
             image.alt = scene.imageAlt;
             screen.append(
-                image,
-                element('p', 'ac-photo-label', 'Stock setting photo. The characters and story are fictional.')
+                image
             );
         }
         if (scene.post) screen.append(postCard(scene.post));
@@ -192,7 +191,7 @@
             ? 'Suggested responses' : 'Choose what to do';
         $('composer').hidden = !scene.choices?.some((choice) => choice.reply);
         $('composeText').value = '';
-        $('composerLabel').textContent = 'Simulated message';
+        $('composerLabel').textContent = 'Message';
         $('sendStatus').textContent = '';
 
         if (scene.choices?.some((choice) => choice.reply)) {
@@ -387,7 +386,7 @@
             root.dataset.app = 'feed';
             $('appIcon').textContent = 'IG';
             $('appName').textContent = 'Instagram';
-            $('appSubtitle').textContent = 'Fictional school gossip account';
+            $('appSubtitle').textContent = 'School gossip account';
             screen.replaceChildren(postCard(data.scenes.posted.post));
         }
         if (choice.to && choice.to !== 'AI chat' && !isComment) {
@@ -411,9 +410,9 @@
         $('composeText').placeholder = isComment ? 'Add a comment...'
             : choice.to === 'AI chat' || choice.to === 'Drama of SMS' ? 'Message' : 'iMessage';
         $('composerLabel').textContent = choice.to
-            ? `Simulated message to ${choice.to}` : 'Simulated message';
+            ? `Message to ${choice.to}` : 'Message';
         $('sendStatus').textContent = choice.to
-            ? `Typing a simulated message to ${choice.to}.` : 'Typing a simulated message.';
+            ? `Typing a message to ${choice.to}.` : 'Typing a message.';
         const chars = Array.from(choice.reply);
         const step = reducedMotion ? chars.length : Math.max(1, Math.ceil(chars.length / 45));
         for (let i = step; i < chars.length + step; i += step) {
@@ -437,7 +436,7 @@
             screen.append(element('p', 'ac-delivered', 'Delivered'));
         }
         screen.scrollTop = screen.scrollHeight;
-        $('sendStatus').textContent = 'Simulated message sent.';
+        $('sendStatus').textContent = 'Reply added.';
         if (!reducedMotion) await pause(1400);
         if (version !== generation) return;
         sending = false;

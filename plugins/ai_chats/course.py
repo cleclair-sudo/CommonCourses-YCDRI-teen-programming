@@ -15,7 +15,7 @@ class AIChatsPlugin(CoursePlugin):
         return {
             'id': 'ai_chats',
             'title': 'AI Chats',
-            'subtitle': 'A made-up conversation. Real consequences.',
+            'subtitle': 'Conversations and their consequences.',
             'description': 'A funny AI rewrite becomes a fake conversation with your crush. When it reaches a school gossip account, choose how to respond, tell the truth, and respect the person affected.',
             'color': '#42685B',
             'icon': '\U0001f4ac',
@@ -23,7 +23,7 @@ class AIChatsPlugin(CoursePlugin):
                 {
                     'id': 'ai_chat_simulation',
                     'title': 'AI Chats',
-                    'content': 'Move between a fictional AI chat, messages, and a social feed. Read each situation, explore the prewritten conversations, and choose what happens next. No real AI service or social account is used.',
+                    'content': 'Move between an AI chat, messages, and a social feed. Read each situation and choose what happens next.',
                     'activity_type': 'game',
                     'game_url': '/game/ai-chats',
                     'button_text': 'Open AI Chats'

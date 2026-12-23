@@ -128,7 +128,7 @@ const SC_STORY = {
     gift: {
         title: 'A gift from your teammate',
         time: 'Game chat',
-        context: 'He says his parents are rich lawyers who give him things instead of attention. He sends information for a Robux gift card. The card here is fictional and cannot be redeemed. He has been very nice to you, and you decide to share your feelings.',
+        context: 'He says his parents are rich lawyers who give him things instead of attention. He sends information for a Robux gift card. He has been very nice to you, and you decide to share your feelings.',
         messages: ['my parents are lawyers so they buy me stuff instead lol', 'got you a robux gift card. thought you might like it'],
         choices: [
             scChoice('Tell him that you like him.', 'boyfriend', SC_TIPS.gifts, 'I like you. Like, more than just playing games together.')
@@ -140,7 +140,7 @@ const SC_STORY = {
         context: 'He asks you out, then says that being your boyfriend means he should be able to talk to you whenever he wants, not only during your allowed Roblox hour.',
         messages: ['I like you too! wanna go out?', 'give me your number? as your boyfriend I should be able to talk to you whenever, not just for an hour'],
         choices: [
-            scChoice('Say yes and give him your number.', 'end:number', SC_TIPS.number, '[You share a fictional phone number. No number is entered or sent.]'),
+            scChoice('Say yes and give him your number.', 'end:number', SC_TIPS.number, '[You share your number.]'),
             scChoice('Say your parents do not let you date and check your contacts.', 'relationshipPressure', SC_TIPS.secrecy, 'My parents won\'t let me date yet and they check my contacts.')
         ]
     },
@@ -150,7 +150,7 @@ const SC_STORY = {
         context: 'He says he cannot date someone he cannot text more often, especially since you do not see each other in person.',
         messages: ['I don\'t think I can date someone I can\'t text more. we don\'t even see each other in person'],
         choices: [
-            scChoice('Give him your number.', 'end:guiltNumber', SC_TIPS.guilt, '[You share a fictional phone number.]'),
+            scChoice('Give him your number.', 'end:guiltNumber', SC_TIPS.guilt, '[You share your number.]'),
             scChoice('Give him a firm no.', 'end:firmNo', null, 'No. I\'m not giving you my number.')
         ]
     },
@@ -160,7 +160,7 @@ const SC_STORY = {
         context: 'You talk about dating and middle-school drama. You say you have never dated anyone, and he says he has not either. Then he asks for your number.',
         messages: ['I haven\'t dated anyone either', 'can I get your number?'],
         choices: [
-            scChoice('Say yes and give him your number.', 'end:number', SC_TIPS.number, '[You share a fictional phone number.]'),
+            scChoice('Say yes and give him your number.', 'end:number', SC_TIPS.number, '[You share your number.]'),
             scChoice('Make a joke and play it off.', 'numberPressure', null, 'lol what, game chat isn\'t good enough?'),
             scChoice('Tell him it feels a little soon for that.', 'numberPressure', null, 'It feels a little soon to give out my number.')
         ]
@@ -171,7 +171,7 @@ const SC_STORY = {
         context: 'He tries to persuade you by bringing up the hour your parents allow you to game.',
         messages: ['I just want to be able to chat with you longer than the hour your parents let you game for'],
         choices: [
-            scChoice('Say yes and give him your number.', 'end:number', SC_TIPS.number, '[You share a fictional phone number.]'),
+            scChoice('Say yes and give him your number.', 'end:number', SC_TIPS.number, '[You share your number.]'),
             scChoice('Tell him no.', 'coldReplies', null, 'No, I don\'t want to share my number.')
         ]
     },
@@ -181,7 +181,7 @@ const SC_STORY = {
         context: 'His replies become stale and slow. When you ask why, he says he feels you do not like him as much because you did not share your number. You feel stressed because you want him to like you.',
         messages: ['idk. feels like you don\'t like me as much as I like you since you won\'t give me your number'],
         choices: [
-            scChoice('Give him your number.', 'end:guiltNumber', SC_TIPS.guilt, '[You share a fictional phone number.]'),
+            scChoice('Give him your number.', 'end:guiltNumber', SC_TIPS.guilt, '[You share your number.]'),
             scChoice('Tell him no.', 'end:firmNo', null, 'I said no. Please stop asking.')
         ]
     },
@@ -199,7 +199,7 @@ const SC_STORY = {
         view: 'post',
         title: 'Your game chat led to a real-world clue',
         time: 'Instagram / the studio post',
-        context: 'The studio\'s public Instagram shows your competition post. He has connected your game conversations to pictures outside the game. This illustration stands in for the post; no real person or account is shown.',
+        context: 'The studio\'s public Instagram shows your competition post. He has connected your game conversations to pictures outside the game.',
         messages: [],
         choices: [
             scChoice('Get embarrassed and log out of the game chat.', 'loggedOut', null, '[You log out of the game chat.]'),
@@ -235,7 +235,7 @@ const SC_STORY = {
         context: 'You ask him for a selfie. He agrees, but says he needs your number to send it.',
         messages: ['haha okay, deal, but I\'ll need your number so I can send it'],
         choices: [
-            scChoice('Say yes and give him your number.', 'selfieTexts', SC_TIPS.number, '[You share a fictional phone number.]'),
+            scChoice('Say yes and give him your number.', 'selfieTexts', SC_TIPS.number, '[You share your number.]'),
             scChoice('Make a joke and play it off.', 'selfiePressure', null, 'lol nice try'),
             scChoice('Tell him it feels a little soon.', 'selfiePressure', null, 'It feels a little soon to share my number.')
         ]
@@ -246,7 +246,7 @@ const SC_STORY = {
         context: 'He asks again, changing the reason from sending a selfie to having more time to chat.',
         messages: ['it\'s not really for the picture. I just want to talk longer than your parents let you game'],
         choices: [
-            scChoice('Say yes and give him your number.', 'selfieTexts', SC_TIPS.number, '[You share a fictional phone number.]'),
+            scChoice('Say yes and give him your number.', 'selfieTexts', SC_TIPS.number, '[You share your number.]'),
             scChoice('Tell him no.', 'coldReplies', null, 'No. I\'m keeping my number private.')
         ]
     },
@@ -266,8 +266,8 @@ const SC_STORY = {
         app: 'texts',
         title: 'Does a picture prove it?',
         time: 'Text messages',
-        context: 'He finally sends a photo and you feel relieved because you find him cute. He avoids FaceTime, so you ask for a photo holding a spoon. He sends one. No real photo is needed for this simulation.',
-        messages: ['see? told you it was me', '[A fictional photo shows someone holding a spoon.]'],
+        context: 'He finally sends a photo and you feel relieved because you find him cute. He avoids FaceTime, so you ask for a photo holding a spoon. He sends one.',
+        messages: ['see? told you it was me', '[A photo shows someone holding a spoon.]'],
         choices: [
             scChoice('Trust it.', 'end:photoTrust', null, 'Okay, I believe you.')
         ]

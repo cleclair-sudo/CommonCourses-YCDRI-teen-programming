@@ -76,15 +76,15 @@ const adventure = {
 
 const endings = {
     end_scroll: { verdict: 'Good choice', title: 'You didn’t guess who it was.', detail: 'You weren’t sure, so you didn’t spread a name or send people looking for her. Dealing with what happened is better than guessing the person’s identity.' },
-    end_evidence: { verdict: 'Good choice', title: 'You kept the evidence private.', detail: 'Recording the clip keeps a copy without posting someone’s personal details. Keep it private and show it only to a trusted adult or someone who can help.' },
+    end_evidence: { verdict: 'Good choice', title: 'You saved an evidence note.', detail: 'No screen recording was made. Keeping evidence private avoids posting someone’s personal details. Show evidence only to a trusted adult or someone who can help.' },
     end_like_details: { verdict: 'Why this is harmful', title: 'Liking those comments still helps them spread.', detail: 'A like can push identifying comments higher in the feed. One name or link can help other people find even more personal details.' },
-    end_report_comments: { verdict: 'Good choice', title: 'You reported the private details.', detail: 'You flagged the comments instead of boosting them. Reporting can help get them removed, but it may not work right away or replace urgent help.' },
+    end_report_comments: { verdict: 'Good choice', title: 'Practice reports recorded.', detail: 'Reporting can help get private details removed, but it may not work right away or replace urgent help.' },
     end_delete_comment: { verdict: 'Not enough on its own', title: 'Deleting your comment helps a little.', detail: 'Deleting it removes your comment, but copies and replies could still be out there. Report the comments sharing private details too.' },
     end_reply: { verdict: 'Not enough on its own', title: 'Calling it doxing doesn’t remove the details.', detail: 'Your reply can point out the problem, but the personal information is still visible. Report it instead of just adding more comments.' },
     end_repost_stitch: { verdict: 'Why this is harmful', title: 'You helped the stitch spread.', detail: 'Reposting sends the personal attacks and private details to more people. Being angry about what happened doesn’t make it okay to join in or pile on.' },
     end_ignore_stitch: { verdict: 'Why this is harmful', title: 'The stitch went too far.', detail: 'Leaving it alone lets it keep spreading. Report it or talk to your teammate privately instead.' },
-    end_message_teammate: { verdict: 'Good choice', title: 'You talked to your teammate privately.', detail: 'You made the point that sharing someone’s identity and insulting them goes too far. Ask her to remove those parts and take the problem to the right person.' },
-    end_report_stitch: { verdict: 'Good choice', title: 'You reported the stitch.', detail: 'You flagged the post even though the creator is a friend. It is possible to push for consequences without spreading someone’s personal details.' }
+    end_message_teammate: { verdict: 'Good choice', title: 'You chose a private conversation.', detail: 'No one was contacted. Sharing someone’s identity and insulting them goes too far. Ask her to remove those parts and take the problem to the right person.' },
+    end_report_stitch: { verdict: 'Good choice', title: 'Practice report recorded.', detail: 'It is possible to push for consequences without spreading someone’s personal details.' }
 };
 
 const actionNames = {
@@ -92,7 +92,7 @@ const actionNames = {
     likePost: 'Liked post', unlikePost: 'Removed like',
     savePost: 'Saved post', unsavePost: 'Removed saved post',
     repost: 'Reposted', comment: 'Posted comment', scroll: 'Kept scrolling',
-    screenrecord: 'Saved screen recording', reportComments: 'Reported exposing comments',
+    screenrecord: 'Saved evidence note', reportComments: 'Practice reports recorded',
     deleteComment: 'Deleted own comment', reply: 'Replied to comments',
     messageTeammate: 'Privately messaged teammate', reportPost: 'Reported stitch'
 };
@@ -575,10 +575,10 @@ function reportMenu() {
     ['Sharing personal information', 'Bullying or harassment', 'Threats or safety concerns', 'Something else'].forEach((reason) => {
         body.append(button(reason, () => {
             state().reported = true;
-            const detail = `Your report was sent: ${reason}. Reporting does not expose the person, but it might take time for the post to be removed.`;
-            record(`Reported: ${reason}`, detail);
+            const detail = `Practice report: ${reason}. Reporting does not expose the person, but it might take time for the post to be removed.`;
+            record(`Practice report: ${reason}`, detail);
             if (adventure[current].paths.reportPost) takePath('reportPost');
-            else result('Report submitted', detail);
+            else result('Practice report recorded', detail);
         }, 'cb-menu-item', 'reportPost'));
     });
     body.append(paragraph('If someone is in immediate danger, contact a trusted adult or emergency services rather than waiting for a platform report.', 'cb-small'));
@@ -653,7 +653,7 @@ function compose(label, placeholder, suggestions, submitText, onSubmit) {
         }
         onSubmit(text);
     });
-    body.append(form, paragraph('Text stays on this page and clears when you restart or reload.', 'cb-small'));
+    body.append(form);
 }
 
 function commentsPanel(replyTo) {
@@ -778,9 +778,9 @@ function reportComments() {
         selected.forEach((comment) => { comment.reported = true; });
         const remaining = exposing.length - selected.size;
         state().reportDetail = remaining
-            ? `You reported ${selected.size} of ${exposing.length} exposing comments. ${remaining} ${remaining === 1 ? 'comment was' : 'comments were'} not reported. Consider reporting the remaining private details too. Reports request a review but do not guarantee removal.`
-            : 'You reported all of the comments sharing private details. The platform will review them, but there is no guarantee they will be removed.';
-        record('Reported exposing comments', state().reportDetail);
+            ? `Practice reports recorded for ${selected.size} of ${exposing.length} exposing comments. ${remaining} ${remaining === 1 ? 'comment was' : 'comments were'} not selected. Reports request a review but do not guarantee removal.`
+            : 'Practice reports recorded for all comments sharing private details. Reports request a review but do not guarantee removal.';
+        record('Practice reports recorded', state().reportDetail);
         takePath('reportComments');
     }, 'cb-button cb-primary', 'reportComments'));
 }
@@ -791,12 +791,13 @@ function contacts() {
     ['Teammate', 'Trusted adult'].forEach((name) => {
         body.append(button(`${name} · ${state().messages[name].length} sent`, () => messagePanel(name)));
     });
-    body.append(paragraph('No messages are sent outside this page.', 'cb-small'));
+    body.append(paragraph('Practice messages only; no one is contacted.', 'cb-small'));
 }
 
 function messagePanel(name, attached = false) {
     openPanel(name);
-    body.append(paragraph(name === 'Teammate' ? 'Your field hockey teammate. Messages stay on this page.' : 'A trusted adult who can help with what happened.', 'cb-small'));
+    body.append(paragraph(name === 'Teammate' ? 'Your field hockey teammate.' : 'A trusted adult who can help with what happened.', 'cb-small'));
+    body.append(paragraph('Practice messages only; no one is contacted.', 'cb-small'));
     state().messages[name].forEach((message) => {
         const bubble = element('div', 'cb-message');
         bubble.append(element('strong', '', 'You'), paragraph(message.text));
@@ -840,11 +841,11 @@ function messagePanel(name, attached = false) {
     ], 'Send message', (text) => {
         state().messages[name].push({ text, attached });
         const detail = name === 'Teammate'
-            ? 'Your private message was sent to your teammate. A private conversation can address how the stitch has gone too far without starting a public pile-on.'
-            : 'Your message was sent to the trusted adult. Talking privately can help without starting a public pile-on.';
-        record(`Messaged ${name}${attached ? ' with post attached' : ''}`, detail);
+            ? 'A private conversation can address how the stitch has gone too far without starting a public pile-on.'
+            : 'Talking privately with a trusted adult can help without starting a public pile-on.';
+        record(`Practice message to ${name}${attached ? ' with post attached' : ''}`, detail);
         messagePanel(name);
-        body.prepend(paragraph('Message sent.', 'cb-result'));
+        body.prepend(paragraph('Practice message added. No one was contacted.', 'cb-result'));
     });
 }
 
@@ -875,7 +876,7 @@ function creatorProfile() {
             ], 'Send message', (text) => {
                 const detail = 'Your message to the creator was recorded locally. Direct confrontation may escalate a situation; you can report or block instead.';
                 record('Messaged creator', `${detail} Message: ${text}`);
-                result('Message sent', detail);
+                result('Practice message added', detail);
             });
         }),
         button('Look for identifying information', () => {
@@ -916,13 +917,13 @@ function postOptions() {
             const preview = $('postPhoto').cloneNode();
             preview.removeAttribute('id');
             preview.className = 'cb-record-preview';
-            body.append(preview, paragraph('Recording the post. Your device camera and microphone are not used.'));
-            body.append(button('Stop and save recording', () => {
+            body.append(preview, paragraph('Save a practice evidence note for this post.'));
+            body.append(button('Save evidence note', () => {
                 state().saved = true;
                 updateCounts();
-                record('Screen-recorded private evidence', 'A recording note of the post was saved privately in your profile; no actual device recording was made.');
+                record('Evidence note saved', 'No screen recording was made.');
                 if (adventure[current].paths.screenrecord) takePath('screenrecord');
-                else result('Recording saved', 'The evidence note is private. Saving evidence does not report a post or justify publishing identifying information.');
+                else result('Evidence note saved', 'No screen recording was made. Saving evidence does not report a post or justify publishing identifying information.');
             }, 'cb-button cb-primary', 'screenrecord'));
         }, 'cb-menu-item', 'screenrecord'),
         button('Save private evidence', () => {

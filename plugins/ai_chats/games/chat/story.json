@@ -28,11 +28,11 @@
     "elijah": {
       "kind": "ai",
       "title": "Team Elijah",
-      "tag": "FICTIONAL AI REWRITE",
+      "tag": "AI REWRITE",
       "context": "You ask for a love confession from Parker to Elijah, the enthusiastic archaeologist who has stuck by Parker throughout the series.",
       "prompt": "Read the rewrite, then see what happens next.",
       "image": "ruins.jpg",
-      "imageAlt": "Stock photograph of historic stone ruins, used as the fictional show's setting.",
+      "imageAlt": "Historic stone ruins in the mountains.",
       "preview": "elijah",
       "choices": [
         { "label": "Continue with Amiyah", "next": "rewrite_result" }
@@ -41,11 +41,11 @@
     "theodore": {
       "kind": "ai",
       "title": "Team Theodore",
-      "tag": "FICTIONAL AI REWRITE",
+      "tag": "AI REWRITE",
       "context": "You ask for a love confession from Parker to Theodore, the rival treasure hunter who keeps returning to help, compete, or both.",
       "prompt": "Read the rewrite, then see what happens next.",
       "image": "mountains.jpg",
-      "imageAlt": "Stock photograph of snowy mountains, used as the fictional adventure setting.",
+      "imageAlt": "Snowy mountains.",
       "preview": "theodore",
       "choices": [
         { "label": "Continue with Amiyah", "next": "rewrite_result" }
@@ -74,7 +74,7 @@
     "crush_chat": {
       "kind": "ai",
       "title": "A conversation that never happened",
-      "tag": "PREWRITTEN AI EXAMPLE",
+      "tag": "AI EXAMPLE",
       "context": "You and Amiyah both make fake conversations with your crushes and text them to each other. Yours is with Samantha. The exaggerated, random dialogue seems funny at the time. This example is scripted for the activity; no AI request is sent.",
       "prompt": "Look at the fake texts before moving ahead.",
       "preview": "crush",
@@ -727,7 +727,7 @@
   "previews": {
     "elijah": {
       "title": "Parker + Elijah",
-      "detail": "An original, prewritten example of an awkward AI-style rewrite. These fictional TV characters are not real people.",
+      "detail": "An awkward AI-style rewrite of a TV scene.",
       "messages": [
         { "from": "Parker", "text": "Elijah, my precious little excavation lantern, every discovery led me to you." },
         { "from": "Elijah", "text": "Parker, my heart has been carbon-dated. The results are in: it belongs to you." },
@@ -737,7 +737,7 @@
     },
     "theodore": {
       "title": "Parker + Theodore",
-      "detail": "An original, prewritten example of an awkward AI-style rewrite. No real AI service is contacted.",
+      "detail": "An awkward AI-style rewrite of a story.",
       "messages": [
         { "from": "Parker", "text": "Theodore, my brooding little compass, I thought I was searching for treasure." },
         { "from": "Theodore", "text": "Plot twist, Parker: the real treasure was our emotionally complicated teamwork." },
