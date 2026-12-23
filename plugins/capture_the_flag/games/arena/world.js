@@ -5,7 +5,6 @@ class CtfWorld {
         this.canvas = canvas;
         this.status = status;
         this.message = document.getElementById('chatMessage');
-        this.responses = document.getElementById('responsePanel');
         this.ctx = canvas.getContext('2d');
         this.keys = new Set();
         this.held = new Map();
@@ -45,10 +44,14 @@ class CtfWorld {
         this.scores = { blue: 0, red: 0 };
         this.carrying = false;
         this.blueStolen = false;
-        this.blocked = false;
+        this.blockedNames = new Set();
         this.teamMode = false;
         this.paused = false;
         this.replyPaused = false;
+        this.guided = false;
+        this.storyStage = 'firstRound';
+        this.transition = null;
+        this.jailRemaining = 0;
         this.noticeUntil = 0;
         this.clock = 0;
         this.speaker = null;
@@ -67,7 +70,7 @@ class CtfWorld {
         this.canvas.parentElement.dataset.replyPaused = String(value);
         this.stop();
         document.querySelectorAll('[data-move]').forEach((button) => {
-            button.disabled = this.paused || value;
+            button.disabled = this.paused || value || Boolean(this.transition?.locked) || this.player.jail > 0;
         });
     }
 
@@ -84,7 +87,7 @@ class CtfWorld {
         if (this.message.hidden) return;
         const width = this.canvas.clientWidth;
         const height = this.canvas.clientHeight;
-        const reserved = this.responses.hidden ? 16 : this.responses.offsetHeight + 26;
+        const reserved = 16;
         const bottom = height - reserved;
         this.message.style.setProperty('--message-room', `${Math.max(24, Math.min(110, bottom - 100))}px`);
         const point = this.ctx && this.speaker ? this.project(this.speaker.x, this.speaker.z, 3.1) :
@@ -103,7 +106,7 @@ class CtfWorld {
         document.addEventListener('keydown', (event) => {
             const target = event.target;
             if (event.ctrlKey || event.altKey || event.metaKey || target.closest('input, textarea, select, dialog, details, #context, #chatMessage, [contenteditable="true"]')) return;
-            if (this.paused || this.replyPaused || document.querySelector('dialog[open]')) return;
+            if (this.paused || this.replyPaused || this.transition?.locked || document.querySelector('dialog[open]')) return;
             const direction = mapping[event.key.toLowerCase()];
             if (direction) {
                 event.preventDefault();
@@ -125,7 +128,7 @@ class CtfWorld {
         });
         document.querySelectorAll('[data-move]').forEach((button) => {
             button.addEventListener('pointerdown', (event) => {
-                if (this.paused || this.replyPaused || document.querySelector('dialog[open]')) return;
+                if (this.paused || this.replyPaused || this.transition?.locked || document.querySelector('dialog[open]')) return;
                 event.preventDefault();
                 button.setPointerCapture(event.pointerId);
                 this.held.set(event.pointerId, button.dataset.move);
@@ -137,40 +140,266 @@ class CtfWorld {
         });
     }
 
-    setScene(effect, mode) {
-        if (mode) {
-            this.teamMode = mode === 'team';
-            const opponent = this.bots[0];
-            opponent.team = this.teamMode ? 'blue' : 'red';
-            opponent.color = this.teamMode ? '#367aaf' : '#b84136';
-            this.carrying = false;
-            this.blueStolen = false;
-            [this.player, ...this.bots].forEach((actor) => this.respawn(actor));
-            document.getElementById('mode').textContent = this.teamMode ? '3 v 3 / skilled opponents' : '1 v 1 / skilled opponent';
+    setMode(mode) {
+        this.teamMode = mode === 'team';
+        const opponent = this.bots[0];
+        opponent.team = this.teamMode ? 'blue' : 'red';
+        opponent.color = this.teamMode ? '#367aaf' : '#b84136';
+        this.carrying = false;
+        this.blueStolen = false;
+        this.jailRemaining = 0;
+        [this.player, ...this.bots].forEach((actor) => this.respawn(actor));
+        this.scores = { blue: 0, red: 0 };
+        this.updateScoreboard();
+        document.getElementById('mode').textContent = this.teamMode ? '3 v 3' : '1 v 1';
+    }
+
+    updateScoreboard() {
+        document.getElementById('blueScore').textContent = String(this.scores.blue);
+        document.getElementById('redScore').textContent = String(this.scores.red);
+    }
+
+    openStory(scene) {
+        this.guided = true;
+        this.storyStage = scene.stage;
+        this.setMode(scene.mode);
+        this.scores.red = 1;
+        this.updateScoreboard();
+        this.notice(this.ctx ? 'Red won the first round.' : 'The visual arena is unavailable. You can still follow the story and choose every response.');
+    }
+
+    blockPlayers(single) {
+        const names = single ? ['SammyP'] : this.teamMode
+            ? ['Bluemymind', 'frizzB67', 'SammyP']
+            : ['Bluemymind', 'SammyP'];
+        names.forEach((name) => this.blockedNames.add(name));
+    }
+
+    playScene(scene, ready) {
+        if (this.transition) throw new Error('A Capture the Flag event is already in progress.');
+        if (scene.mode) this.setMode(scene.mode);
+        if (scene.stage === 'newDay') this.blockedNames.clear();
+        const phases = this.scenePhases(scene.stage);
+        if (!this.ctx) {
+            phases.forEach((phase) => phase.finish?.());
+            ready();
+            return;
         }
-        if (effect === 'jail' || effect === 'ambush') {
-            this.sendToJail(this.player);
-            this.notice('Story event: tagged. Practice respawn in 4 seconds.');
+        this.transition = { phases, index: 0, elapsed: 0, ready, locked: phases.some((phase) => phase.targets?.You) };
+        this.setReplyPaused(false);
+    }
+
+    scenePhases(stage) {
+        if (stage === 'release' || (stage === 'humor' && this.player.jail > 0)) {
+            return this.releasePhases(stage);
         }
-        if (effect === 'release' || effect === 'grief') {
-            this.respawn(this.player);
+        if (stage === 'ambush' || stage === 'firstAmbush') return this.ambushPhases(stage === 'firstAmbush');
+        if (stage === 'otherWay') return this.otherWayPhases();
+        if (stage === 'jail') return this.jailPhases();
+        if (stage === 'duel') return this.duelPhases();
+        if (stage === 'newDay') return this.newDayPhases();
+        return [{ duration: 12, finish: () => {
+            if (stage) this.storyStage = stage;
+        } }];
+    }
+
+    releasePhases(stage) {
+        return [
+            {
+                duration: Math.max(12, this.jailRemaining),
+                notice: 'Waiting for the two-minute jail window. Your teammates are not coming to rescue you.',
+                finish: () => {
+                    this.respawn(this.player);
+                    this.jailRemaining = 0;
+                    this.storyStage = stage;
+                }
+            },
+            {
+                duration: 3,
+                notice: 'You are back in blue territory.',
+                targets: { Bluemymind: { x: 5, z: 7 }, frizzB67: { x: 5, z: 11 } }
+            }
+        ];
+    }
+
+    jailPhases() {
+        return [{
+            duration: 12,
+            notice: 'Red is closing in. Your blue teammates keep playing.',
+            targets: {
+                You: { x: 16, z: 8 },
+                Bluemymind: { x: 7, z: 4 }, frizzB67: { x: 7, z: 12 },
+                SammyP: { x: 16.7, z: 8 }, Redline: { x: 17, z: 7 }, PixelRush: { x: 17, z: 9 }
+            },
+            finish: () => {
+                this.storyStage = 'jail';
+                this.sendToJail(this.player);
+            }
+        }];
+    }
+
+    duelPhases() {
+        return [
+            {
+                duration: 6, notice: '@Bluemymind takes your flag.',
+                targets: { Bluemymind: { x: 3, z: 9 } },
+                finish: () => { this.blueStolen = true; }
+            },
+            {
+                duration: 6, notice: '@Bluemymind returns to red base.',
+                targets: { Bluemymind: { x: 21, z: 9 } },
+                finish: () => {
+                    this.scores.red++;
+                    this.blueStolen = false;
+                    this.storyStage = 'duel';
+                    this.updateScoreboard();
+                }
+            }
+        ];
+    }
+
+    newDayPhases() {
+        return [
+            {
+                duration: 6, notice: 'A new day. Your blue team reaches the red flag.',
+                targets: {
+                    You: { x: 21, z: 9 },
+                    Bluemymind: { x: 21, z: 6 }, frizzB67: { x: 21, z: 12 },
+                    SammyP: { x: 15, z: 2 }, Redline: { x: 17, z: 3 }, PixelRush: { x: 19, z: 4 }
+                },
+                finish: () => { this.carrying = true; }
+            },
+            {
+                duration: 6, notice: 'Bring the flag back to blue base.',
+                targets: {
+                    You: { x: 3, z: 9 },
+                    Bluemymind: { x: 4, z: 6 }, frizzB67: { x: 4, z: 12 },
+                    SammyP: { x: 21, z: 6 }, Redline: { x: 21, z: 9 }, PixelRush: { x: 21, z: 12 }
+                },
+                finish: () => {
+                    this.carrying = false;
+                    this.scores.blue = 1;
+                    this.storyStage = 'team';
+                    this.updateScoreboard();
+                }
+            }
+        ];
+    }
+
+    ambushPhases(single) {
+        return [
+            {
+                duration: 7, notice: 'Follow your blue teammate through the woods.',
+                targets: {
+                    You: { x: 14.5, z: 4 },
+                    Bluemymind: { x: 15, z: 3 }, frizzB67: single ? { x: 8, z: 12 } : { x: 15, z: 5 },
+                    SammyP: { x: 20, z: 3 }, Redline: { x: 21, z: 5 }, PixelRush: { x: 22, z: 7 }
+                }
+            },
+            {
+                duration: 6, notice: 'Red players surround you. Your teammates move away.',
+                targets: {
+                    You: { x: 14.5, z: 4 },
+                    Bluemymind: { x: 6, z: 3 }, frizzB67: { x: 6, z: 5 },
+                    SammyP: { x: 15.2, z: 4 }, Redline: { x: 14.5, z: 5 }, PixelRush: { x: 15.5, z: 3 }
+                },
+                finish: () => {
+                    this.storyStage = 'jail';
+                    this.sendToJail(this.player);
+                }
+            }
+        ];
+    }
+
+    otherWayPhases() {
+        return [
+            {
+                duration: 6, notice: 'You go the other way instead of following your teammates.',
+                targets: {
+                    You: { x: 6, z: 11 },
+                    Bluemymind: { x: 14.5, z: 4 }, frizzB67: { x: 14, z: 6 },
+                    SammyP: { x: 17, z: 4 }, Redline: { x: 18, z: 5 }, PixelRush: { x: 19, z: 6 }
+                }
+            },
+            {
+                duration: 6, notice: 'Red comes from the woods while your blue teammates watch.',
+                targets: {
+                    You: { x: 6, z: 11 },
+                    Bluemymind: { x: 9, z: 9 }, frizzB67: { x: 10, z: 12 },
+                    SammyP: { x: 7, z: 11 }, Redline: { x: 7, z: 12.5 }, PixelRush: { x: 8.5, z: 10 }
+                },
+                finish: () => { this.storyStage = 'surrounded'; }
+            }
+        ];
+    }
+
+    moveGuidedActor(actor, target, dt) {
+        if (actor.jail > 0) return;
+        if (!this.canMove(target.x, target.z)) target = this.nearestNode(target);
+        if (!actor.route || this.clock >= actor.nextPlan) {
+            actor.route = this.findRoute(actor, target);
+            actor.nextPlan = this.clock + .4;
         }
-        if (effect === 'block') {
-            this.blocked = true;
-            this.blueStolen = false;
-            this.notice('Players hidden. You can practice or leave.');
+        while (actor.route.length > 1 && this.clearPath(actor, actor.route[1])) actor.route.shift();
+        while (actor.route.length && Math.hypot(actor.route[0].x - actor.x, actor.route[0].z - actor.z) < .1) actor.route.shift();
+        const next = actor.route[0];
+        if (!next) {
+            actor.vx = 0;
+            actor.vz = 0;
+            return;
         }
-        if (effect === 'pause') {
-            this.paused = true;
-            this.stop();
-            this.notice('You stepped away. The arena is paused.');
+        const distance = Math.hypot(next.x - actor.x, next.z - actor.z);
+        const speed = actor === this.player ? 3 : 3.4;
+        const step = Math.min(distance, speed * dt);
+        const x = actor.x;
+        const z = actor.z;
+        this.move(actor, (next.x - x) / distance * step, (next.z - z) / distance * step);
+        actor.vx = dt > 0 ? (actor.x - x) / dt : 0;
+        actor.vz = dt > 0 ? (actor.z - z) / dt : 0;
+    }
+
+    patrolTarget(bot) {
+        if (this.storyStage === 'surrounded') return { x: bot.x, z: bot.z };
+        if (bot.team === 'blue') {
+            const waving = this.storyStage === 'release';
+            return { x: waving ? 5 : 8, z: bot.name === 'Bluemymind' ? 5 : 12 };
         }
-        if (effect === 'newDay') {
-            this.blocked = false;
-            this.paused = false;
-            this.respawn(this.player);
-            this.notice('A new practice server. Your boundaries still matter.');
+        if (!this.teamMode) return { x: 16 + Math.sin(this.clock * .35) * 4, z: 9 + Math.cos(this.clock * .35) * 4 };
+        const index = this.bots.indexOf(bot);
+        return { x: 18 + Math.sin(this.clock * .3 + index) * 3, z: 7 + index * 1.3 };
+    }
+
+    updateStory(dt) {
+        this.clock += dt;
+        if (this.player.jail > 0) this.jailRemaining = Math.max(0, this.jailRemaining - dt);
+        const transition = this.transition;
+        const phase = transition?.phases[transition.index];
+        const actors = [this.player, ...this.activeBots()];
+        for (const actor of actors) {
+            const name = actor === this.player ? 'You' : actor.name;
+            const target = phase?.targets?.[name];
+            if (target) this.moveGuidedActor(actor, target, dt);
+            else if (actor === this.player) this.updatePlayer(dt);
+            else this.moveGuidedActor(actor, this.patrolTarget(actor), dt);
         }
+        if (!transition) return;
+        transition.elapsed += dt;
+        const arrived = actors.every((actor) => {
+            const target = phase.targets?.[actor === this.player ? 'You' : actor.name];
+            return !target || Math.hypot(actor.x - target.x, actor.z - target.z) < .2;
+        });
+        const jail = this.player.jail > 0 ? ` Jail: ${Math.ceil(this.jailRemaining)} seconds remaining.` : '';
+        this.status.textContent = `${phase.notice || 'Keep playing. Continue when the next part is ready.'}${jail}`;
+        if (transition.elapsed < phase.duration || !arrived) return;
+        phase.finish?.();
+        transition.index++;
+        transition.elapsed = 0;
+        actors.forEach((actor) => { actor.route = null; });
+        if (transition.index < transition.phases.length) return;
+        this.transition = null;
+        this.setReplyPaused(this.replyPaused);
+        this.notice('Continue the story when you are ready.');
+        transition.ready();
     }
 
     notice(text) {
@@ -234,15 +463,16 @@ class CtfWorld {
 
     avatar(actor) {
         const { x, z, color } = actor;
-        const moving = !this.reducedMotion.matches && !this.paused && !this.replyPaused && actor.jail <= 0;
+        const moving = !this.reducedMotion.matches && !this.paused && !this.replyPaused && actor.jail <= 0 && Math.hypot(actor.vx || 0, actor.vz || 0) > .1;
         const stride = moving ? Math.sin(this.clock * 9 + x) * .1 : 0;
+        const waving = this.guided && this.storyStage === 'release' && actor !== this.player && actor.team === 'blue';
         const skin = ['#f9d1a2', '#dfaf80', '#b97e55'];
         const shirt = [color, color, '#26384b'];
         this.box(x - .29, z - .12, .23, .42, .65 + stride, ['#344456', '#263447', '#1d2938']);
         this.box(x + .06, z - .12, .23, .42, .65 - stride, ['#344456', '#263447', '#1d2938']);
         this.box(x - .37, z - .19, .74, .48, .8, shirt, .65);
         this.box(x - .59, z - .15, .2, .38, .68, skin, .7);
-        this.box(x + .39, z - .15, .2, .38, .68, skin, .7);
+        this.box(x + .39, z - .15, .2, .38, .68, skin, waving ? 1.65 : .7);
         this.box(x - .28, z - .22, .56, .5, .56, skin, 1.47);
         const eye = (ex, ez) => this.box(ex, ez, .07, .025, .08, ['#252b35', '#252b35', '#252b35'], 1.76);
         eye(x - .15, z + .285);
@@ -391,9 +621,9 @@ class CtfWorld {
     }
 
     botSpeed(bot, runner) {
-        if (bot === runner && this.blueStolen) return 4.1;
-        if (bot.team === 'blue') return 4.25;
-        return this.teamMode ? 4.8 : 5.1;
+        if (bot === runner && this.blueStolen) return 3;
+        if (bot.team === 'blue') return 3.4;
+        return this.teamMode ? 3.3 : 3.4;
     }
 
     interceptTarget(bot, actor, runner) {
@@ -559,7 +789,8 @@ class CtfWorld {
     }
 
     sendToJail(actor) {
-        actor.jail = 4;
+        actor.jail = this.guided && actor === this.player ? 120 : 4;
+        if (this.guided && actor === this.player) this.jailRemaining = 120;
         actor.x = actor === this.player || actor.team === 'blue' ? 19 : 5;
         actor.z = 15.8;
         if (actor === this.player) this.carrying = false;
@@ -586,7 +817,6 @@ class CtfWorld {
     }
 
     activeBots() {
-        if (this.blocked) return [];
         return this.teamMode ? this.bots : this.bots.slice(0, 1);
     }
 
@@ -657,6 +887,10 @@ class CtfWorld {
     }
 
     update(dt) {
+        if (this.guided) {
+            this.updateStory(dt);
+            return;
+        }
         this.clock += dt;
         const player = this.player;
         const bots = this.activeBots();

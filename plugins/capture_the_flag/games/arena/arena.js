@@ -4,200 +4,174 @@
     const $ = (id) => document.getElementById(id);
     const world = new CtfWorld($('world'), $('objective'));
     const finish = $('finish');
-    const history = $('history');
-    const reflections = ['blocked', 'reported', 'break', 'apology'];
     let currentId = 'welcome';
     let step = 0;
-    let ended = false;
-    let blocked = false;
-    let reported = false;
+    let pending = false;
     let saved = false;
     let saving = false;
-    let latestNote = '';
-    let pending = false;
-    let returnPoint = null;
-    let storyTimer = null;
-    let queuedAction = null;
-    let remaining = 0;
-    let due = 0;
+    let hintTarget = null;
+    let hintTimer = null;
+    let returnPaused = false;
 
-    function cancelStoryTimer() {
-        window.clearTimeout(storyTimer);
-        storyTimer = null;
-        queuedAction = null;
-    }
-
-    function pauseStory() {
-        if (storyTimer === null) return;
-        window.clearTimeout(storyTimer);
-        storyTimer = null;
-        remaining = Math.max(0, due - performance.now());
-    }
-
-    function resumeStory() {
-        if (!queuedAction || storyTimer !== null || document.hidden || history.open || finish.open) return;
-        due = performance.now() + remaining;
-        storyTimer = window.setTimeout(() => {
-            const action = queuedAction;
-            storyTimer = null;
-            queuedAction = null;
-            action();
-        }, remaining);
-    }
-
-    function queue(action, delay) {
-        cancelStoryTimer();
-        queuedAction = action;
-        remaining = delay;
-        resumeStory();
-    }
-
-    function readingDelay(text) {
-        return Math.max(1800, Math.min(6500, text.length * 38 + 600));
-    }
-
-    function setPending(value) {
-        pending = value;
-        world.setReplyPaused(!pending);
-        $('responsePanel').hidden = pending;
-        $('flowStatus').textContent = pending ? 'Conversation in progress...' : 'Match paused / choose your response';
-        $('choices').querySelectorAll('button').forEach((button) => { button.disabled = pending; });
-        world.positionMessage();
-        if (!pending) {
-            $('responsePanel').scrollTop = 0;
-            $('responsePanel').focus({ preventScroll: true });
-        }
-    }
+    document.body.classList.add('ctf-page');
 
     function paragraph(text) {
-        const p = document.createElement('p');
-        p.textContent = text;
-        return p;
+        const node = document.createElement('p');
+        node.textContent = text;
+        return node;
     }
 
-    function log(label, text) {
-        const previous = $('timeline').querySelector('[aria-current]');
-        if (previous) previous.removeAttribute('aria-current');
+    function log(label, text, kind) {
+        $('timeline').querySelector('[aria-current]')?.removeAttribute('aria-current');
         const entry = document.createElement('li');
+        entry.dataset.kind = kind;
         entry.setAttribute('aria-current', 'step');
         const title = document.createElement('strong');
         title.textContent = `${String(++step).padStart(2, '0')} / ${label}`;
         entry.append(title, paragraph(text));
-        $('timeline').prepend(entry);
-        $('timeline').scrollTop = 0;
+        $('timeline').append(entry);
+        $('timeline').scrollTop = $('timeline').scrollHeight;
+    }
+
+    function hideHint() {
+        window.clearTimeout(hintTimer);
+        $('actionTooltip').hidden = true;
+        hintTarget?.removeAttribute('aria-describedby');
+        hintTarget = null;
+    }
+
+    function showHint(target, text) {
+        if (target.disabled) return;
+        hideHint();
+        hintTarget = target;
+        const tooltip = $('actionTooltip');
+        tooltip.textContent = text;
+        tooltip.hidden = false;
+        target.setAttribute('aria-describedby', 'actionTooltip');
+        const rect = target.getBoundingClientRect();
+        const left = Math.min(rect.left, window.innerWidth - tooltip.offsetWidth - 8);
+        const below = rect.bottom + tooltip.offsetHeight + 16 <= window.innerHeight;
+        const top = below ? rect.bottom + 8 : rect.top - tooltip.offsetHeight - 8;
+        tooltip.style.left = `${Math.max(8, left)}px`;
+        tooltip.style.top = `${Math.max(8, Math.min(top, window.innerHeight - tooltip.offsetHeight - 8))}px`;
+    }
+
+    function choiceButton(choice, action) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = choice.label;
+        button.addEventListener('click', () => {
+            hideHint();
+            action();
+        });
+        if (!choice.hint) return button;
+        button.addEventListener('pointerenter', () => showHint(button, choice.hint));
+        button.addEventListener('pointerleave', () => {
+            hintTimer = window.setTimeout(hideHint, 150);
+        });
+        button.addEventListener('focus', () => showHint(button, choice.hint));
+        button.addEventListener('blur', hideHint);
+        return button;
+    }
+
+    function setPending(value) {
+        pending = value;
+        world.setReplyPaused(!value);
+        $('responsePanel').hidden = value;
+        $('choices').querySelectorAll('button').forEach((button) => { button.disabled = value; });
+        if (value) return;
+        $('flowStatus').textContent = 'Game paused. Read the situation, then choose a response.';
+        $('responsePanel').focus({ preventScroll: true });
     }
 
     function message(who, text) {
-        if (blocked && !['You', 'Server'].includes(who)) return;
-        const name = who === 'You' || who === 'Server' ? who : `@${who}`;
+        const name = who === 'You' ? 'You / @eggyfried' : `@${who}`;
         const label = document.createElement('strong');
-        label.textContent = who === 'You' ? 'You / @eggyfried' : name;
+        label.textContent = name;
         const body = document.createElement('span');
         body.textContent = text;
-        body.tabIndex = 0;
         $('chatMessage').dataset.who = who;
         $('chatMessage').replaceChildren(label, body);
         $('chatMessage').hidden = false;
+        $('storyMessage').textContent = `${name}: ${text}`;
+        $('storyMessage').hidden = false;
         world.setSpeaker(who);
-        log(`${name} / chat`, text);
     }
 
     function clearMessage() {
         $('chatMessage').hidden = true;
         $('chatMessage').replaceChildren();
+        $('storyMessage').hidden = true;
+        $('storyMessage').textContent = '';
         world.setSpeaker(null);
     }
 
     function playMessages(messages, index = 0) {
         if (index >= messages.length) {
+            $('continueStory').hidden = true;
             setPending(false);
             return;
         }
-        const [who, text] = messages[index];
-        message(who, text);
+        message(...messages[index]);
         if (index === messages.length - 1) {
+            $('continueStory').hidden = true;
             setPending(false);
             return;
         }
-        setPending(true);
-        queue(() => playMessages(messages, index + 1), readingDelay(text));
+        pending = true;
+        world.setReplyPaused(true);
+        $('responsePanel').hidden = true;
+        $('flowStatus').textContent = 'Game paused. Continue when you have read the message.';
+        $('continueStory').textContent = 'Next message';
+        $('continueStory').disabled = false;
+        $('continueStory').hidden = false;
+        $('continueStory').onclick = () => playMessages(messages, index + 1);
+    }
+
+    function showScene(id, record = true) {
+        const scene = CTF_STORY[id];
+        if (!scene) throw new Error(`Unknown Capture the Flag scene: ${id}`);
+        hideHint();
+        currentId = id;
+        clearMessage();
+        $('continueStory').hidden = true;
+        $('sceneTitle').textContent = scene.title;
+        $('context').textContent = scene.context;
+        $('question').textContent = scene.prompt || 'What do you want to do?';
+        $('sceneNotes').open = false;
+        if (record) {
+            const text = scene.prompt ? `${scene.context}\n\n${scene.prompt}` : scene.context;
+            log(scene.title, text, 'scene');
+        }
+        $('choices').replaceChildren(...scene.choices.map((choice) =>
+            choiceButton(choice, () => {
+                if (currentId === id && !pending && !finish.open) choose(choice);
+            })));
+        const messages = (scene.messages || []).filter(([who]) => !world.blockedNames.has(who));
+        playMessages(messages);
+        if (pending) $('sceneTitle').focus({ preventScroll: true });
     }
 
     function choose(choice) {
-        if (ended || pending) return;
-        log('Your choice', choice.label);
-        if (choice.reply) message('You', choice.reply);
-        latestNote = choice.note || '';
-        if (latestNote) log('Learning note', latestNote);
-        if (choice.next === 'returnOptions') {
-            if (!returnPoint) throw new Error('No earlier options to return to.');
-            world.paused = returnPoint.worldPaused;
-            const target = returnPoint.scene;
-            returnPoint = null;
-            showScene(target);
+        log('Your choice', choice.label, 'choice');
+        if (Object.hasOwn(CTF_ENDINGS, choice.next)) {
+            showEnding(choice.next, choice.label);
             return;
         }
-        if (reflections.includes(choice.next) && !reflections.includes(currentId)) {
-            returnPoint = {
-                scene: currentId,
-                worldPaused: world.paused
-            };
-        }
-        const advance = () => {
-            if (Object.hasOwn(CTF_ENDINGS, choice.next)) endStory(choice.next);
-            else showScene(choice.next);
-        };
-        const immediate = Object.hasOwn(CTF_ENDINGS, choice.next) ||
-            ['pause', 'block', 'report'].includes(CTF_STORY[choice.next]?.effect);
-        if (!choice.reply && immediate) return advance();
-        setPending(true);
-        queue(advance, Math.max(3500, readingDelay(choice.reply || '')));
-    }
-
-    function showScene(id, focus = true) {
-        const scene = CTF_STORY[id];
-        if (!scene) throw new Error(`Unknown Capture the Flag scene: ${id}`);
-        cancelStoryTimer();
-        currentId = id;
+        const scene = CTF_STORY[choice.next];
+        if (!scene) throw new Error(`Unknown Capture the Flag destination: ${choice.next}`);
         clearMessage();
-        world.stop();
-        world.setScene(scene.effect, scene.mode);
-        if (scene.effect === 'block') {
-            blocked = true;
-            message('Server', 'Fictional players blocked. Their messages are hidden. Your private History keeps reached learning material.');
-        }
-        if (scene.effect === 'report') {
-            reported = true;
-            message('Server', 'Practice report noted locally. Nothing was sent to Roblox or any other platform.');
-        }
-        if (scene.effect === 'newDay') {
-            blocked = false;
-            reported = false;
-            returnPoint = null;
-        }
-        $('chapter').textContent = scene.chapter;
-        $('sceneTitle').textContent = scene.title;
-        $('context').textContent = scene.context;
-        $('note').textContent = latestNote;
-        $('note').hidden = !latestNote;
-        $('noteBadge').hidden = !latestNote;
-        $('sceneNotes').open = false;
-        log(scene.title, scene.context);
-        $('choices').replaceChildren();
-        scene.choices.forEach((choice) => {
-            if (blocked && choice.next === 'blocked') return;
-            if (reported && choice.next === 'reported') return;
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.textContent = choice.label;
-            button.addEventListener('click', () => {
-                if (currentId === id && !ended) choose(choice);
-            });
-            $('choices').append(button);
+        setPending(true);
+        $('flowStatus').textContent = 'Keep playing while the next event unfolds.';
+        $('continueStory').textContent = 'Continue story';
+        $('continueStory').disabled = true;
+        $('continueStory').hidden = false;
+        $('continueStory').onclick = () => showScene(choice.next);
+        world.playScene(scene, () => {
+            $('flowStatus').textContent = 'Continue the story when you are ready.';
+            $('continueStory').disabled = false;
         });
-        const messages = (scene.messages || []).filter(([who]) => !blocked || ['You', 'Server'].includes(who));
-        playMessages(messages);
-        if (focus) $(pending ? 'sceneTitle' : 'responsePanel').focus({ preventScroll: true });
+        $('world').focus({ preventScroll: true });
     }
 
     async function saveProgress() {
@@ -215,7 +189,7 @@
             const data = await response.json();
             if (data.saved !== true) throw new Error('The server did not confirm the save.');
             saved = true;
-            $('saveStatus').textContent = 'Course completion saved. Chat and choices stay only in this page.';
+            $('saveStatus').textContent = 'Course completion saved.';
         } catch (error) {
             console.error('Could not save Capture the Flag completion:', error);
             $('saveStatus').textContent = 'Completion could not be saved. Check your connection and retry before leaving.';
@@ -225,62 +199,66 @@
         }
     }
 
-    function endStory(id) {
-        if (ended) return;
-        cancelStoryTimer();
-        ended = true;
+    function closeEnding() {
+        finish.close();
+        world.paused = returnPaused;
+    }
+
+    function showEnding(id, title) {
+        const ending = CTF_ENDINGS[id];
+        if (!ending) throw new Error(`Unknown Capture the Flag ending: ${id}`);
+        hideHint();
+        clearMessage();
+        returnPaused = world.paused;
         world.paused = true;
         world.stop();
-        clearMessage();
-        const [title, text] = CTF_ENDINGS[id];
+        if (ending.effect === 'block') world.blockPlayers(currentId === 'nextDay');
         $('finishTitle').textContent = title;
-        const tools = [blocked ? 'blocking' : '', reported ? 'reporting' : ''].filter(Boolean);
-        $('finishText').textContent = tools.length ? `${text} You also practiced ${tools.join(' and ')}.` : text;
-        log(title, $('finishText').textContent);
-        $('choices').replaceChildren();
-        $('responsePanel').hidden = true;
+        $('finishText').textContent = ending.text;
+        $('actionStatus').textContent = ending.effect === 'report' ? 'Practice report recorded.' : '';
+        $('actionStatus').hidden = ending.effect !== 'report';
+        log(title, ending.text, 'feedback');
+        const choices = ending.back ? [ctfChoice('GO BACK TO OPTIONS', 'returnOptions')] : ending.choices || [];
+        $('finishChoices').replaceChildren(...choices.map((choice) => choiceButton(choice, () => {
+            if (choice.next === 'courseMenu') {
+                window.location.assign($('courseMenu').href);
+                return;
+            }
+            closeEnding();
+            if (choice.next === 'returnOptions') showScene(currentId, false);
+            else choose(choice);
+        })));
         finish.showModal();
         saveProgress();
     }
 
-    $('world').addEventListener('ctf:round-end', (event) => {
-        if (ended) return;
-        const winner = event.detail.winner;
-        log('Round result', `${winner === 'blue' ? 'Blue' : 'Red'} won with a flag capture. Score: Blue ${world.scores.blue}, Red ${world.scores.red}.`);
-    });
+    $('historyButton').addEventListener('click', () => $('timeline').focus());
     $('leave').addEventListener('click', () => {
-        if (ended) return;
-        latestNote = CTF_NOTES.leave;
-        log('Leave & get help', latestNote);
-        showScene('breakEnd');
-    });
-    $('historyButton').addEventListener('click', () => {
+        hideHint();
         world.stop();
-        pauseStory();
-        history.showModal();
+        $('pause').showModal();
     });
-    history.addEventListener('close', () => {
-        world.stop();
-        resumeStory();
-    });
-    document.addEventListener('visibilitychange', () => {
-        if (document.hidden) pauseStory();
-        else resumeStory();
-    });
+    $('pause').addEventListener('close', () => world.stop());
     $('retrySave').addEventListener('click', saveProgress);
     $('restart').addEventListener('click', () => {
         finish.close();
-        ended = false;
-        blocked = false;
-        reported = false;
-        returnPoint = null;
-        latestNote = '';
+        hideHint();
         step = 0;
-        cancelStoryTimer();
         $('timeline').replaceChildren();
         world.reset();
+        world.openStory(CTF_STORY.welcome);
         showScene('welcome');
     });
+    $('actionTooltip').addEventListener('pointerenter', () => window.clearTimeout(hintTimer));
+    $('actionTooltip').addEventListener('pointerleave', hideHint);
+    document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || !hintTarget) return;
+        hideHint();
+        event.preventDefault();
+    });
+    window.addEventListener('resize', hideHint);
+    document.addEventListener('scroll', hideHint, true);
     finish.addEventListener('cancel', (event) => event.preventDefault());
-    showScene('welcome', false);
+    world.openStory(CTF_STORY.welcome);
+    showScene('welcome');
 })();

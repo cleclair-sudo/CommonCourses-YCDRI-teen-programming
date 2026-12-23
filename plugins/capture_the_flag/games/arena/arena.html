@@ -6,23 +6,29 @@
 {% endblock %}
 {% block content %}
 <main class="ctf-layout">
-    <section class="ctf-game" aria-label="Capture the Flag simulation">
+    <aside class="ctf-timeline" aria-labelledby="timelineTitle">
+        <a href="/course/{{ course.id }}">&larr; Course menu</a>
+        <p class="ctf-kicker">YOUR STORY</p>
+        <h2 id="timelineTitle" tabindex="-1">Timeline</h2>
+        <ol id="timeline" tabindex="0" aria-label="Your story, choices, and feedback"></ol>
+    </aside>
+    <section class="ctf-game" aria-label="Capture the Flag game">
         <header class="ctf-toolbar">
-            <div><span class="ctf-kicker">BLOCK PARK / SIMULATION</span><h1>CAPTURE THE FLAG</h1></div>
+            <div><span class="ctf-kicker">BLOCK PARK</span><h1>CAPTURE THE FLAG</h1></div>
             <nav aria-label="Game tools">
                 <a href="/course/{{ course.id }}" aria-label="Return to course menu">Exit</a>
-                <button type="button" id="historyButton" aria-haspopup="dialog" aria-controls="history">History</button>
-                <button type="button" id="leave">Leave &amp; get help</button>
+                <button type="button" id="historyButton" aria-controls="timeline">Timeline</button>
+                <button type="button" id="leave" aria-haspopup="dialog" aria-controls="pause">Leave &amp; get help</button>
             </nav>
         </header>
         <div class="ctf-hud">
             <span class="ctf-blue">BLUE <strong id="blueScore">0</strong></span>
-            <span id="mode">Practice arena</span>
+            <span id="mode">1 v 1</span>
             <span class="ctf-red">RED <strong id="redScore">0</strong></span>
         </div>
         <div class="ctf-arena" id="arena">
             <div class="ctf-stage">
-                <canvas id="world" tabindex="0" aria-label="Block-world capture the flag. Move with WASD, arrow keys, or the direction buttons. Take the red flag on the right back to the blue base on the left.">The visual arena is optional. All story choices and learning notes are available in the reply panel and History.</canvas>
+                <canvas id="world" tabindex="0" aria-label="Block-world capture the flag. Move with WASD, arrow keys, or the direction buttons.">The story and all choices are available below and in the timeline.</canvas>
                 <div class="ctf-message" id="chatMessage" role="status" hidden></div>
                 <p class="ctf-objective" id="objective" role="status">Take the red flag. Bring it to your blue base.</p>
                 <div class="ctf-pad" aria-label="Movement controls">
@@ -31,39 +37,40 @@
                     <button type="button" data-move="down" aria-label="Move south">S</button>
                     <button type="button" data-move="right" aria-label="Move east">D</button>
                 </div>
-                <section class="ctf-responses" id="responsePanel" aria-label="Choose your response" aria-describedby="context" tabindex="-1" hidden>
-                    <p id="flowStatus" role="status">Match paused / choose your response</p>
-                    <div id="choices" aria-label="What do you do?"></div>
-                </section>
             </div>
             <section class="ctf-story" aria-labelledby="sceneTitle">
                 <div class="ctf-story-heading">
                     <h2 id="sceneTitle" tabindex="-1"></h2>
                 </div>
                 <p id="context" tabindex="0"></p>
+                <p class="ctf-story-message" id="storyMessage" hidden></p>
+                <p id="flowStatus" role="status"></p>
+                <button type="button" id="continueStory" hidden></button>
+                <section class="ctf-responses" id="responsePanel" aria-label="Choose your response" aria-describedby="context" tabindex="-1" hidden>
+                    <p class="ctf-question" id="question">What do you want to do?</p>
+                    <div id="choices" aria-label="What do you do?"></div>
+                </section>
                 <details class="ctf-notes" id="sceneNotes">
-                    <summary>Notes &amp; controls <span id="noteBadge" hidden>/ new learning note</span></summary>
-                    <p class="ctf-kicker" id="chapter"></p>
-                    <p class="ctf-note" id="note" hidden></p>
-                    <p class="ctf-controls">WASD / arrows or hold the direction buttons. You are <strong>@eggyfried</strong>, wearing a gold crown. The match pauses while a story choice is waiting and resumes when you respond, unless you have left the game. Messages appear above the speakers; response buttons sit inside the arena, just above this blue panel. Skilled opponents defend, intercept, and steal your flag. Both sides move slower when carrying a flag. Avoid red players in red territory; tag the flag carrier on your side to return your flag. Focus the arena and press Space to free a nearby jailed teammate. A SAFE label means brief respawn protection. The story opens after the first fictional round; the scoreboard tracks the separate practice arena. You can leave and get help at any time.</p>
-                    <p class="ctf-fine">Fictional players only. Not connected to or affiliated with Roblox. All replies stay in this page.</p>
+                    <summary>Controls</summary>
+                    <p class="ctf-controls">Move with WASD, arrow keys, or the direction buttons. You are <strong>@eggyfried</strong>, wearing a gold crown. The game pauses while you read and choose. Some choices move your character through the next event. Jail lasts two minutes of game time; reading and paused time do not count. Hover over an option or focus it to read why you might choose it. Use Continue story when you are ready.</p>
                 </details>
             </section>
         </div>
     </section>
-    <dialog id="history" aria-labelledby="historyTitle">
-        <div class="ctf-story-heading">
-            <h2 id="historyTitle">Your story so far</h2>
+    <div class="ctf-action-tooltip" id="actionTooltip" role="tooltip" hidden></div>
+    <dialog id="pause" aria-labelledby="pauseTitle">
+        <h2 id="pauseTitle">Leave &amp; get help</h2>
+        <p>The game is paused. You can leave and talk to someone you trust.</p>
+        <div class="ctf-end-actions">
             <form method="dialog"><button type="submit">Back to game</button></form>
+            <a href="/course/{{ course.id }}" id="courseMenu">Course menu</a>
         </div>
-        <p class="ctf-fine">Reached messages, choices, and learning notes. The game and conversation pause while this is open.</p>
-        <ol id="timeline" tabindex="0" aria-label="Reached story events, newest first"></ol>
     </dialog>
     <dialog id="finish" aria-labelledby="finishTitle">
-        <p class="ctf-kicker">ROUND OVER / YOUR WELLBEING COMES FIRST</p>
         <h2 id="finishTitle"></h2>
         <p id="finishText"></p>
-        <p>You do not have to earn respect by playing better. If someone threatens or repeatedly harasses you, keep evidence privately when safe, use the platform's safety tools, and talk to a trusted adult. You can ask for help at any point.</p>
+        <p class="ctf-fine" id="actionStatus" role="status" hidden></p>
+        <div class="ctf-end-actions" id="finishChoices"></div>
         <p id="saveStatus" role="status"></p>
         <div class="ctf-end-actions">
             <button type="button" id="retrySave" hidden>Retry saving</button>
