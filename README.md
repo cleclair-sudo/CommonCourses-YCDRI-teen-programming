@@ -207,13 +207,19 @@ python3 -c "import app; print(f'Loaded {len(app.COURSES)} courses')"
 3. Test locally
 4. Commit and push
 
-## Deploying on Elestio
+## Deploying
 
-The repository includes a `Dockerfile` and `docker-compose.yml` for a Docker-based deployment. Connect this repository to an Elestio CI/CD pipeline that builds from Docker Compose, then configure the public reverse proxy to route HTTP traffic to port `5000`.
+Run `python app.py` locally as before, or use `docker compose up --build` and visit `http://localhost:5000`. The Docker image uses Railway's `PORT` when available and falls back to port `5000` for local use.
 
-The Compose file mounts `deploy/persisted-data/` for the admin account, session secret, and course overrides, and mounts `plugins/` so admin-edited site configuration persists. Keep both paths as persistent storage on Elestio so settings survive redeployments; Elestio recommends relative volume paths for pipeline backups.
+### Railway
 
-Change the default admin login from `admin` / `admin` before making the site public. For Elestio's setup steps, see the [Custom Docker Compose deployment guide](https://docs.elest.io/developer-tools/cicd-pipelines/deploy-own-docker-compose-image-using-elestio-custom-docker-compose/).
+Create a project from the GitHub repository and deploy it using the root `Dockerfile`. Add a Railway volume mounted at `/app/plugins`. The container startup script copies the shipped course plugins into that volume and keeps admin data and site settings there across redeployments.
+
+Change the default admin login from `admin` / `admin` before making the site public.
+
+### Elestio
+
+Use the repository's `docker-compose.yml` in a Docker Compose CI/CD pipeline, then configure the public reverse proxy to route HTTP traffic to port `5000`. The relative `./plugins` volume keeps both plugin files and admin settings persistent and included in Elestio pipeline backups. See Elestio's [Custom Docker Compose deployment guide](https://docs.elest.io/developer-tools/cicd-pipelines/deploy-own-docker-compose-image-using-elestio-custom-docker-compose/).
 
 ## Troubleshooting
 
