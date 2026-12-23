@@ -389,9 +389,18 @@ class CtfWorld {
             const waving = this.storyStage === 'release';
             return { x: waving ? 5 : 8, z: bot.name === 'Bluemymind' ? 5 : 12 };
         }
-        if (!this.teamMode) return { x: 16 + Math.sin(this.clock * .35) * 4, z: 9 + Math.cos(this.clock * .35) * 4 };
-        const index = this.bots.indexOf(bot);
-        return { x: 18 + Math.sin(this.clock * .3 + index) * 3, z: 7 + index * 1.3 };
+        let lane = 18;
+        if (bot.name === 'Redline') lane = 19;
+        if (bot.name === 'PixelRush') lane = 15;
+        const points = this.teamMode
+            ? [{ x: lane, z: 4.5 }, { x: lane, z: 13.5 }]
+            : [{ x: 20, z: 5 }, { x: 20, z: 13 }, { x: 14, z: 13 }, { x: 14, z: 5 }];
+        bot.patrolIndex = bot.patrolIndex || 0;
+        const target = points[bot.patrolIndex];
+        if (Math.hypot(target.x - bot.x, target.z - bot.z) < .5) {
+            bot.patrolIndex = (bot.patrolIndex + 1) % points.length;
+        }
+        return points[bot.patrolIndex];
     }
 
     updateStory(dt) {
@@ -750,8 +759,7 @@ class CtfWorld {
                     z: target.z + (9 - target.z) * .3
                 };
             }
-            const lane = bot.name === 'Redline' ? 0 : Math.PI;
-            return { x: bot.name === 'Redline' ? 19 : 15, z: 9 + Math.sin(this.clock * .5 + lane) * 4.5 };
+            return this.patrolTarget(bot);
         }
         if (intruders.length) return this.prediction(intruders[0], .25);
         if (this.player.jail > 0) {
@@ -812,7 +820,9 @@ class CtfWorld {
     moveBot(bot, bots, runner, dt) {
         if (bot.jail > 0) return;
         const threats = this.taggingThreats(bot, bots);
-        if (!bot.route || this.clock >= bot.nextPlan) {
+        const destination = bot.route?.[bot.route.length - 1];
+        if (!destination || this.clock >= bot.nextPlan ||
+            Math.hypot(destination.x - bot.x, destination.z - bot.z) < .5) {
             let target = this.botTarget(bot, bots, runner);
             if (!this.canMove(target.x, target.z)) target = this.nearestNode(target);
             bot.route = this.findRoute(bot, { x: target.x, z: target.z }, threats);
@@ -822,6 +832,7 @@ class CtfWorld {
         }
         while (bot.route.length > 1 && this.clearPath(bot, bot.route[1]) &&
             this.routeDanger(bot, bot.route[1], threats) < .5) bot.route.shift();
+        while (bot.route.length && Math.hypot(bot.route[0].x - bot.x, bot.route[0].z - bot.z) < .12) bot.route.shift();
         const target = bot.route[0];
         if (!target) {
             bot.vx = 0;
@@ -829,12 +840,6 @@ class CtfWorld {
             return;
         }
         const distance = Math.hypot(target.x - bot.x, target.z - bot.z);
-        if (distance < .12) {
-            bot.route.shift();
-            bot.vx = 0;
-            bot.vz = 0;
-            return;
-        }
         const speed = this.botSpeed(bot, runner);
         const step = Math.min(distance, speed * dt);
         const x = bot.x;
@@ -874,6 +879,7 @@ class CtfWorld {
         actor.vx = 0;
         actor.vz = 0;
         actor.route = null;
+        actor.patrolIndex = 0;
         actor.mark = null;
         actor.markUntil = 0;
         actor.protectedUntil = this.clock + 1.5;

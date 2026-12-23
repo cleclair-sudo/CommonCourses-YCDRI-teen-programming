@@ -22,10 +22,14 @@ choice in another scene. Player movements, timing, and layout remain in the game
 
 Each spoken message leaves the arena playable for three active seconds before it
 pauses for reading or a choice. Help dialogs and hidden tabs do not consume that
-time. A "Game paused, make choice" popup appears when response options are ready.
+time. A "Make a choice at the bottom" popup appears whenever play is paused for
+response options or an enabled Continue/Next message button, but not during help
+or ending dialogs.
 Spoken replies appear above the player's head before the next event starts.
 Team colors come from team membership, and contact/tagging applies in both story
 mode and regular play. The opening one-on-one opponent is deliberately uncatchable
 to preserve the story's losing streak; team matches keep normal tagging.
+Red bots patrol fixed waypoints at their normal speeds instead of creeping after
+slowly moving patrol targets.
 Scripted captures keep their two-minute jail window; ordinary tags respawn after
 four seconds.

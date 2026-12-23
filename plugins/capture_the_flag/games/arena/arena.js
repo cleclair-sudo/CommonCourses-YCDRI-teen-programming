@@ -56,7 +56,9 @@
     }
 
     function updatePauseNotice() {
-        $('choicePause').hidden = $('responsePanel').hidden || finish.open || $('pause').open;
+        const waiting = !$('responsePanel').hidden ||
+            (!$('continueStory').hidden && !$('continueStory').disabled);
+        $('choicePause').hidden = !world.replyPaused || !waiting || world.paused || finish.open || $('pause').open;
     }
 
     function setPending(value) {
@@ -122,6 +124,7 @@
             $('continueStory').disabled = false;
             $('continueStory').hidden = false;
             $('continueStory').onclick = () => playMessages(messages, index + 1);
+            updatePauseNotice();
         });
     }
 
@@ -153,6 +156,7 @@
                 $('continueStory').disabled = false;
                 $('continueStory').hidden = false;
                 $('continueStory').onclick = () => advanceChoice(choice);
+                updatePauseNotice();
                 $('continueStory').focus({ preventScroll: true });
             });
             return;
@@ -177,6 +181,7 @@
         world.playScene(scene, () => {
             $('flowStatus').textContent = 'Continue the story when you are ready.';
             $('continueStory').disabled = false;
+            updatePauseNotice();
             $('continueStory').focus({ preventScroll: true });
         });
         $('world').focus({ preventScroll: true });

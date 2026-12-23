@@ -37,7 +37,7 @@
 .ctf-message[data-who="Server"]::after { display: none; }
 .ctf-pad button:disabled { opacity: .5; cursor: default; }
 .ctf-stage[data-reply-paused="true"] .ctf-pad { visibility: hidden; }
-.ctf-choice-pause { position: absolute; z-index: 5; top: 12px; left: 50%; transform: translateX(-50%); max-width: calc(100% - 24px); margin: 0; padding: 10px 16px; border: 1px solid #efb6c8; border-radius: 10px; background: #101f2af2; color: #fff; box-shadow: 0 4px 16px #0005; font-size: 14px; font-weight: 700; text-align: center; pointer-events: none; }
+.ctf-choice-pause { position: absolute; z-index: 7; top: 12px; left: 50%; transform: translateX(-50%); max-width: calc(100% - 24px); margin: 0; padding: 10px 16px; border: 1px solid #efb6c8; border-radius: 10px; background: #101f2af2; color: #fff; box-shadow: 0 4px 16px #0005; font-size: 14px; font-weight: 700; text-align: center; pointer-events: none; }
 .ctf-responses { padding: 10px 0; }
 .ctf-story { padding: 12px 18px; border-top: 2px solid #526c7c; background: #182b36; max-height: min(45dvh, 360px); overflow: auto; overscroll-behavior: contain; }
 .ctf-story h2 { margin: 0; font-size: 16px; }
