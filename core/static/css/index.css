@@ -129,7 +129,7 @@
 }
 
 .home-section {
-    padding-top: clamp(3rem, 7vw, 5rem);
+    padding: clamp(3rem, 7vw, 5rem) 0;
 }
 
 .section-heading {
