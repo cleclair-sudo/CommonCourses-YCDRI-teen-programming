@@ -18,8 +18,18 @@
 .ctf-hud strong { font-size: 20px; padding-left: 8px; }
 .ctf-blue { color: #abdfff; }
 .ctf-red { color: #ffc1b8; }
-.ctf-arena { flex: 1; min-height: 0; display: grid; grid-template-rows: minmax(130px, 1fr) auto; overflow-y: auto; }
-.ctf-stage { position: relative; min-height: 0; overflow: hidden; background: #a9d8e5; }
+.ctf-arena { flex: 1; min-height: 0; display: grid; grid-template-columns: clamp(210px, 24vw, 290px) minmax(0, 1fr); grid-template-rows: minmax(130px, 1fr) auto; overflow-y: auto; }
+.ctf-chat { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; border-right: 1px solid #48505c; background: #1b1d22; color: #f7f7f8; }
+.ctf-chat-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-bottom: 1px solid #393d45; flex-shrink: 0; }
+.ctf-chat-header h2 { margin: 0; font-size: 14px; }
+.ctf-chat-header span { padding: 2px 9px; border-radius: 5px; background: #343840; font-size: 11px; }
+.ctf-chat-empty { margin: 12px; color: #b6bcc6; font-size: 12px; }
+.ctf-chat-log { flex: 1; min-height: 0; padding: 8px 12px; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.ctf-chat-line { margin: 0 0 7px; white-space: pre-wrap; }
+.ctf-chat-line strong { color: #d7dce5; }
+.ctf-chat-line[data-team="blue"] strong { color: #8cc9ff; }
+.ctf-chat-line[data-team="red"] strong { color: #ff9a94; }
+.ctf-stage { grid-column: 2; grid-row: 1; position: relative; min-width: 0; min-height: 0; overflow: hidden; background: #a9d8e5; }
 #world { display: block; width: 100%; height: 100%; touch-action: none; }
 .ctf-objective { flex-basis: 100%; color: #c4d6e0; font-size: 12px; text-align: center; margin: 0; }
 .ctf-pad { position: absolute; z-index: 4; bottom: 22px; right: 24px; display: grid; grid-template-columns: repeat(3, 42px); gap: 4px; }
@@ -39,13 +49,12 @@
 .ctf-stage[data-reply-paused="true"] .ctf-pad { visibility: hidden; }
 .ctf-choice-pause { position: absolute; z-index: 7; top: 12px; left: 50%; transform: translateX(-50%); max-width: calc(100% - 24px); margin: 0; padding: 10px 16px; border: 1px solid #efb6c8; border-radius: 10px; background: #101f2af2; color: #fff; box-shadow: 0 4px 16px #0005; font-size: 14px; font-weight: 700; text-align: center; pointer-events: none; }
 .ctf-responses { padding: 10px 0; }
-.ctf-story { padding: 12px 18px; border-top: 2px solid #526c7c; background: #182b36; max-height: min(45dvh, 360px); overflow: auto; overscroll-behavior: contain; }
+.ctf-story { grid-column: 1 / -1; grid-row: 2; padding: 12px 18px; border-top: 2px solid #526c7c; background: #182b36; max-height: min(45dvh, 360px); overflow: auto; overscroll-behavior: contain; }
 .ctf-story h2 { margin: 0; font-size: 16px; }
 #flowStatus { color: #efc4d2; font-size: 11px; margin: 0 0 8px; }
 #context { line-height: 1.5; font-size: 14px; margin: 7px 0 10px; white-space: pre-line; }
 .ctf-story-message { padding: 8px 10px; margin: 0 0 10px; border-left: 3px solid #efb6c8; background: #243d4c; line-height: 1.5; overflow-wrap: anywhere; }
 .ctf-question { margin: 0 0 8px; font-weight: 700; }
-#continueStory:disabled { opacity: .6; cursor: wait; }
 #choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
 #choices button { text-align: left; font-size: 13px; background: #294453; }
 #choices button:hover { background: #3a5261; }
@@ -60,6 +69,15 @@
 .ctf-layout dialog p { margin: 12px 0; line-height: 1.65; white-space: pre-line; }
 .ctf-end-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
 #saveStatus { font-size: 13px; }
+@media (max-width: 700px) {
+    .ctf-arena { grid-template-columns: minmax(0, 1fr); grid-template-rows: 104px minmax(130px, 1fr) auto; }
+    .ctf-chat { border-right: 0; border-bottom: 1px solid #48505c; }
+    .ctf-chat-header { padding: 6px 10px; }
+    .ctf-chat-empty { margin: 6px 10px; }
+    .ctf-chat-log { padding: 6px 10px; }
+    .ctf-stage { grid-column: 1; grid-row: 2; }
+    .ctf-story { grid-row: 3; max-height: min(36dvh, 300px); }
+}
 @media (max-width: 600px) {
     .ctf-toolbar { padding: 8px; gap: 6px; }
     .ctf-toolbar button, .ctf-toolbar a { padding: 7px; font-size: 11px; }

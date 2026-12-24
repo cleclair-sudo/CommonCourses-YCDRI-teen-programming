@@ -56,9 +56,8 @@
     }
 
     function updatePauseNotice() {
-        const waiting = !$('responsePanel').hidden ||
-            (!$('continueStory').hidden && !$('continueStory').disabled);
-        $('choicePause').hidden = !world.replyPaused || !waiting || world.paused || finish.open || $('pause').open;
+        $('choicePause').hidden = !world.replyPaused || $('responsePanel').hidden ||
+            world.paused || finish.open || $('pause').open;
     }
 
     function setPending(value) {
@@ -68,8 +67,28 @@
         updatePauseNotice();
         $('choices').querySelectorAll('button').forEach((button) => { button.disabled = value; });
         if (value) return;
+        world.notice('Make a choice at the bottom.');
         $('flowStatus').textContent = 'Game paused. Read the situation, then choose a response.';
         $('responsePanel').focus({ preventScroll: true });
+    }
+
+    function logMessage(who, text) {
+        const log = $('chatHistory');
+        const atBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 24;
+        const entry = document.createElement('p');
+        entry.className = 'ctf-chat-line';
+        entry.dataset.who = who;
+        const actor = who === 'You' ? world.player : world.bots.find((bot) => bot.name === who);
+        if (!actor && who !== 'Server') throw new Error(`Unknown chat sender: ${who}`);
+        entry.dataset.team = actor?.team || '';
+        const label = document.createElement('strong');
+        const name = who === 'You' ? 'eggyfried' : who;
+        const you = who === 'You' ? ' YOU' : '';
+        label.textContent = `[${name}]${you}: `;
+        entry.append(label, document.createTextNode(text));
+        $('chatEmpty').hidden = true;
+        log.append(entry);
+        if (atBottom) log.scrollTop = log.scrollHeight;
     }
 
     function message(who, text) {
@@ -85,9 +104,11 @@
         $('storyMessage').textContent = `${name}: ${text}`;
         $('storyMessage').hidden = false;
         world.setSpeaker(who);
+        logMessage(who, text);
     }
 
     function clearMessage() {
+        world.clearChatter();
         $('chatMessage').hidden = true;
         $('chatMessage').replaceChildren();
         $('storyMessage').hidden = true;
@@ -98,34 +119,34 @@
     function playChat(who, text, ready) {
         setPending(true);
         message(who, text);
-        $('continueStory').hidden = true;
         $('flowStatus').textContent = 'Keep playing while you read the chat.';
-        world.playScene({ stage: 'chat' }, () => {
-            world.setReplyPaused(true);
-            ready();
+        const names = new Set(world.activeBots().map((bot) => bot.name));
+        const chatter = (CTF_STORY[currentId].chatter || []).filter((line) =>
+            names.has(line.from) && !world.blockedNames.has(line.from) && line.text.trim());
+        const queue = [];
+        for (const at of [3, 7]) {
+            if (!chatter.length) break;
+            const index = Math.floor(Math.random() * chatter.length);
+            queue.push({ at, ...chatter.splice(index, 1)[0] });
+        }
+        world.playScene({ stage: 'chat' }, ready, (elapsed) => {
+            while (queue.length && elapsed >= queue[0].at) {
+                const line = queue.shift();
+                if (!world.blockedNames.has(line.from)) {
+                    logMessage(line.from, line.text);
+                    world.showChatter(line.from, line.text);
+                }
+            }
         });
     }
 
     function playMessages(messages, index = 0) {
         if (index >= messages.length) {
-            $('continueStory').hidden = true;
             setPending(false);
             return;
         }
         const [who, text] = messages[index];
-        playChat(who, text, () => {
-            if (index === messages.length - 1) {
-                $('continueStory').hidden = true;
-                setPending(false);
-                return;
-            }
-            $('flowStatus').textContent = 'Game paused. Continue when you have read the message.';
-            $('continueStory').textContent = 'Next message';
-            $('continueStory').disabled = false;
-            $('continueStory').hidden = false;
-            $('continueStory').onclick = () => playMessages(messages, index + 1);
-            updatePauseNotice();
-        });
+        playChat(who, text, () => playMessages(messages, index + 1));
     }
 
     function showScene(id) {
@@ -134,7 +155,6 @@
         hideHint();
         currentId = id;
         clearMessage();
-        $('continueStory').hidden = true;
         $('sceneTitle').textContent = scene.title;
         $('context').textContent = scene.context;
         $('question').textContent = scene.prompt || 'What do you want to do?';
@@ -145,20 +165,14 @@
             })));
         const messages = (scene.messages || []).filter(([who]) => !world.blockedNames.has(who));
         playMessages(messages);
-        if (pending) $('sceneTitle').focus({ preventScroll: true });
+        if (pending && !$('chatHistory').contains(document.activeElement)) {
+            $('sceneTitle').focus({ preventScroll: true });
+        }
     }
 
     function choose(choice) {
         if (choice.reply) {
-            playChat('You', choice.reply, () => {
-                $('flowStatus').textContent = 'Game paused. Read your message, then continue.';
-                $('continueStory').textContent = 'Continue';
-                $('continueStory').disabled = false;
-                $('continueStory').hidden = false;
-                $('continueStory').onclick = () => advanceChoice(choice);
-                updatePauseNotice();
-                $('continueStory').focus({ preventScroll: true });
-            });
+            playChat('You', choice.reply, () => advanceChoice(choice));
             return;
         }
         advanceChoice(choice);
@@ -174,17 +188,10 @@
         clearMessage();
         setPending(true);
         $('flowStatus').textContent = 'Keep playing while the next event unfolds.';
-        $('continueStory').textContent = 'Continue story';
-        $('continueStory').disabled = true;
-        $('continueStory').hidden = false;
-        $('continueStory').onclick = () => showScene(choice.next);
-        world.playScene(scene, () => {
-            $('flowStatus').textContent = 'Continue the story when you are ready.';
-            $('continueStory').disabled = false;
-            updatePauseNotice();
-            $('continueStory').focus({ preventScroll: true });
-        });
-        $('world').focus({ preventScroll: true });
+        world.playScene(scene, () => showScene(choice.next));
+        if (!$('chatHistory').contains(document.activeElement)) {
+            $('world').focus({ preventScroll: true });
+        }
     }
 
     async function saveProgress() {
@@ -225,7 +232,13 @@
         returnPaused = world.paused;
         world.paused = true;
         world.stop();
-        if (ending.effect === 'block') world.blockPlayers(currentId === 'nextDay');
+        if (ending.effect === 'block') {
+            world.blockPlayers(currentId === 'nextDay');
+            $('chatHistory').querySelectorAll('[data-who]').forEach((entry) => {
+                if (world.blockedNames.has(entry.dataset.who)) entry.remove();
+            });
+            $('chatEmpty').hidden = $('chatHistory').childElementCount > 0;
+        }
         $('finishTitle').textContent = title;
         $('finishText').textContent = ending.text;
         $('actionStatus').textContent = ending.effect === 'report' ? 'Practice report recorded.' : '';
@@ -245,6 +258,7 @@
         saveProgress();
     }
 
+    $('chatHistory').addEventListener('focus', () => world.stop());
     $('leave').addEventListener('click', () => {
         hideHint();
         world.stop();
@@ -259,6 +273,8 @@
     $('restart').addEventListener('click', () => {
         finish.close();
         hideHint();
+        $('chatHistory').replaceChildren();
+        $('chatEmpty').hidden = false;
         world.reset();
         world.openStory(CTF_STORY.welcome);
         showScene('welcome');

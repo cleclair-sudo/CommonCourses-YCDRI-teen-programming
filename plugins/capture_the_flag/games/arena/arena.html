@@ -21,6 +21,14 @@
             <p class="ctf-objective" id="objective" role="status">Take the red flag. Bring it to your blue base.</p>
         </div>
         <div class="ctf-arena" id="arena">
+            <aside class="ctf-chat" aria-labelledby="chatTitle">
+                <header class="ctf-chat-header">
+                    <h2 id="chatTitle">Chat</h2>
+                    <span>All</span>
+                </header>
+                <p class="ctf-chat-empty" id="chatEmpty">No messages yet.</p>
+                <div class="ctf-chat-log" id="chatHistory" role="log" aria-label="Player message history" aria-live="off" tabindex="0"></div>
+            </aside>
             <div class="ctf-stage">
                 <canvas id="world" tabindex="0" aria-label="Block-world capture the flag. Move with WASD, arrow keys, or the direction buttons.">The current situation and choices are available in the story panel below.</canvas>
                 <div class="ctf-message" id="chatMessage" role="status" hidden></div>
@@ -39,14 +47,13 @@
                 </div>
                 <p class="ctf-story-message" id="storyMessage" hidden></p>
                 <p id="flowStatus" role="status"></p>
-                <button type="button" id="continueStory" hidden></button>
                 <section class="ctf-responses" id="responsePanel" aria-label="Choose your response" aria-describedby="context" tabindex="-1" hidden>
                     <p class="ctf-question" id="question">What do you want to do?</p>
                     <div id="choices" aria-label="What do you do?"></div>
                 </section>
                 <details class="ctf-notes" id="sceneNotes">
                     <summary>Controls</summary>
-                    <p class="ctf-controls">Move with WASD, arrow keys, or the direction buttons. You are <strong>@eggyfried</strong>, wearing a gold crown. The game pauses while you read and choose. Some choices move your character through the next event. Jail lasts two minutes of game time; reading and paused time do not count. Hover over an option or focus it to read why you might choose it. Use Continue story when you are ready.</p>
+                    <p class="ctf-controls">Move with WASD, arrow keys, or the direction buttons. You are <strong>@eggyfried</strong>, wearing a gold crown. Chat messages advance automatically after ten seconds of play, and the game pauses when you need to choose. Some choices move your character through the next event. The first ignored-rescue jail stay lasts 15 seconds; later ambush jail stays last two minutes. Paused time does not count. Hover over an option or focus it to read why you might choose it.</p>
                 </details>
             </section>
         </div>

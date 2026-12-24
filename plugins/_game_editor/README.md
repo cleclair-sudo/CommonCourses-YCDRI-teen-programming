@@ -20,16 +20,37 @@ below the arena shows the current scene's edited situation above the options
 without covering the game. Editing a choice in one scene does not change the same
 choice in another scene. Player movements, timing, and layout remain in the game source.
 
-Each spoken message leaves the arena playable for three active seconds before it
-pauses for reading or a choice. Help dialogs and hidden tabs do not consume that
-time. A "Make a choice at the bottom" popup appears whenever play is paused for
-response options or an enabled Continue/Next message button, but not during help
-or ending dialogs.
+Each spoken message stays visible for ten active seconds while the arena remains
+playable. Messages and story events advance automatically, without Next message
+or Continue story pauses. Help dialogs and hidden tabs do not consume message
+time. The game pauses when response options are ready, with a "Make a choice at
+the bottom" popup, but not between messages. The popup stays hidden during help
+and ending dialogs.
 Spoken replies appear above the player's head before the next event starts.
+Speaking choices include an editable `reply`, including jokes, explanations,
+apologies, call-outs, and rescue requests. Movement, waiting, and other non-chat
+choices leave `reply` empty instead of posting their action labels as messages.
+The read-only chat history keeps spoken messages and quoted player replies in
+order, using the same editor-managed text. It sits beside the canvas at the top
+left, or above it on narrow screens, without covering the arena. New messages
+scroll into view unless the player has scrolled up to read older messages.
+The player's chat name includes a bold blue `YOU` label.
+Scenes can also have editable `chatter` lines. Two different lines are picked
+randomly during each ten-second message window, at three and seven active seconds,
+and added to history and a three-active-second bubble above the sender, without
+adding pauses. A sender's extra bubble temporarily hides their main bubble to
+avoid stacking two messages over the same head; the story message stays in history.
+Only active, unblocked players can send these lines. Each scene has its own text
+copies; editing one scene's chatter does not change another. Scenes without
+chatter, including the successful humor branches, do not add background remarks.
+Blocking hides that sender's history, and Play another path clears the log.
 Team colors come from team membership, and contact/tagging applies in both story
 mode and regular play. The opening one-on-one opponent is deliberately uncatchable
 to preserve the story's losing streak; team matches keep normal tagging.
 Red bots patrol fixed waypoints at their normal speeds instead of creeping after
 slowly moving patrol targets.
-Scripted captures keep their two-minute jail window; ordinary tags respawn after
-four seconds.
+The first ignored-rescue capture lasts 15 active seconds and releases the player
+automatically. Blue teammates circle away from jail instead of rescuing the
+player, while a teammate carries the red flag home and adds to blue's score.
+Scoring does not reset player positions or the jail timer. Later ambush captures
+keep their two-minute window; ordinary tags respawn after four seconds.
