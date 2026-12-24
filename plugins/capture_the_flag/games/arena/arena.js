@@ -121,8 +121,9 @@
         message(who, text);
         $('flowStatus').textContent = 'Keep playing while you read the chat.';
         const names = new Set(world.activeBots().map((bot) => bot.name));
+        // filler chatter from the speaker would cover up the actual story line
         const chatter = (CTF_STORY[currentId].chatter || []).filter((line) =>
-            names.has(line.from) && !world.blockedNames.has(line.from) && line.text.trim());
+            line.from !== who && names.has(line.from) && !world.blockedNames.has(line.from) && line.text.trim());
         const queue = [];
         for (const at of [3, 7]) {
             if (!chatter.length) break;
