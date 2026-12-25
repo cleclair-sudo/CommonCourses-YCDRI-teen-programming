@@ -556,10 +556,14 @@ class CtfWorld {
         this.canvas.width = Math.round(this.width * ratio);
         this.canvas.height = Math.round(this.height * ratio);
         this.ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-        this.tile = Math.min(this.width / 45, (this.height - 65) / 25);
-        this.originX = this.width / 2 - 3 * this.tile;
-        this.originY = (this.height - 21 * this.tile) / 2 + 25;
+        this.tile = Math.max(0, Math.min(this.width / 45, (this.height - 65) / 25)) * 1.8;
+        this.followPlayer();
         this.positionMessage();
+    }
+
+    followPlayer() {
+        this.originX = this.width / 2 - (this.player.x - this.player.z) * this.tile;
+        this.originY = this.height * .6 - (this.player.x + this.player.z) * this.tile * .5;
     }
 
     project(x, z, y = 0) {
@@ -605,27 +609,55 @@ class CtfWorld {
     avatar(actor) {
         const { x, z } = actor;
         const moving = !this.reducedMotion.matches && !this.paused && !this.replyPaused && actor.jail <= 0 && Math.hypot(actor.vx || 0, actor.vz || 0) > .1;
-        const stride = moving ? Math.sin(this.clock * 9 + x) * .1 : 0;
+        const stride = moving ? Math.sin(this.clock * 10 + x) * .16 : 0;
+        const bounce = moving ? Math.abs(Math.sin(this.clock * 10 + x)) * .07 : 0;
         const waving = this.guided && this.storyStage === 'release' && actor !== this.player && actor.team === 'blue';
-        const skin = ['#f9d1a2', '#dfaf80', '#b97e55'];
+        const skin = ['#ffdaaa', '#e7ac78', '#c68558'];
         const shirt = actor.team === 'blue'
-            ? ['#70b7e5', '#367aaf', '#255d87']
-            : ['#ec8a70', '#b84136', '#8a302b'];
-        this.box(x - .29, z - .12, .23, .42, .65 + stride, ['#344456', '#263447', '#1d2938']);
-        this.box(x + .06, z - .12, .23, .42, .65 - stride, ['#344456', '#263447', '#1d2938']);
-        this.box(x - .37, z - .19, .74, .48, .8, shirt, .65);
-        this.box(x - .59, z - .15, .2, .38, .68, skin, .7);
-        this.box(x + .39, z - .15, .2, .38, .68, skin, waving ? 1.65 : .7);
-        this.box(x - .28, z - .22, .56, .5, .56, skin, 1.47);
-        const eye = (ex, ez) => this.box(ex, ez, .07, .025, .08, ['#252b35', '#252b35', '#252b35'], 1.76);
-        eye(x - .15, z + .285);
-        eye(x + .09, z + .285);
-        this.box(x - .08, z + .285, .18, .025, .035, ['#80533d', '#80533d', '#80533d'], 1.63);
-        if (actor === this.player) {
-            this.box(x - .32, z - .25, .64, .56, .15, ['#ffe397', '#e7b93c', '#af7d25'], 2.03);
-            [-.24, 0, .24].forEach((offset) => this.box(x + offset - .05, z + .18, .1, .1, .2, ['#fff0ad', '#e7b93c', '#af7d25'], 2.18));
+            ? ['#69caff', '#258dd2', '#1768aa']
+            : ['#ffad88', '#ee5b4c', '#ba382f'];
+        const shadow = this.project(x, z);
+        const ctx = this.ctx;
+        ctx.beginPath();
+        const shadowSize = Math.max(0, this.tile);
+        ctx.ellipse(shadow.x, shadow.y, shadowSize * .55, shadowSize * .23, 0, 0, Math.PI * 2);
+        ctx.fillStyle = actor === this.player ? '#f5d65a99' : '#17322555';
+        ctx.fill();
+        const facing = actor.facing || 'z+';
+        const side = facing.startsWith('x');
+        const pants = ['#526580', '#35455f', '#26354c'];
+        const dark = ['#252b35', '#252b35', '#252b35'];
+        const mouth = ['#80533d', '#80533d', '#80533d'];
+        if (side) {
+            this.box(x - .12 + stride, z - .29, .42, .23, .65 + bounce, pants);
+            this.box(x - .12 - stride, z + .06, .42, .23, .65 + bounce, pants);
+            this.box(x - .19, z - .37, .48, .74, .8, shirt, .65 + bounce);
+            this.box(x - .15 - stride, z - .59, .38, .2, .68, skin, .7 + bounce);
+            this.box(x - .15 + stride, z + .39, .38, .2, .68, skin, (waving ? 1.65 : .7) + bounce);
+            this.box(x - .22, z - .28, .5, .56, .56, skin, 1.47 + bounce);
+            if (facing === 'x+') {
+                this.box(x + .285, z - .15, .025, .07, .08, dark, 1.76 + bounce);
+                this.box(x + .285, z + .09, .025, .07, .08, dark, 1.76 + bounce);
+                this.box(x + .285, z - .08, .025, .18, .035, mouth, 1.63 + bounce);
+            }
         } else {
-            this.box(x - .3, z - .24, .6, .54, .12, ['#354455', '#293646', '#1d2834'], 1.99);
+            this.box(x - .29, z - .12 + stride, .23, .42, .65 + bounce, pants);
+            this.box(x + .06, z - .12 - stride, .23, .42, .65 + bounce, pants);
+            this.box(x - .37, z - .19, .74, .48, .8, shirt, .65 + bounce);
+            this.box(x - .59, z - .15 - stride, .2, .38, .68, skin, .7 + bounce);
+            this.box(x + .39, z - .15 + stride, .2, .38, .68, skin, (waving ? 1.65 : .7) + bounce);
+            this.box(x - .28, z - .22, .56, .5, .56, skin, 1.47 + bounce);
+            if (facing === 'z+') {
+                this.box(x - .15, z + .285, .07, .025, .08, dark, 1.76 + bounce);
+                this.box(x + .09, z + .285, .07, .025, .08, dark, 1.76 + bounce);
+                this.box(x - .08, z + .285, .18, .025, .035, mouth, 1.63 + bounce);
+            }
+        }
+        if (actor === this.player) {
+            this.box(x - .32, z - .25, .64, .56, .15, ['#ffe397', '#e7b93c', '#af7d25'], 2.03 + bounce);
+            [-.24, 0, .24].forEach((offset) => this.box(x + offset - .05, z + .18, .1, .1, .2, ['#fff0ad', '#e7b93c', '#af7d25'], 2.18 + bounce));
+        } else {
+            this.box(x - .3, z - .24, .6, .54, .12, ['#354455', '#293646', '#1d2834'], 1.99 + bounce);
         }
         const protectedSpawn = actor.protectedUntil > this.clock && actor.jail <= 0;
         const tag = actor.jail > 0 ? ' / JAILED' : protectedSpawn ? ' / SAFE' : '';
@@ -649,6 +681,8 @@ class CtfWorld {
     }
 
     move(actor, dx, dz) {
+        const startX = actor.x;
+        const startZ = actor.z;
         const opponents = [this.player, ...this.activeBots()].filter((other) =>
             other !== actor && other.team !== actor.team && other.jail <= 0);
         const canStand = (x, z) => this.canMove(x, z) && opponents.every((other) =>
@@ -657,6 +691,15 @@ class CtfWorld {
         for (let i = 0; i < steps; i++) {
             if (canStand(actor.x + dx / steps, actor.z)) actor.x += dx / steps;
             if (canStand(actor.x, actor.z + dz / steps)) actor.z += dz / steps;
+        }
+        const movedX = actor.x - startX;
+        const movedZ = actor.z - startZ;
+        if (Math.hypot(movedX, movedZ) > .00001) {
+            const difference = Math.abs(movedX) - Math.abs(movedZ);
+            const faceX = difference > .00001 || (Math.abs(difference) <= .00001 && movedX > movedZ);
+            actor.facing = faceX
+                ? (movedX > 0 ? 'x+' : 'x-')
+                : (movedZ > 0 ? 'z+' : 'z-');
         }
     }
 
@@ -1113,30 +1156,47 @@ class CtfWorld {
 
     draw() {
         const ctx = this.ctx;
+        this.followPlayer();
         ctx.clearRect(0, 0, this.width, this.height);
-        ctx.fillStyle = '#b2dce7';
+        const sky = ctx.createLinearGradient(0, 0, 0, this.height);
+        sky.addColorStop(0, '#78c9f3');
+        sky.addColorStop(1, '#d7f3ff');
+        ctx.fillStyle = sky;
         ctx.fillRect(0, 0, this.width, this.height);
-        this.box(0, 0, 24, 18, .5, ['#79a760', '#536c49', '#425c3b'], -.5);
+        ctx.fillStyle = '#ffffff88';
+        [[.13, .16], [.73, .12], [.89, .32]].forEach(([x, y]) => {
+            const left = this.width * x;
+            const top = this.height * y;
+            ctx.fillRect(left, top, 54, 12);
+            ctx.fillRect(left + 12, top - 8, 29, 8);
+        });
+        this.box(0, 0, 24, 18, .5, ['#89c968', '#5b9049', '#47753c'], -.5);
         for (let x = 0; x < 24; x++) {
             for (let z = 0; z < 18; z++) {
-                const color = x === 11 || x === 12 ? '#c8b796' : (x + z) % 2 ? '#7baa64' : '#81af69';
+                const color = x === 11 || x === 12 ? '#d9c89f' : (x + z) % 2 ? '#84c962' : '#8ed36b';
                 this.polygon([this.project(x, z), this.project(x + 1, z), this.project(x + 1, z + 1), this.project(x, z + 1)], color);
             }
         }
-        this.box(1.7, 7.7, 2.6, 2.6, .12, ['#70b7e5', '#367aaf', '#255d87']);
-        this.box(19.7, 7.7, 2.6, 2.6, .12, ['#ec8a70', '#b84136', '#8a302b']);
+        this.box(1.7, 7.7, 2.6, 2.6, .12, ['#53bdff', '#258dd2', '#1768aa']);
+        this.box(19.7, 7.7, 2.6, 2.6, .12, ['#ff9b7c', '#ee5b4c', '#ba382f']);
+        this.box(2, 8, 2, 2, .08, ['#a4e5ff', '#4ab3ee', '#258dd2'], .12);
+        this.box(20, 8, 2, 2, .08, ['#ffd0a6', '#ff8871', '#ee5b4c'], .12);
         this.box(3.5, 14.8, 3, 2, .08, ['#a1a7aa', '#6b7278', '#555e67']);
         this.box(17.5, 14.8, 3, 2, .08, ['#a1a7aa', '#6b7278', '#555e67']);
         this.label('BLUE BASE', 3, 6.8, .2, '#255d87');
         this.label('RED BASE', 21, 6.8, .2, '#8a302b');
         const objects = this.walls.map((wall) => ({
             depth: wall.x + wall.z + (wall.w + wall.d) / 2,
-            draw: () => this.box(wall.x, wall.z, wall.w, wall.d, wall.h, ['#d6bd91', '#a88d66', '#8b7154'])
+            draw: () => {
+                this.box(wall.x, wall.z, wall.w, wall.d, wall.h, ['#e5c998', '#bd9668', '#98734f']);
+                this.box(wall.x, wall.z, wall.w, wall.d, .12, ['#ffe0a6', '#dbb581', '#b89065'], wall.h);
+            }
         }));
         [[2, 2], [4, 3], [20, 2], [22, 4], [9, 16], [14, 16]].forEach(([x, z]) => {
             objects.push({ depth: x + z, draw: () => {
-                this.box(x, z, .4, .4, 1.1, ['#9a7354', '#745337', '#523b2b']);
-                this.box(x - .5, z - .5, 1.4, 1.4, 1.6, ['#507f4c', '#3e643e', '#305135'], 1);
+                this.box(x, z, .4, .4, 1.1, ['#ba8b5a', '#8c603c', '#70482e']);
+                this.box(x - .5, z - .5, 1.4, 1.4, 1.2, ['#70bb58', '#4d9b4c', '#378041'], 1);
+                this.box(x - .32, z - .32, 1.04, 1.04, .55, ['#8bd572', '#61b457', '#48964a'], 2.2);
             } });
         });
         if (!this.carrying && !this.teamCarrier) objects.push({ depth: 30, draw: () => this.flag(21, 9, '#d45244') });

@@ -18,7 +18,7 @@
 .ctf-hud strong { font-size: 20px; padding-left: 8px; }
 .ctf-blue { color: #abdfff; }
 .ctf-red { color: #ffc1b8; }
-.ctf-arena { flex: 1; min-height: 0; display: grid; grid-template-columns: clamp(210px, 24vw, 290px) minmax(0, 1fr); grid-template-rows: minmax(130px, 1fr) minmax(0, min(45dvh, 360px)); overflow-y: auto; }
+.ctf-arena { flex: 1; min-height: 0; display: grid; grid-template-columns: clamp(210px, 24vw, 290px) minmax(0, 1fr); grid-template-rows: minmax(130px, 1fr) minmax(0, min(30dvh, 250px)); overflow-y: auto; }
 .ctf-chat { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; border-right: 1px solid #48505c; background: #1b1d22; color: #f7f7f8; }
 .ctf-chat-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-bottom: 1px solid #393d45; flex-shrink: 0; }
 .ctf-chat-header h2 { margin: 0; font-size: 14px; }
@@ -49,7 +49,7 @@
 .ctf-stage[data-reply-paused="true"] .ctf-pad { visibility: hidden; }
 .ctf-choice-pause { position: absolute; z-index: 7; top: 12px; left: 50%; transform: translateX(-50%); max-width: calc(100% - 24px); margin: 0; padding: 10px 16px; border: 1px solid #efb6c8; border-radius: 10px; background: #101f2af2; color: #fff; box-shadow: 0 4px 16px #0005; font-size: 14px; font-weight: 700; text-align: center; pointer-events: none; }
 .ctf-responses { padding: 10px 0; }
-.ctf-story { grid-column: 1 / -1; grid-row: 2; padding: 12px 18px; border-top: 2px solid #526c7c; background: #182b36; max-height: min(45dvh, 360px); overflow: auto; overscroll-behavior: contain; }
+.ctf-story { grid-column: 1 / -1; grid-row: 2; min-height: 0; padding: 12px 18px; border-top: 2px solid #526c7c; background: #182b36; max-height: min(30dvh, 250px); overflow: auto; overscroll-behavior: contain; }
 .ctf-story h2 { margin: 0; font-size: 16px; }
 #flowStatus { color: #efc4d2; font-size: 11px; margin: 0 0 8px; }
 #context { line-height: 1.5; font-size: 14px; margin: 7px 0 10px; white-space: pre-line; }
