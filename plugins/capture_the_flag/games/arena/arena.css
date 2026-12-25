@@ -18,7 +18,7 @@
 .ctf-hud strong { font-size: 20px; padding-left: 8px; }
 .ctf-blue { color: #abdfff; }
 .ctf-red { color: #ffc1b8; }
-.ctf-arena { flex: 1; min-height: 0; display: grid; grid-template-columns: clamp(210px, 24vw, 290px) minmax(0, 1fr); grid-template-rows: minmax(130px, 1fr) auto; overflow-y: auto; }
+.ctf-arena { flex: 1; min-height: 0; display: grid; grid-template-columns: clamp(210px, 24vw, 290px) minmax(0, 1fr); grid-template-rows: minmax(130px, 1fr) minmax(0, min(45dvh, 360px)); overflow-y: auto; }
 .ctf-chat { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; border-right: 1px solid #48505c; background: #1b1d22; color: #f7f7f8; }
 .ctf-chat-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-bottom: 1px solid #393d45; flex-shrink: 0; }
 .ctf-chat-header h2 { margin: 0; font-size: 14px; }
@@ -70,7 +70,7 @@
 .ctf-end-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
 #saveStatus { font-size: 13px; }
 @media (max-width: 700px) {
-    .ctf-arena { grid-template-columns: minmax(0, 1fr); grid-template-rows: 104px minmax(130px, 1fr) auto; }
+    .ctf-arena { grid-template-columns: minmax(0, 1fr); grid-template-rows: 104px minmax(130px, 1fr) minmax(0, min(36dvh, 300px)); }
     .ctf-chat { border-right: 0; border-bottom: 1px solid #48505c; }
     .ctf-chat-header { padding: 6px 10px; }
     .ctf-chat-empty { margin: 6px 10px; }
