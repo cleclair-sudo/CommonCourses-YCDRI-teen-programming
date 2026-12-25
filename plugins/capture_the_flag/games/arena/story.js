@@ -7,7 +7,7 @@ const CTF_CHATTER = {
         { from: 'Bluemymind', text: 'still waiting for you to catch up' },
         { from: 'Bluemymind', text: 'that flag is not going to grab itself' },
         { from: 'Bluemymind', text: 'another lap before you get here?' },
-        { from: 'Bluemymind', text: 'you went the wrong way again' }
+        { from: 'Bluemymind', text: 'I love playing against idiots. Easy points for me. You SUCK DUDE.' }
     ],
     team: [
         { from: 'Bluemymind', text: 'try keeping up this round' },
@@ -274,7 +274,7 @@ const CTF_STORY = {
     },
     escalation: {
         title: 'Game chat',
-        context: 'You end up calling them out for being mean and have a bit of a back and forth. One of them, @SammyP starts really coming after you personally, calling you names and even calling you the R word, then telling you immediately after to “KYS”',
+        context: 'You tell them they’re being mean and ask them to stop. @SammyP brushes it off as a joke, and you push back that it isn’t funny to you. The argument goes back and forth for a few messages before @SammyP’s replies turn personal. They call you names, including the R word, and after another exchange suddenly tell you to “KYS.”',
         messages: [['SammyP', 'KYS']],
         choices: [
             ctfChoice('REPORT', 'reported', CTF_HINTS.report),
