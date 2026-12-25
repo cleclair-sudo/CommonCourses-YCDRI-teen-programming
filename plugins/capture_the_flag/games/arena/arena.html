@@ -21,16 +21,16 @@
             <p class="ctf-objective" id="objective" role="status">Take the red flag. Bring it to your blue base.</p>
         </div>
         <div class="ctf-arena" id="arena">
-            <aside class="ctf-chat" aria-labelledby="chatTitle">
-                <header class="ctf-chat-header">
-                    <h2 id="chatTitle">Chat</h2>
-                    <span>All</span>
-                </header>
-                <p class="ctf-chat-empty" id="chatEmpty">No messages yet.</p>
-                <div class="ctf-chat-log" id="chatHistory" role="log" aria-label="Player message history" aria-live="off" tabindex="0"></div>
-            </aside>
             <div class="ctf-stage">
                 <canvas id="world" tabindex="0" aria-label="Block-world capture the flag. Move with WASD, arrow keys, or the direction buttons.">The current situation and choices are available in the story panel below.</canvas>
+                <aside class="ctf-chat" aria-labelledby="chatTitle">
+                    <header class="ctf-chat-header">
+                        <h2 id="chatTitle">Chat</h2>
+                        <span>All</span>
+                    </header>
+                    <p class="ctf-chat-empty" id="chatEmpty">No messages yet.</p>
+                    <div class="ctf-chat-log" id="chatHistory" role="log" aria-label="Player message history" aria-live="off" tabindex="0"></div>
+                </aside>
                 <div class="ctf-message" id="chatMessage" role="status" hidden></div>
                 <p class="ctf-choice-pause" id="choicePause" role="status" hidden>Make a choice at the bottom</p>
                 <div class="ctf-pad" aria-label="Movement controls">
