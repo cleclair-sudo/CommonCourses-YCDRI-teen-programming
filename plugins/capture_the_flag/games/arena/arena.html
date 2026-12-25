@@ -59,6 +59,14 @@
         </div>
     </section>
     <div class="ctf-action-tooltip" id="actionTooltip" role="tooltip" hidden></div>
+    <dialog id="intro" aria-labelledby="introTitle" aria-describedby="introText introHint">
+        <h2 id="introTitle">Before you play</h2>
+        <p id="introText"></p>
+        <p class="ctf-note" id="introHint">Look at the bottom of the screen for story actions and choices. Your choices matter and can change what happens next.</p>
+        <div class="ctf-end-actions">
+            <form method="dialog"><button type="submit">Continue</button></form>
+        </div>
+    </dialog>
     <dialog id="pause" aria-labelledby="pauseTitle">
         <h2 id="pauseTitle">Leave &amp; get help</h2>
         <p>The game is paused. You can leave and talk to someone you trust.</p>

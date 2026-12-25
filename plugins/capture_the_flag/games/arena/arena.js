@@ -171,6 +171,11 @@
         }
     }
 
+    function showIntro() {
+        $('introText').textContent = CTF_STORY.welcome.context;
+        $('intro').showModal();
+    }
+
     function choose(choice) {
         if (choice.reply) {
             playChat('You', choice.reply, () => advanceChoice(choice));
@@ -279,6 +284,7 @@
         world.reset();
         world.openStory(CTF_STORY.welcome);
         showScene('welcome');
+        showIntro();
     });
     document.addEventListener('keydown', (event) => {
         if (event.key !== 'Escape' || !hintTarget) return;
@@ -290,4 +296,5 @@
     finish.addEventListener('cancel', (event) => event.preventDefault());
     world.openStory(CTF_STORY.welcome);
     showScene('welcome');
+    showIntro();
 })();
