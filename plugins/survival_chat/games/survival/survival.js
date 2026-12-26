@@ -1068,16 +1068,17 @@
         }
         if (gameClock < attackReady) return;
         const nearby = zombies.filter((zombie) => !zombie.gate &&
+            Math.hypot(zombie.x - player.x, zombie.z - player.z) < 1.6 &&
             Math.hypot(zombie.x - teammate.x, zombie.z - teammate.z) < 2.2 &&
             clearRoute(teammate.x, teammate.z, zombie.x, zombie.z));
         nearby.sort((a, b) =>
             Math.hypot(a.x - player.x, a.z - player.z) - Math.hypot(b.x - player.x, b.z - player.z));
-        const defeated = nearby.slice(0, 2);
+        const defeated = nearby.slice(0, 1);
         if (!defeated.length) return;
         attackAngle = Math.atan2(defeated[0].z - teammate.z, defeated[0].x - teammate.x);
         slashTargets = defeated;
         slashHitAt = gameClock + slashDuration / 2;
-        attackReady = gameClock + 2.5;
+        attackReady = gameClock + 8;
         attackUntil = gameClock + slashDuration;
     }
 
