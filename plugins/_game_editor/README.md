@@ -12,6 +12,12 @@ With a regular Python installation and the project dependencies installed, you c
 
 Open `/course/<plugin_id>/editor`, for example `/course/cyberbullying_webs/editor`, and sign in using the existing CommonCourse admin account. Each page edits only that plugin's games. Select a scene to see its text and branching choices; save after editing. Game text is saved in `data/game-text.json`, separately from the plugin source. Reset controls restore plugin defaults.
 
+Survival Chat also has a **Game settings** section for player and zombie base speeds. Both accept values from 1 to 12 world units per second; zombie types move at different multiples of the base speed and get faster at checkpoints. Save the settings with the game text. Resetting the game restores both its text and speed defaults.
+
+Survival Chat follows the supplied zombie-survival story flowchart, including its jump from the Boston/Maine conversation to weeks of texting. The Instagram-post preview and always-available help exit are retained. Learning notes appear after choices and in a popup when reviewing the timeline after an ending. Phone-number warnings describe the risks without implying that a number alone grants access to photos or accounts. Deaths and objective routes keep the chase going; conversation endings stop it.
+
+Run the story-branch checks with `node --test plugins\survival_chat\tests\story.test.cjs`.
+
 The plugin's `plugin.py` startup hook registers the editor routes before requests are served. Its presence does not change the admin account or add editor-specific behavior to installations without this plugin. Restart the server after installing or updating it.
 
 Capture the Flag exposes its situations, choices, player replies (`reply`), yellow hover explanations (`hint`),

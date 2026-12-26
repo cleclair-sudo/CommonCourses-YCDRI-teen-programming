@@ -57,7 +57,7 @@
 
     function updatePauseNotice() {
         $('choicePause').hidden = !world.replyPaused || $('responsePanel').hidden ||
-            world.paused || finish.open || $('pause').open;
+            world.paused || finish.open || $('pause').open || $('wardrobe').open;
     }
 
     function setPending(value) {
@@ -265,6 +265,13 @@
     }
 
     $('chatHistory').addEventListener('focus', () => world.stop());
+    BlockAvatar.wardrobe($('appearanceButton'), $('wardrobe'), world.appearance, () => {}, () => {
+        world.stop();
+        $('choicePause').hidden = true;
+    }, () => {
+        world.stop();
+        updatePauseNotice();
+    });
     $('leave').addEventListener('click', () => {
         hideHint();
         world.stop();

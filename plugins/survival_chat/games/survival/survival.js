@@ -6,65 +6,115 @@
     const arena = $('arena');
     const canvas = $('world');
     const ctx = canvas.getContext('2d');
-    const avatarCanvas = document.createElement('canvas');
-    const avatarCtx = avatarCanvas.getContext('2d');
-    const outlineCanvas = document.createElement('canvas');
-    const outlineCtx = outlineCanvas.getContext('2d');
-    const preview = $('avatarPreview');
-    const previewCtx = preview.getContext('2d');
-    const canvasReady = Boolean(ctx && avatarCtx && outlineCtx && previewCtx);
+    const map = $('escapeMap');
+    const mapCtx = map.getContext('2d');
+    const canvasReady = Boolean(ctx);
     const wardrobe = $('wardrobe');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const narrowLayout = window.matchMedia('(max-width: 700px)');
     const player = { x: 7, z: 12, name: 'You' };
     const teammate = { x: 10, z: 10, color: '#b8a489', name: 'skibidi.112613' };
-    const actorScale = 1.3;
-    const appearance = {
-        pronouns: 'he/him', hair: 'short', hairColor: 'brown',
-        outfit: 'hoodie', hat: 'propeller', skin: 'warm'
-    };
-    // Include projected back corners so labels clear the hats and curls.
-    const hatHeights = { none: 3.15, propeller: 3.75, cone: 3.7, crown: 3.4, egg: 3.25 };
-    const hairColors = {
-        brown: ['#79523c', '#513427', '#33221d'],
-        black: ['#4c4654', '#302b38', '#1d1924'],
-        blond: ['#ffe2a0', '#d2a351', '#a16e2d'],
-        ginger: ['#e7a060', '#b86b36', '#874524'],
-        purple: ['#d3a2eb', '#9d62b9', '#673c83']
-    };
-    const outfits = {
-        hoodie: { shirt: ['#fff0dc', '#dec9b3', '#bea78c'], pants: ['#ad4465', '#800020', '#580019'], shoes: ['#ffe091', '#d2a22f', '#a97a15'] },
-        banana: { shirt: ['#ffe878', '#e6c349', '#bf962e'], pants: ['#ffe878', '#e6c349', '#bf962e'], shoes: ['#8c6040', '#634129', '#462e20'] },
-        disco: { shirt: ['#cbacf6', '#9c6ed5', '#7045a6'], pants: ['#78ced5', '#489da8', '#307783'], shoes: ['#f3f5ff', '#bdc6e0', '#8e9ab8'] },
-        dino: { shirt: ['#9fd26e', '#79a84e', '#527d32'], pants: ['#9fd26e', '#79a84e', '#527d32'], shoes: ['#ffe091', '#d2a22f', '#a97a15'] }
-    };
-    const skinTones = {
-        light: ['#ffe2c9', '#e5bea0', '#cba084'],
-        warm: ['#f4d6aa', '#d2ae83', '#bd996f'],
-        tan: ['#dca571', '#bb8253', '#996640'],
-        brown: ['#a97450', '#855335', '#683e29'],
-        deep: ['#79513b', '#5b3827', '#42271c']
-    };
+    const appearance = { ...BlockAvatar.defaults };
+    const worldSize = 72;
     const obstacles = [
-        { x: 4, z: 4, w: 3, d: 2, h: 2.8, color: ['#75818c', '#475463', '#354250'] },
-        { x: 12, z: 5, w: 2, d: 3, h: 1.7, color: ['#a18060', '#776047', '#5b4a39'] },
-        { x: 5, z: 14, w: 2, d: 1, h: 1, color: ['#af9875', '#806748', '#665138'] },
-        { x: 2, z: 7, w: 1, d: 1, h: 3.4, tree: true },
-        { x: 15, z: 3, w: 1, d: 1, h: 3.4, tree: true },
-        { x: 14, z: 13, w: 1, d: 1, h: 3.4, tree: true },
-        { x: 3, z: 16, w: 1, d: 1, h: 3.4, tree: true }
+        { x: 6, z: 4, w: 2, d: 2, h: 1.2 },
+        { x: 11, z: 8, w: 2, d: 2, h: 1.2 },
+        { x: 6, z: 12, w: 2, d: 2, h: 1.2 },
+        { x: 3, z: 8, w: 2, d: 2, h: 1.2 },
+        { x: 17, z: 5, w: 2, d: 3, h: 1.2 },
+        { x: 21, z: 11, w: 3, d: 2, h: 1.2 },
+        { x: 12, z: 16, w: 3, d: 2, h: 1.2 },
+        { x: 7, z: 21, w: 2, d: 3, h: 1.2 },
+        { x: 19, z: 21, w: 2, d: 2, h: 1.2 },
+        { x: 31, z: 5, w: 3, d: 2, h: 1.2 },
+        { x: 34, z: 14, w: 2, d: 4, h: 1.2 },
+        { x: 29, z: 24, w: 3, d: 2, h: 1.2 },
+        { x: 34, z: 32, w: 3, d: 2, h: 1.2 },
+        { x: 23, z: 33, w: 3, d: 3, h: 1.2 },
+        { x: 11, z: 32, w: 3, d: 2, h: 1.2 },
+        { x: 3, z: 30, w: 2, d: 3, h: 1.2 },
+        { x: 44, z: 5, w: 3, d: 4, h: 1.2 },
+        { x: 50, z: 13, w: 2, d: 3, h: 1.2 },
+        { x: 42, z: 20, w: 3, d: 2, h: 1.2 },
+        { x: 49, z: 31, w: 3, d: 3, h: 1.2 },
+        { x: 44, z: 42, w: 2, d: 3, h: 1.2 },
+        { x: 32, z: 48, w: 3, d: 2, h: 1.2 },
+        { x: 16, z: 45, w: 3, d: 3, h: 1.2 },
+        { x: 6, z: 49, w: 2, d: 3, h: 1.2 },
+        { x: 25, z: 41, w: 3, d: 2, h: 1.2 },
+        { x: 48, z: 50, w: 3, d: 2, h: 1.2 },
+        { x: 61, z: 7, w: 3, d: 3, h: 1.2 },
+        { x: 65, z: 20, w: 2, d: 4, h: 1.2 },
+        { x: 59, z: 32, w: 3, d: 2, h: 1.2 },
+        { x: 64, z: 46, w: 3, d: 3, h: 1.2 },
+        { x: 60, z: 62, w: 3, d: 2, h: 1.2 },
+        { x: 45, z: 65, w: 3, d: 3, h: 1.2 },
+        { x: 31, z: 61, w: 3, d: 2, h: 1.2 },
+        { x: 18, z: 66, w: 3, d: 2, h: 1.2 },
+        { x: 5, z: 59, w: 2, d: 3, h: 1.2 }
     ];
-    const supplySpots = [[2, 3], [9, 3], [16, 9], [9, 15], [3, 10]];
-    let supplies;
+    const zombieTypes = {
+        slow: { outfit: 'blue', color: '#264b88', speed: .65 },
+        regular: { outfit: 'dino', color: '#4f812d', speed: .85 },
+        fast: { outfit: 'red', color: '#b32b2b', speed: 1.05 }
+    };
+    const zombieOrder = ['slow', 'regular', 'fast'];
+    const objectives = [
+        { name: 'Fuel can', done: 'Fuel collected! Find the generator.' },
+        { name: 'Generator', done: 'Power restored! Find the radio tower.' },
+        { name: 'Radio tower', done: 'Rescue called! Run to the blue exit.' }
+    ];
+    const speeds = {};
+    for (const name of Object.keys(SC_SPEED_DEFAULTS)) {
+        const value = Number(SC_SETTINGS[name]);
+        if (!SC_SETTINGS[name].trim() || !Number.isFinite(value) ||
+            value < SC_SPEED_RULES.min || value > SC_SPEED_RULES.max) {
+            speeds[name] = Number(SC_SPEED_DEFAULTS[name]);
+            console.error(`Survival Chat: invalid ${name} setting:`, SC_SETTINGS[name]);
+            $('speedWarning').textContent = 'An invalid speed setting was saved. Defaults are being used for invalid values; correct them in the game editor.';
+            $('speedWarning').hidden = false;
+        } else {
+            speeds[name] = value;
+        }
+    }
+    const exit = { x: 2.5, z: 2.5 };
+    const gates = [];
+    const gateCount = Math.ceil((worldSize - 2) / 4);
+    const gateLength = (worldSize - 2) / gateCount;
+    for (let i = 0; i < gateCount; i += 1) {
+        const position = 1 + (i + .5) * gateLength;
+        gates.push(
+            { x: position, z: 1, dx: 0, dz: 1 },
+            { x: worldSize - 1, z: position, dx: -1, dz: 0 },
+            { x: position, z: worldSize - 1, dx: 0, dz: -1 },
+            { x: 1, z: position, dx: 1, dz: 0 }
+        );
+    }
+    let replacements = [];
+    let gateIndex = 0;
+    let teammateKills = 0;
+    let attackReady = 0;
+    let attackUntil = 0;
+    let attackAngle = 0;
+    let slashTargets = [];
+    let slashHitAt = 0;
+    const slashDuration = .35;
+    let routesFinished = 0;
+    let checkpoints;
     let zombies;
-    let round;
+    let checkpointIndex;
+    let respawn;
+    let health;
+    let gameClock;
     let invincibleUntil = 0;
+    let zombiesSlowUntil = 0;
     let keys = new Set();
     let destination = null;
     let width = 0;
     let height = 0;
     let tile = 1;
-    let worldTop = 0;
+    let originX = 0;
+    let originY = 0;
     let lastFrame = 0;
     let session = 0;
     let step = 0;
@@ -78,6 +128,8 @@
     let storyWait = 0;
     let storyDue = 0;
     let returnToReplies = false;
+    let pursuitTarget;
+    let pursuitPaths;
     const phoneThreads = new Map();
 
     function cancelStoryTimer() {
@@ -94,8 +146,8 @@
     }
 
     function resumeStory() {
-        const drawerOpen = narrowLayout.matches && $('timelineToggle').getAttribute('aria-expanded') === 'true';
-        if (!queuedStep || storyTimer !== null || document.hidden || drawerOpen || wardrobe.open) return;
+        const drawerOpen = $('timelineToggle').getAttribute('aria-expanded') === 'true';
+        if (!queuedStep || storyTimer !== null || document.hidden || drawerOpen || wardrobe.open || $('intro').open || $('reviewNotes').open) return;
         const action = queuedStep;
         storyDue = performance.now() + storyWait;
         storyTimer = window.setTimeout(() => {
@@ -125,6 +177,30 @@
         }
         else resumeStory();
         if (focus) $(open ? 'timeline' : 'timelineToggle').focus({ preventScroll: true });
+        if (open && ended) showReviewNotes();
+        if (!open && $('reviewNotes').open) $('reviewNotes').close();
+    }
+
+    function showReviewNotes() {
+        const dialog = $('reviewNotes');
+        if (dialog.open) return;
+        const notes = $('reviewNotesList');
+        notes.replaceChildren();
+        const seen = new Set();
+        const entries = Array.from($('timeline').querySelectorAll(
+            '[data-kind="feedback"], [data-kind="risk"], [data-kind="good"]'
+        )).reverse();
+        for (const entry of entries) {
+            const text = entry.querySelector('p').textContent;
+            if (seen.has(text)) continue;
+            seen.add(text);
+            const item = document.createElement('li');
+            const title = document.createElement('strong');
+            title.textContent = entry.querySelector('strong').textContent;
+            item.append(title, paragraph(text));
+            notes.append(item);
+        }
+        dialog.showModal();
     }
 
     function paragraph(text, className) {
@@ -169,6 +245,15 @@
         message.textContent = text;
         bubble.replaceChildren(name, message);
         bubble.hidden = false;
+        const log = $('chatHistory');
+        const atBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 24;
+        const line = document.createElement('p');
+        const label = document.createElement('strong');
+        label.textContent = `[${who === 'you' ? 'You' : teammate.name}]: `;
+        line.append(label, document.createTextNode(text));
+        log.append(line);
+        $('chatEmpty').hidden = true;
+        if (atBottom) log.scrollTop = log.scrollHeight;
         placeBubbles();
     }
 
@@ -213,20 +298,20 @@
     }
 
     function switchApp(scene) {
+        const nextApp = scene.app || 'game';
+        if (nextApp !== currentApp) stopMoving();
         if (currentApp !== 'game') {
             const typing = $('phoneMessages').querySelector('.sc-typing');
             if (typing) typing.remove();
             phoneThreads.set(currentApp, Array.from($('phoneMessages').children));
         }
-        currentApp = scene.app || 'game';
+        currentApp = nextApp;
         const game = currentApp === 'game';
         $('arenaPanel').hidden = !game;
         $('socialPanel').hidden = game;
         $('yourBubble').hidden = true;
         $('theirBubble').hidden = true;
         $('phoneMessages').replaceChildren(...(phoneThreads.get(currentApp) || []));
-        keys.clear();
-        destination = null;
         if (game) {
             $('appName').textContent = 'BLOCK SURVIVAL';
             resize();
@@ -271,7 +356,10 @@
                 if (typing) typing.remove();
                 currentMessage += 1;
                 showMessage();
-            }, readingDelay(text));
+            }, currentApp === 'game' ? 10000 : readingDelay(text));
+        } else if (currentApp === 'game') {
+            $('flowStatus').textContent = 'Keep playing while you read the chat.';
+            queueStory(showChoices, 10000);
         } else {
             showChoices();
         }
@@ -279,7 +367,14 @@
 
     function showChoices() {
         pending = false;
-        $('flowStatus').textContent = 'Choose your reply.';
+        if (currentApp === 'game') {
+            stopMoving();
+            arena.dataset.replyPaused = 'true';
+            $('choicePause').hidden = false;
+        }
+        $('flowStatus').textContent = currentApp === 'game'
+            ? 'Game paused. Read the situation, then choose a response.'
+            : 'Choose your reply.';
         const scene = SC_STORY[currentId];
         const phoneChat = currentApp === 'texts' ||
             (currentApp === 'instagram' && scene.view !== 'post');
@@ -323,6 +418,9 @@
                 button(choice.label, () => choose(choice));
             });
         }
+        if (currentApp === 'game' && !$('chatHistory').contains(document.activeElement)) {
+            $('choices').focus({ preventScroll: true });
+        }
         if (returnToReplies && document.activeElement === document.body) {
             const control = phoneChat
                 ? $('directMessages').querySelector('.sc-phone-compose select')
@@ -343,6 +441,8 @@
         currentId = id;
         currentMessage = 0;
         pending = true;
+        arena.dataset.replyPaused = 'false';
+        $('choicePause').hidden = true;
         $('caption').textContent = '';
         $('sceneTitle').textContent = scene.title;
         $('sceneTime').textContent = scene.time;
@@ -359,7 +459,13 @@
 
     function choose(choice) {
         if (ended || pending) return;
+        if (currentApp === 'game') {
+            zombiesSlowUntil = gameClock + .5;
+            invincibleUntil = Math.max(invincibleUntil, zombiesSlowUntil);
+        }
         pending = true;
+        arena.dataset.replyPaused = 'false';
+        $('choicePause').hidden = true;
         returnToReplies = true;
         const text = choice.text || choice.label;
         log('Your choice', choice.label, 'choice');
@@ -374,7 +480,7 @@
         }
         const continueStory = () => {
             $('flowStatus').textContent = 'Reply sent...';
-            queueStory(() => enter(choice.next), readingDelay(text, 3200));
+            queueStory(() => enter(choice.next), currentApp === 'game' ? 10000 : readingDelay(text, 3200));
         };
         if (currentApp === 'game') {
             showBubble('you', text);
@@ -414,23 +520,26 @@
     function finish(id) {
         const ending = SC_ENDINGS[id];
         if (!ending) throw new Error(`Unknown story ending: ${id}`);
+        const detail = ending.detail + ' ' + SC_TIPS.safety;
         cancelStoryTimer();
         ended = true;
         pending = false;
+        arena.dataset.replyPaused = 'false';
+        $('choicePause').hidden = true;
         keys.clear();
         destination = null;
         $('helpButton').disabled = true;
         $('appearanceButton').disabled = true;
         $('yourBubble').hidden = true;
         $('theirBubble').hidden = true;
-        $('feedback').textContent = ending.detail;
+        $('feedback').textContent = detail;
         $('feedback').hidden = false;
         $('caption').textContent = '';
         $('flowStatus').textContent = 'Conversation ended.';
-        log(ending.kind === 'good' ? 'A safer step' : 'Pause and reflect', ending.title + '. ' + ending.detail, ending.kind);
+        log(ending.kind === 'good' ? 'A safer step' : 'Pause and reflect', ending.title + '. ' + detail, ending.kind);
         $('finishVerdict').textContent = ending.kind === 'good' ? 'A SAFER STEP' : 'PAUSE AND REFLECT';
         $('finishTitle').textContent = ending.title;
-        $('finishDetail').textContent = ending.detail;
+        $('finishDetail').textContent = detail;
         $('choices').replaceChildren();
         const composer = $('directMessages').querySelector('.sc-phone-compose');
         if (composer) composer.remove();
@@ -454,7 +563,10 @@
         step = 0;
         returnToReplies = false;
         $('finish').close();
+        $('reviewNotes').close();
         $('timeline').replaceChildren();
+        $('chatHistory').replaceChildren();
+        $('chatEmpty').hidden = false;
         $('helpButton').disabled = false;
         $('appearanceButton').disabled = !canvasReady;
         $('progressStatus').textContent = '';
@@ -462,31 +574,88 @@
         $('feedback').hidden = true;
         setTimeline(false, false);
         resetWorld();
+        $('intro').showModal();
         enter('start');
     }
 
     function resetWorld() {
-        player.x = 7;
-        player.z = 12;
-        teammate.x = 10;
-        teammate.z = 10;
-        round = 1;
-        invincibleUntil = 0;
+        checkpointIndex = 0;
+        checkpoints = createCheckpoints();
+        pursuitTarget = null;
+        pursuitPaths = null;
+        health = 3;
+        gameClock = 0;
+        invincibleUntil = 2;
+        zombiesSlowUntil = 0;
+        replacements = [];
+        gateIndex = 0;
+        teammateKills = 0;
+        attackReady = 0;
+        attackUntil = 0;
+        attackAngle = 0;
+        slashTargets = [];
+        slashHitAt = 0;
+        routesFinished = 0;
+        teammate.next = null;
         keys.clear();
         destination = null;
-        resetRound();
-        $('arenaNote').textContent = 'Collect 5 supplies. Reach the blue extraction pad.';
+        respawn = { x: 2.5, z: 3.5 };
+        player.x = respawn.x;
+        player.z = respawn.z;
+        teammate.x = 3.5;
+        teammate.z = 3.5;
+        player.facing = 'z+';
+        zombies = [
+            makeZombie(18.5, 10.5, 'slow'),
+            makeZombie(21.5, 20.5, 'regular'),
+            makeZombie(9.5, 12.5, 'fast'),
+            makeZombie(16.5, 2.5, 'regular'),
+            makeZombie(25.5, 18.5, 'fast')
+        ];
+        stopMoving();
+        $('arenaNote').textContent = 'Find the orange fuel can. Follow the turquoise map marker!';
+        updateEscapeHud();
     }
 
-    function resetRound() {
-        supplies = supplySpots.map(([x, z]) => ({ x, z, found: false }));
-        zombies = [
-            { x: 2, z: 2, color: '#677d47', name: 'Zombie', homeX: 2, homeZ: 2 },
-            { x: 16, z: 6, color: '#677d47', name: 'Zombie', homeX: 16, homeZ: 6 },
-            { x: 11, z: 16, color: '#677d47', name: 'Zombie', homeX: 11, homeZ: 16 }
-        ];
-        $('supplyCount').textContent = 'Supplies 0 / 5';
-        $('roundCount').textContent = `Round ${round}`;
+    function makeZombie(x, z, type) {
+        return { x, z, type, name: 'Zombie', next: null, planWait: 0 };
+    }
+
+    function spawnAtGate(type) {
+        const gate = gates[gateIndex % gates.length];
+        gateIndex += 1;
+        const zombie = makeZombie(gate.x - gate.dx * .6, gate.z - gate.dz * .6, type);
+        zombie.gate = gate;
+        zombie.climb = 0;
+        zombies.push(zombie);
+    }
+
+    function createCheckpoints() {
+        const selected = [];
+        for (let i = 0; i < objectives.length; i += 1) {
+            const options = [];
+            for (let x = 2; x < worldSize - 2; x += 1) {
+                for (let z = 2; z < worldSize - 2; z += 1) {
+                    const point = { x: x + .5, z: z + .5 };
+                    const clear = [-.8, .8].every((dx) =>
+                        [-.8, .8].every((dz) => canStand(point.x + dx, point.z + dz)));
+                    if (!clear || Math.hypot(point.x - exit.x, point.z - exit.z) < 18) continue;
+                    if (selected.some((other) => Math.hypot(point.x - other.x, point.z - other.z) < 18)) continue;
+                    options.push(point);
+                }
+            }
+            if (!options.length) throw new Error('No open space for another checkpoint.');
+            selected.push(options[Math.floor(Math.random() * options.length)]);
+        }
+        return selected;
+    }
+
+    function updateEscapeHud() {
+        $('playerHealth').textContent = `Health ${health} / 3`;
+        const next = objectives[checkpointIndex]?.name || 'Blue exit';
+        $('checkpointCount').textContent = `${checkpointIndex} / ${checkpoints.length} | Next: ${next}`;
+        $('teammateKills').textContent = `Skibidi: ${teammateKills} zombies stopped`;
+        $('routesFinished').textContent = `Routes ${routesFinished}`;
     }
 
     function resize() {
@@ -494,37 +663,30 @@
         const box = arena.getBoundingClientRect();
         width = box.width;
         height = box.height;
-        tile = Math.min(width / 39, height / 23);
+        tile = Math.max(0, Math.min(width / 45, (height - 65) / 25)) * 1.5;
         const ratio = Math.min(window.devicePixelRatio || 1, 2);
         canvas.width = Math.round(width * ratio);
         canvas.height = Math.round(height * ratio);
         if (ctx) ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
         placeBubbles();
-        if (wardrobe.open) showAvatarPreview();
     }
 
     function project(x, z, elevation = 0) {
         return {
-            x: width / 2 + (x - z) * tile,
-            y: worldTop + (x + z) * tile * .48 - elevation * tile
+            x: originX + (x - z) * tile,
+            y: originY + (x + z) * tile * .5 - elevation * tile
         };
     }
 
     function placeBubbles() {
-        worldTop = height * .15;
+        originX = width / 2 - (player.x - player.z) * tile;
+        originY = height * .6 - (player.x + player.z) * tile * .5;
         const speakers = [['yourBubble', player], ['theirBubble', teammate]];
         speakers.forEach(([id, actor]) => {
             const bubble = $(id);
             if (bubble.hidden) return;
             bubble.style.setProperty('--bubble-room', `${Math.max(24, height - 82)}px`);
-            const elevation = headHeight(actor);
-            const head = (actor.x + actor.z) * tile * .48 - elevation * tile - 34;
-            worldTop = Math.max(worldTop, bubble.offsetHeight + 18 - head);
-        });
-        speakers.forEach(([id, actor]) => {
-            const bubble = $(id);
-            if (bubble.hidden) return;
-            const pos = project(actor.x, actor.z, headHeight(actor));
+            const pos = project(actor.x, actor.z, 2.8);
             pos.y -= 34;
             const half = bubble.offsetWidth / 2;
             const center = Math.max(half + 10, Math.min(width - half - 10, pos.x));
@@ -533,10 +695,6 @@
             bubble.style.top = `${Math.min(height - 16, Math.max(bubble.offsetHeight + 10, pos.y))}px`;
             bubble.style.setProperty('--tail-x', `${tail}px`);
         });
-    }
-
-    function headHeight(actor) {
-        return (actor === player ? hatHeights[appearance.hat] : 3.3) * actorScale;
     }
 
     function polygon(points, color, target = ctx) {
@@ -555,269 +713,159 @@
         const b = project(x + w, z, base + h);
         const c = project(x + w, z + d, base + h);
         const e = project(x, z + d, base + h);
-        polygon([b, c, project(x + w, z + d, base), project(x + w, z, base)], colors[1], target);
-        polygon([e, c, project(x + w, z + d, base), project(x, z + d, base)], colors[2], target);
+        polygon([e, c, project(x + w, z + d, base), project(x, z + d, base)], colors[1], target);
+        polygon([b, c, project(x + w, z + d, base), project(x + w, z, base)], colors[2], target);
         polygon([a, b, c, e], colors[0], target);
     }
 
-    function actorModel(actor, time, target) {
-        const zombie = actor.name === 'Zombie';
-        const yours = actor === player;
-        const outfit = outfits[appearance.outfit];
-        const x = actor.x;
-        const z = actor.z;
-        let skin = yours ? skinTones[appearance.skin] : skinTones.warm;
-        const pants = yours ? outfit.pants : ['#647286', '#394655', '#2c3744'];
-        const shirt = yours ? outfit.shirt : [actor.color, '#8f7e69', '#6f604f'];
-        if (zombie) {
-            skin = ['#a2bf69', '#78964e', '#607c3e'];
-            shirt.splice(1, 2, '#53613c', '#404e30');
-        }
-        const walk = actor.walking && !reducedMotion.matches ? Math.sin(time / 100) * .1 : 0;
-        const cube = (a, b, w, d, h, colors, base = 0) => block(a, b, w, d, h, colors, base, target);
-        const feet = project(x, z);
-        target.save();
-        target.translate(feet.x, feet.y);
-        target.scale(actorScale, actorScale);
-        target.translate(-feet.x, -feet.y);
-        if (yours && appearance.outfit === 'dino') {
-            cube(x - .2, z - .85, .4, .7, .35, shirt, .65);
-            cube(x - .13, z - 1.2, .26, .5, .23, shirt, .72);
-            cube(x - .08, z - 1.05, .16, .18, .24, outfit.shoes, .95);
-            cube(x - .08, z - .65, .16, .18, .24, outfit.shoes, 1);
-        }
-        cube(x - .42, z - .25, .3, .46, .7, pants, Math.max(0, walk));
-        cube(x + .1, z - .25, .3, .46, .7, pants, Math.max(0, -walk));
-        const shoes = yours ? outfit.shoes : ['#7f7567', '#554d44', '#3d3730'];
-        const soles = ['#fff0dc', '#d6c9b8', '#ada08f'];
-        [-.46, .08].forEach((side, index) => {
-            const lift = Math.max(0, index === 0 ? walk : -walk);
-            cube(x + side, z - .28, .36, .65, .22, shoes, lift);
-            if (!zombie) {
-                cube(x + side, z - .28, .36, .65, .06, soles, lift);
-                cube(x + side + .1, z + .18, .16, .1, .03, soles, .22 + lift);
-            }
-        });
-        if (yours && appearance.outfit === 'hoodie') {
-            cube(x - .42, z - .38, .84, .25, .3, outfit.pants, 1.4);
-        }
-        cube(x - .43, z - .28, .86, .56, .95, shirt, .65);
-        cube(x - .43, z - .28, .86, .56, .1, pants, .65);
-        cube(x - .76, z - .23, .28, .46, .85, yours ? shirt : skin, .7 + walk);
-        cube(x + .48, z - .23, .28, .46, .85, yours ? shirt : skin, .7 - walk);
-        if (yours) {
-            cube(x - .76, z - .23, .28, .46, .22, skin, .7 + walk);
-            cube(x + .48, z - .23, .28, .46, .22, skin, .7 - walk);
-            playerClothing(cube, outfit);
-        } else if (!zombie) {
-            const pocket = ['#d1b99a', '#a58c70', '#806950'];
-            cube(x - .32, z + .28, .23, .05, .25, pocket, 1.13);
-            cube(x + .1, z + .28, .23, .05, .25, pocket, 1.13);
-        }
-        cube(x - .13, z - .12, .26, .24, .18, skin, 1.56);
-        cube(x - .35, z - .32, .7, .64, .72, skin, 1.65);
-        cube(x - .44, z - .03, .12, .2, .22, skin, 1.9);
-        cube(x + .32, z - .03, .12, .2, .22, skin, 1.9);
-        if (!zombie) {
-            if (yours) {
-                playerHair(cube);
-                playerHat(cube);
-            } else {
-                cube(x - .4, z - .36, .8, .72, .16, ['#484c5c', '#303644', '#252b39'], 2.37);
-                const hat = ['#b69c7b', '#8e775c', '#6a5844'];
-                cube(x - .5, z - .43, 1, .86, .1, hat, 2.53);
-                cube(x - .3, z - .27, .6, .54, .28, hat, 2.63);
-            }
-        }
-        actorFace(actor, target);
-        target.restore();
-    }
-
-    function actorFace(actor, target) {
-        const zombie = actor.name === 'Zombie';
-        const ink = zombie ? '#304327' : '#35252c';
-        const patch = (x, y, w, h, color) => {
-            const point = (a, b) => project(actor.x + a, actor.z + .33, b);
-            polygon([point(x, y), point(x + w, y), point(x + w, y + h), point(x, y + h)], color, target);
-        };
-        [-.23, .08].forEach((eye) => {
-            patch(eye, 2.03, .16, .19, '#fff8ec');
-            patch(eye + .055, 2.05, .08, .14, ink);
-            patch(eye, 2.26, .18, .045, ink);
-        });
-        if (zombie) {
-            patch(-.16, 1.81, .3, .1, ink);
-            patch(-.08, 1.85, .07, .06, '#f4e4b7');
-            patch(.05, 1.81, .07, .06, '#f4e4b7');
-            return;
-        }
-        patch(-.13, 1.82, .25, .055, ink);
-        patch(-.18, 1.87, .06, .06, ink);
-        patch(.11, 1.87, .06, .06, ink);
-    }
-
-    function playerClothing(cube, outfit) {
-        const { x, z } = player;
-        if (appearance.outfit === 'hoodie') {
-            cube(x - .27, z + .28, .54, .05, .22, outfit.pants, .85);
-            cube(x - .16, z + .28, .04, .05, .3, outfit.pants, 1.28);
-            cube(x + .12, z + .28, .04, .05, .3, outfit.pants, 1.28);
-            cube(x - .07, z + .28, .14, .05, .22, outfit.shoes, 1.24);
-        } else if (appearance.outfit === 'banana') {
-            for (let i = 0; i < 3; i += 1) {
-                cube(x - .22 + i * .15, z + .28, .12, .05, .1, outfit.shoes, .85 + i * .23);
-            }
-        } else if (appearance.outfit === 'disco') {
-            cube(x - .25, z + .28, .5, .08, .35, outfit.shoes, 1.05);
-            cube(x - .08, z + .37, .16, .04, .13, outfit.pants, 1.15);
-            cube(x - .85, z - .28, .4, .56, .16, outfit.shoes, 1.5);
-            cube(x + .45, z - .28, .4, .56, .16, outfit.shoes, 1.5);
-        } else if (appearance.outfit === 'dino') {
-            cube(x - .3, z + .28, .6, .08, .72, outfit.shoes, .74);
-        }
-    }
-
-    function playerHair(cube) {
-        if (appearance.hair === 'bald') return;
-        const { x, z } = player;
-        const hair = hairColors[appearance.hairColor];
-        cube(x - .4, z - .36, .8, .72, .16, hair, 2.37);
-        if (appearance.hair === 'pigtails') {
-            const ties = ['#c76585', '#800020', '#580019'];
-            cube(x - .67, z - .25, .28, .5, .95, hair, 1.48);
-            cube(x + .39, z - .25, .28, .5, .95, hair, 1.48);
-            cube(x - .61, z - .2, .22, .45, .2, hair, 1.3);
-            cube(x + .39, z - .2, .22, .45, .2, hair, 1.3);
-            cube(x - .68, z - .26, .3, .52, .12, ties, 1.9);
-            cube(x + .38, z - .26, .3, .52, .12, ties, 1.9);
-            cube(x - .35, z + .24, .26, .12, .17, hair, 2.2);
-        } else if (appearance.hair === 'bob') {
-            cube(x - .48, z - .4, .18, .78, .65, hair, 1.85);
-            cube(x + .3, z - .4, .18, .78, .65, hair, 1.85);
-            cube(x - .3, z + .24, .6, .13, .15, hair, 2.22);
-        } else if (appearance.hair === 'curls') {
-            [[-.48, -.35], [.2, -.35], [-.5, .12], [.24, .12]].forEach(([a, b], index) => {
-                cube(x + a, z + b, .3, .3, .3, hair, 2.14 + (index % 2) * .06);
-            });
-            if (appearance.hat === 'none') {
-                cube(x - .36, z - .27, .37, .38, .23, hair, 2.53);
-                cube(x + .01, z - .15, .32, .38, .2, hair, 2.5);
-            }
-        } else {
-            cube(x - .35, z + .24, .32, .12, .2, hair, 2.17);
-            cube(x - .03, z + .24, .2, .12, .13, hair, 2.24);
-            if (appearance.hat === 'none') {
-                cube(x - .3, z - .22, .42, .38, .13, hair, 2.53);
-            }
-        }
-    }
-
-    function playerHat(cube) {
-        const { x, z } = player;
-        const gold = ['#ffe091', '#d2a22f', '#a97a15'];
-        const maroon = ['#c76585', '#800020', '#580019'];
-        const white = ['#fff9e7', '#ded6c4', '#bfb6a3'];
-        if (appearance.hat === 'propeller') {
-            cube(x - .48, z - .4, .96, .8, .12, gold, 2.52);
-            cube(x - .32, z - .28, .64, .56, .27, maroon, 2.64);
-            cube(x - .05, z - .05, .1, .1, .3, gold, 2.91);
-            cube(x - .65, z - .09, 1.3, .18, .07, gold, 3.21);
-            cube(x - .09, z - .5, .18, 1, .07, maroon, 3.21);
-        } else if (appearance.hat === 'cone') {
-            const orange = ['#ffb35a', '#f08232', '#c75b20'];
-            cube(x - .52, z - .45, 1.04, .9, .12, orange, 2.53);
-            cube(x - .3, z - .28, .6, .56, .27, orange, 2.65);
-            cube(x - .22, z - .21, .44, .42, .2, white, 2.92);
-            cube(x - .13, z - .12, .26, .24, .33, orange, 3.12);
-        } else if (appearance.hat === 'crown') {
-            cube(x - .34, z - .3, .68, .6, .22, gold, 2.53);
-            [[-.34, -.3], [.2, -.3], [-.34, .16], [.2, .16], [-.07, .16]].forEach(([a, b]) => {
-                cube(x + a, z + b, .14, .14, .26, gold, 2.75);
-            });
-        } else if (appearance.hat === 'egg') {
-            cube(x - .58, z - .45, 1.16, .9, .13, white, 2.53);
-            cube(x - .24, z - .21, .48, .42, .22, gold, 2.66);
-        }
-    }
-
-    function playerSprite(time) {
-        const pos = project(player.x, player.z);
-        const left = Math.floor(pos.x - tile * 2.1 * actorScale - 6);
-        const top = Math.floor(pos.y - tile * 4.3 * actorScale - 6);
-        const w = Math.ceil(tile * 4.2 * actorScale + 12);
-        const h = Math.ceil(tile * 5.3 * actorScale + 12);
-        const ratio = Math.min(window.devicePixelRatio || 1, 2);
-        const pixelWidth = Math.ceil(w * ratio);
-        const pixelHeight = Math.ceil(h * ratio);
-        if (avatarCanvas.width !== pixelWidth || avatarCanvas.height !== pixelHeight) {
-            avatarCanvas.width = pixelWidth;
-            avatarCanvas.height = pixelHeight;
-            outlineCanvas.width = pixelWidth;
-            outlineCanvas.height = pixelHeight;
-        }
-        avatarCtx.setTransform(1, 0, 0, 1, 0, 0);
-        avatarCtx.clearRect(0, 0, pixelWidth, pixelHeight);
-        avatarCtx.setTransform(ratio, 0, 0, ratio, -left * ratio, -top * ratio);
-        actorModel(player, time, avatarCtx);
-        outlineCtx.clearRect(0, 0, pixelWidth, pixelHeight);
-        outlineCtx.drawImage(avatarCanvas, 0, 0);
-        outlineCtx.globalCompositeOperation = 'source-in';
-        outlineCtx.fillStyle = '#800020';
-        outlineCtx.fillRect(0, 0, outlineCanvas.width, outlineCanvas.height);
-        outlineCtx.globalCompositeOperation = 'source-over';
-        return { left, top, w, h };
-    }
-
-    function outlinedPlayer(target, x, y, w, h) {
-        const border = 2.5;
-        // Outline the complete silhouette, not the seams between body blocks.
-        for (let i = 0; i < 8; i += 1) {
-            const angle = i * Math.PI / 4;
-            target.drawImage(outlineCanvas, x + Math.cos(angle) * border, y + Math.sin(angle) * border, w, h);
-        }
-        target.drawImage(avatarCanvas, x, y, w, h);
-    }
-
     function actorBody(actor, time) {
-        if (actor === player) {
-            const sprite = playerSprite(time);
-            outlinedPlayer(ctx, sprite.left, sprite.top, sprite.w, sprite.h);
-        } else {
-            actorModel(actor, time, ctx);
+        const zombie = actor.name === 'Zombie';
+        const look = actor === player ? appearance : {
+            ...BlockAvatar.defaults,
+            outfit: zombie ? zombieTypes[actor.type].outfit : 'tan',
+            skin: zombie ? 'zombie' : 'warm',
+            hairColor: 'black',
+            hat: zombie ? 'none' : 'cap'
+        };
+        const moving = actor.walking && !reducedMotion.matches;
+        const pace = actor === player ? 60 : 100;
+        const stride = moving ? Math.sin(time / pace) * .16 : 0;
+        let bounce = moving ? Math.abs(Math.sin(time / pace)) * .07 : 0;
+        if (zombie && actor.gate && !reducedMotion.matches) {
+            bounce += Math.min(actor.climb / .28, (1 - actor.climb) / .4, 1) * 2.1;
         }
-        if (actor.name === 'Zombie') return;
-        const label = project(actor.x, actor.z, headHeight(actor));
-        label.y -= 14;
-        ctx.font = '600 11px system-ui';
+        const shadow = project(actor.x, actor.z);
+        ctx.beginPath();
+        ctx.ellipse(shadow.x, shadow.y, tile * .55, tile * .23, 0, 0, Math.PI * 2);
+        ctx.fillStyle = actor === player ? '#f5d65a99' : '#17322555';
+        ctx.fill();
+        BlockAvatar.draw(block, actor, look, stride, bounce);
+        if (actor === teammate) drawSword();
+        if (zombie) return;
+        const label = project(actor.x, actor.z, 2.65);
+        const name = actor === player ? 'YOU' : actor.name;
+        ctx.font = 'bold 11px system-ui';
         ctx.textAlign = 'center';
-        ctx.fillStyle = actor === player ? '#800020' : '#08131ccc';
-        const name = actor === player ? `You (${appearance.pronouns})` : actor.name;
         const span = ctx.measureText(name).width + 12;
-        ctx.fillRect(label.x - span / 2, label.y - 12, span, 18);
+        ctx.fillStyle = '#255d87';
+        ctx.fillRect(label.x - span / 2, label.y - 13, span, 18);
         ctx.fillStyle = '#fff';
         ctx.fillText(name, label.x, label.y);
     }
 
-    function showAvatarPreview() {
-        const sprite = playerSprite(0);
-        previewCtx.clearRect(0, 0, preview.width, preview.height);
-        const scale = Math.min((preview.width - 32) / sprite.w, (preview.height - 32) / sprite.h);
-        const w = sprite.w * scale;
-        const h = sprite.h * scale;
-        previewCtx.imageSmoothingEnabled = false;
-        outlinedPlayer(previewCtx, (preview.width - w) / 2, (preview.height - h) / 2, w, h);
-        const hair = $('hairSelect').selectedOptions[0].textContent;
-        const hairColor = $('hairColorSelect').selectedOptions[0].textContent;
-        const outfit = $('outfitSelect').selectedOptions[0].textContent;
-        const hat = $('hatSelect').selectedOptions[0].textContent;
-        const skin = $('skinSelect').selectedOptions[0].textContent;
-        const hairDescription = appearance.hair === 'bald'
-            ? 'bald'
-            : `${hairColor.toLowerCase()} ${hair.toLowerCase()}`;
-        $('hairColorSelect').disabled = appearance.hair === 'bald';
-        $('avatarSummary').textContent = `You (${appearance.pronouns}). Always outlined in maroon.`;
-        const description = `Your avatar: ${appearance.pronouns}, ${hairDescription}, ${outfit}, ${hat}, ${skin.toLowerCase()} skin, outlined in maroon.`;
-        preview.setAttribute('aria-label', description);
+    function drawSword() {
+        const attacking = gameClock < attackUntil;
+        const progress = Math.max(0, Math.min(1, 1 - (attackUntil - gameClock) / slashDuration));
+        const facingAngles = { 'x+': 0, 'z+': Math.PI / 2, 'x-': Math.PI, 'z-': -Math.PI / 2 };
+        const angle = attacking ? attackAngle : facingAngles[teammate.facing || 'z+'];
+        const swing = attacking && !reducedMotion.matches ? -.9 + progress * 1.8 : 0;
+        const point = (radius, offset = swing) => project(
+            teammate.x + Math.cos(angle + offset) * radius,
+            teammate.z + Math.sin(angle + offset) * radius, 1.15);
+        const grip = point(.45);
+        const guard = point(.8);
+        const tip = point(2);
+        const length = Math.hypot(tip.x - guard.x, tip.y - guard.y);
+        if (!length) return;
+        const nx = -(tip.y - guard.y) / length;
+        const ny = (tip.x - guard.x) / length;
+        const half = tile * .07;
+        polygon([
+            { x: guard.x + nx * half, y: guard.y + ny * half },
+            tip,
+            { x: guard.x - nx * half, y: guard.y - ny * half }
+        ], '#e4f4ff');
+        ctx.lineWidth = Math.max(2, tile * .12);
+        ctx.strokeStyle = '#9c6539';
+        ctx.beginPath();
+        ctx.moveTo(grip.x, grip.y);
+        ctx.lineTo(guard.x, guard.y);
+        ctx.stroke();
+        ctx.strokeStyle = '#ffd66d';
+        ctx.beginPath();
+        ctx.moveTo(guard.x + nx * tile * .23, guard.y + ny * tile * .23);
+        ctx.lineTo(guard.x - nx * tile * .23, guard.y - ny * tile * .23);
+        ctx.stroke();
+        if (!attacking || reducedMotion.matches) return;
+        ctx.strokeStyle = `rgba(255, 244, 173, ${1 - progress * .7})`;
+        ctx.lineWidth = Math.max(2, tile * .15);
+        ctx.beginPath();
+        for (let i = 0; i <= 12; i += 1) {
+            const pos = point(2.2, -.9 + progress * 1.8 * i / 12);
+            if (i === 0) ctx.moveTo(pos.x, pos.y);
+            else ctx.lineTo(pos.x, pos.y);
+        }
+        ctx.stroke();
+    }
+
+    function drawObjective(point) {
+        const { x, z } = point;
+        if (checkpointIndex === 0) {
+            const orange = ['#ffc26b', '#e78b32', '#b75a20'];
+            block(x - .35, z - .25, .7, .5, .9, orange, .12);
+            block(x - .2, z - .18, .12, .36, .22, orange, 1.02);
+            block(x + .08, z - .18, .12, .36, .22, orange, 1.02);
+            block(x - .2, z - .18, .4, .36, .1, orange, 1.24);
+            block(x - .12, z + .26, .24, .03, .3, ['#fff4cb', '#fff4cb', '#fff4cb'], .45);
+            return;
+        }
+        if (checkpointIndex === 1) {
+            block(x - .65, z - .45, 1.3, .9, .9, ['#ffe37c', '#caa438', '#967827'], .12);
+            block(x - .5, z - .3, 1, .6, .25, ['#65717b', '#414b55', '#29343e'], 1.02);
+            block(x + .4, z - .3, .16, .16, .55, ['#a0adb6', '#697782', '#485560'], 1.27);
+            block(x - .3, z + .46, .6, .03, .35, ['#93ffb1', '#48b96a', '#278244'], .4);
+            return;
+        }
+        const metal = ['#c5d7e2', '#8199ac', '#526e85'];
+        block(x - .5, z - .35, 1, .7, .6, ['#9ebbed', '#547dbb', '#35578f'], .12);
+        block(x - .06, z - .06, .12, .12, 1.8, metal, .72);
+        block(x - .55, z - .06, 1.1, .12, .12, metal, 1.8);
+        block(x - .32, z - .06, .64, .12, .12, metal, 2.2);
+        block(x - .1, z - .1, .2, .2, .16, ['#ffb49c', '#e85f4b', '#b23830'], 2.52);
+    }
+
+    function drawGate(gate) {
+        const metal = ['#c5d7e2', '#8199ac', '#526e85'];
+        const alongX = gate.dz !== 0;
+        const half = gateLength / 2;
+        for (const offset of [-half, half]) {
+            block(gate.x + (alongX ? offset : 0) - .15,
+                gate.z + (alongX ? 0 : offset) - .15, .3, .3, 2.1, metal);
+        }
+        for (const base of [.5, 1.1, 1.7]) {
+            block(gate.x - (alongX ? half : .08), gate.z - (alongX ? .08 : half),
+                alongX ? gateLength : .16, alongX ? .16 : gateLength, .14, metal, base);
+        }
+    }
+
+    function drawZombiePreviews() {
+        document.querySelectorAll('[data-zombie-preview]').forEach((preview) => {
+            const target = preview.getContext('2d');
+            if (!target) {
+                console.error('Survival Chat: zombie preview Canvas 2D is unavailable.');
+                return;
+            }
+            const projectPreview = (x, z, elevation) => ({
+                x: preview.width / 2 + (x - z) * 34,
+                y: 123 + (x + z) * 17 - elevation * 34
+            });
+            const box = (x, z, w, d, h, colors, base = 0) => {
+                const a = projectPreview(x, z, base + h);
+                const b = projectPreview(x + w, z, base + h);
+                const c = projectPreview(x + w, z + d, base + h);
+                const e = projectPreview(x, z + d, base + h);
+                polygon([e, c, projectPreview(x + w, z + d, base), projectPreview(x, z + d, base)], colors[1], target);
+                polygon([b, c, projectPreview(x + w, z + d, base), projectPreview(x + w, z, base)], colors[2], target);
+                polygon([a, b, c, e], colors[0], target);
+            };
+            BlockAvatar.draw(box, { x: 0, z: 0, facing: 'z+' }, {
+                ...BlockAvatar.defaults,
+                outfit: zombieTypes[preview.dataset.zombiePreview].outfit,
+                skin: 'zombie',
+                hairColor: 'black',
+                hat: 'none'
+            });
+        });
     }
 
     function draw(time) {
@@ -825,49 +873,266 @@
         placeBubbles();
         ctx.clearRect(0, 0, width, height);
         const sky = ctx.createLinearGradient(0, 0, 0, height);
-        sky.addColorStop(0, '#503144');
-        sky.addColorStop(1, '#261d2a');
+        sky.addColorStop(0, '#78c9f3');
+        sky.addColorStop(1, '#d7f3ff');
         ctx.fillStyle = sky;
         ctx.fillRect(0, 0, width, height);
-        block(0, 0, 18, 18, .4, ['#536c4d', '#34493e', '#283c35'], -.4);
-        for (let x = 0; x < 18; x += 1) {
-            for (let z = 0; z < 18; z += 1) {
+        ctx.fillStyle = '#ffffff88';
+        [[.13, .16], [.73, .12], [.89, .32]].forEach(([x, y]) => {
+            ctx.fillRect(width * x, height * y, 54, 12);
+            ctx.fillRect(width * x + 12, height * y - 8, 29, 8);
+        });
+        block(0, 0, worldSize, worldSize, .4, ['#89c968', '#5b9049', '#47753c'], -.4);
+        for (let x = 0; x < worldSize; x += 1) {
+            for (let z = 0; z < worldSize; z += 1) {
+                const center = project(x + .5, z + .5);
+                if (center.x < -tile || center.x > width + tile ||
+                    center.y < -tile || center.y > height + tile) continue;
                 const path = x === 9 || z === 10;
-                const shade = path ? '#8b8b72' : (x + z) % 2 ? '#58744e' : '#526c49';
+                const shade = path ? '#d9c89f' : (x + z) % 2 ? '#84c962' : '#8ed36b';
                 polygon([project(x, z), project(x + .97, z), project(x + .97, z + .97), project(x, z + .97)], shade);
             }
         }
-        block(15.2, 15.2, 1.8, 1.8, .13, ['#6bd4ee', '#378baf', '#276482']);
-        const extraction = project(16, 16, .3);
+        const checkpoint = checkpoints[checkpointIndex];
+        if (checkpoint) {
+            block(checkpoint.x - .8, checkpoint.z - .8, 1.6, 1.6, .12, ['#9df9ef', '#30b8bd', '#16858a']);
+            drawObjective(checkpoint);
+            const point = project(checkpoint.x, checkpoint.z, 3.1);
+            ctx.font = 'bold 10px system-ui';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#164b4b';
+            ctx.fillText(objectives[checkpointIndex].name.toUpperCase(), point.x, point.y);
+        }
+        const unlocked = checkpointIndex === checkpoints.length;
+        const exitColors = unlocked
+            ? ['#53bdff', '#258dd2', '#1768aa']
+            : ['#a7aeb1', '#707b80', '#566267'];
+        block(exit.x - .9, exit.z - .9, 1.8, 1.8, .15, exitColors);
+        const exitLabel = project(exit.x, exit.z, .5);
         ctx.font = 'bold 10px system-ui';
         ctx.textAlign = 'center';
-        ctx.fillStyle = '#d5faff';
-        ctx.fillText('EXTRACT', extraction.x, extraction.y);
+        ctx.fillStyle = '#173145';
+        ctx.fillText(unlocked ? 'EXIT' : 'LOCKED', exitLabel.x, exitLabel.y);
         const objects = obstacles.map((o) => ({ depth: o.x + o.z + (o.w + o.d) / 2, paint: () => {
             if (o.tree) {
-                block(o.x + .3, o.z + .3, .4, .4, 1.6, ['#907557', '#6b533c', '#554330']);
-                block(o.x - .3, o.z - .3, 1.6, 1.6, 1.8, ['#70916a', '#4b704e', '#36583f'], 1.4);
+                block(o.x + .3, o.z + .3, .4, .4, 1.1, ['#ba8b5a', '#8c603c', '#70482e']);
+                block(o.x - .2, o.z - .2, 1.4, 1.4, 1.2, ['#70bb58', '#4d9b4c', '#378041'], 1);
+                block(o.x - .02, o.z - .02, 1.04, 1.04, .55, ['#8bd572', '#61b457', '#48964a'], 2.2);
             } else {
-                block(o.x, o.z, o.w, o.d, o.h, o.color);
-                block(o.x + .15, o.z + .15, o.w - .3, o.d - .3, .15, ['#a0abb2', '#616f7c', '#56636f'], o.h);
+                block(o.x, o.z, o.w, o.d, o.h, ['#e5c998', '#bd9668', '#98734f']);
+                block(o.x, o.z, o.w, o.d, .12, ['#ffe0a6', '#dbb581', '#b89065'], o.h);
             }
         } }));
-        supplies.filter((s) => !s.found).forEach((s) => {
-            objects.push({ depth: s.x + s.z, paint: () => {
-                const bob = reducedMotion.matches ? .15 : .15 + Math.sin(time / 450) * .1;
-                block(s.x - .25, s.z - .25, .5, .5, .5, ['#f8de87', '#c4a24e', '#a88535'], bob);
-                block(s.x - .06, s.z - .26, .12, .52, .03, ['#fff6d3', '#e7dcad', '#ccc192'], .5 + bob);
-            } });
+        gates.forEach((gate) => {
+            const center = project(gate.x, gate.z, 1);
+            const margin = tile * (gateLength + 3);
+            if (center.x < -margin || center.x > width + margin ||
+                center.y < -margin || center.y > height + margin) return;
+            objects.push({ depth: gate.x + gate.z, paint: () => drawGate(gate) });
         });
         [...zombies, teammate, player].forEach((actor) => {
             objects.push({ depth: actor.x + actor.z, paint: () => actorBody(actor, time) });
         });
         objects.sort((a, b) => a.depth - b.depth).forEach((o) => o.paint());
+        drawMap();
+    }
+
+    function drawMap() {
+        if (!mapCtx) return;
+        const scale = map.width / worldSize;
+        mapCtx.fillStyle = '#d7eac3';
+        mapCtx.fillRect(0, 0, map.width, map.height);
+        mapCtx.fillStyle = '#8d6743';
+        obstacles.forEach((wall) => mapCtx.fillRect(wall.x * scale, wall.z * scale, wall.w * scale, wall.d * scale));
+        mapCtx.fillStyle = '#526e85';
+        gates.forEach((gate) => {
+            const alongX = gate.dz !== 0;
+            mapCtx.fillRect((gate.x - (alongX ? gateLength / 2 : .5)) * scale,
+                (gate.z - (alongX ? .5 : gateLength / 2)) * scale,
+                (alongX ? gateLength : 1) * scale, (alongX ? 1 : gateLength) * scale);
+        });
+        mapCtx.fillStyle = checkpointIndex === checkpoints.length ? '#258dd2' : '#707b80';
+        mapCtx.fillRect((exit.x - .7) * scale, (exit.z - .7) * scale, 1.4 * scale, 1.4 * scale);
+        const dot = (actor, color) => {
+            mapCtx.beginPath();
+            mapCtx.arc(actor.x * scale, actor.z * scale, 4, 0, Math.PI * 2);
+            mapCtx.fillStyle = color;
+            mapCtx.fill();
+        };
+        zombies.forEach((zombie) => dot(zombie, zombieTypes[zombie.type].color));
+        if (checkpoints[checkpointIndex]) dot(checkpoints[checkpointIndex], '#00aeb0');
+        dot(teammate, '#fff3cd');
+        dot(player, '#e8a800');
     }
 
     function canStand(x, z) {
-        if (x < .7 || z < .7 || x > 17.3 || z > 17.3) return false;
+        if (x < .7 || z < .7 || x > worldSize - .7 || z > worldSize - .7) return false;
         return !obstacles.some((o) => x > o.x - .4 && x < o.x + o.w + .4 && z > o.z - .4 && z < o.z + o.d + .4);
+    }
+
+    function buildPaths(target) {
+        const key = (x, z) => `${x},${z}`;
+        const start = target;
+        const queue = [start];
+        const paths = new Map([[key(...start), null]]);
+        for (let i = 0; i < queue.length; i += 1) {
+            const [x, z] = queue[i];
+            for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+                const nx = x + dx;
+                const nz = z + dz;
+                const id = key(nx, nz);
+                if (paths.has(id) || !canStand(nx + .5, nz + .5)) continue;
+                paths.set(id, [x, z]);
+                queue.push([nx, nz]);
+            }
+        }
+        return paths;
+    }
+
+    function clearRoute(x, z, targetX, targetZ) {
+        const steps = Math.ceil(Math.hypot(targetX - x, targetZ - z) / .1);
+        for (let i = 1; i <= steps; i += 1) {
+            const fraction = i / steps;
+            if (!canStand(x + (targetX - x) * fraction, z + (targetZ - z) * fraction)) return false;
+        }
+        return true;
+    }
+
+    function nearestOpenCell(x, z, reachable = false) {
+        let closest = null;
+        let distance = Infinity;
+        for (let dx = -1; dx <= 1; dx += 1) {
+            for (let dz = -1; dz <= 1; dz += 1) {
+                const cx = Math.floor(x) + dx;
+                const cz = Math.floor(z) + dz;
+                const nextDistance = Math.hypot(cx + .5 - x, cz + .5 - z);
+                if (nextDistance < distance && canStand(cx + .5, cz + .5) &&
+                    (!reachable || clearRoute(x, z, cx + .5, cz + .5))) {
+                    closest = [cx, cz];
+                    distance = nextDistance;
+                }
+            }
+        }
+        return closest;
+    }
+
+    function pathsToPlayer() {
+        const target = nearestOpenCell(player.x, player.z);
+        if (!target) return null;
+        const key = target.join(',');
+        if (!pursuitPaths || pursuitTarget !== key) {
+            pursuitPaths = buildPaths(target);
+            pursuitTarget = key;
+        }
+        return pursuitPaths;
+    }
+
+    function updateTeammate(dt) {
+        teammate.walking = false;
+        const distance = Math.hypot(player.x - teammate.x, player.z - teammate.z);
+        if (distance <= 1.8) {
+            teammate.next = null;
+        } else {
+            let target;
+            if (clearRoute(teammate.x, teammate.z, player.x, player.z)) {
+                teammate.next = null;
+                target = [player.x, player.z];
+            } else {
+                if (!teammate.next) {
+                    const cell = nearestOpenCell(teammate.x, teammate.z, true);
+                    const paths = pathsToPlayer();
+                    if (cell && paths?.has(cell.join(','))) {
+                        const centered = Math.hypot(cell[0] + .5 - teammate.x, cell[1] + .5 - teammate.z) < .001;
+                        teammate.next = centered ? paths.get(cell.join(',')) : cell;
+                    }
+                }
+                if (teammate.next) target = teammate.next.map((value) => value + .5);
+            }
+            if (target) {
+                const dx = target[0] - teammate.x;
+                const dz = target[1] - teammate.z;
+                const length = Math.hypot(dx, dz);
+                const speed = speeds.playerSpeed * (distance > 4 ? 1.3 : 1.05);
+                const travel = Math.min(length, speed * dt, teammate.next ? length : distance - 1.8);
+                if (length > .001) move(teammate, dx / length * travel, dz / length * travel);
+                if (!teammate.walking || length <= travel + .001) teammate.next = null;
+            }
+        }
+        if (slashTargets.length && gameClock >= slashHitAt) {
+            const defeated = slashTargets.filter((zombie) => zombies.includes(zombie));
+            zombies = zombies.filter((zombie) => !defeated.includes(zombie));
+            defeated.forEach((zombie) => replacements.push({ type: zombie.type, due: gameClock + 1.5 }));
+            teammateKills += defeated.length;
+            slashTargets = [];
+            updateEscapeHud();
+        }
+        if (gameClock < attackReady) return;
+        const nearby = zombies.filter((zombie) => !zombie.gate &&
+            Math.hypot(zombie.x - teammate.x, zombie.z - teammate.z) < 2.2 &&
+            clearRoute(teammate.x, teammate.z, zombie.x, zombie.z));
+        nearby.sort((a, b) =>
+            Math.hypot(a.x - player.x, a.z - player.z) - Math.hypot(b.x - player.x, b.z - player.z));
+        const defeated = nearby.slice(0, 2);
+        if (!defeated.length) return;
+        attackAngle = Math.atan2(defeated[0].z - teammate.z, defeated[0].x - teammate.x);
+        slashTargets = defeated;
+        slashHitAt = gameClock + slashDuration / 2;
+        attackReady = gameClock + 2.5;
+        attackUntil = gameClock + slashDuration;
+    }
+
+    function updateZombies(dt) {
+        const paths = pathsToPlayer();
+        const slowTime = Math.min(dt, Math.max(0, zombiesSlowUntil - (gameClock - dt)));
+        const movementTime = dt - slowTime * .8;
+        for (const zombie of zombies) {
+            if (zombie.gate) {
+                zombie.climb = Math.min(1, zombie.climb + movementTime / 1.2);
+                const gate = zombie.gate;
+                const offset = -.6 + zombie.climb * 2.1;
+                zombie.x = gate.x + gate.dx * offset;
+                zombie.z = gate.z + gate.dz * offset;
+                zombie.facing = gate.dx ? (gate.dx > 0 ? 'x+' : 'x-') : (gate.dz > 0 ? 'z+' : 'z-');
+                zombie.walking = true;
+                if (zombie.climb === 1) zombie.gate = null;
+                continue;
+            }
+            zombie.planWait = Math.max(0, zombie.planWait - dt);
+            if (!zombie.next && zombie.planWait === 0) {
+                zombie.next = paths?.get(`${Math.floor(zombie.x)},${Math.floor(zombie.z)}`);
+                if (!zombie.next) zombie.planWait = .3;
+            }
+            zombie.walking = false;
+            if (zombie.next) {
+                const [x, z] = zombie.next;
+                const dx = x + .5 - zombie.x;
+                const dz = z + .5 - zombie.z;
+                const distance = Math.hypot(dx, dz);
+                const speed = speeds.zombieSpeed * zombieTypes[zombie.type].speed + checkpointIndex * .2;
+                const step = Math.min(distance, speed * movementTime);
+                if (distance > 0) move(zombie, dx / distance * step, dz / distance * step);
+                if (distance <= step + .001) {
+                    zombie.x = x + .5;
+                    zombie.z = z + .5;
+                    zombie.next = null;
+                }
+            }
+            if (Math.hypot(zombie.x - player.x, zombie.z - player.z) < .75 && gameClock >= invincibleUntil) {
+                hitPlayer();
+                break;
+            }
+        }
+    }
+
+    function hitPlayer() {
+        health -= 1;
+        if (health === 0) health = 3;
+        updateEscapeHud();
+        player.x = respawn.x;
+        player.z = respawn.z;
+        stopMoving();
+        invincibleUntil = gameClock + 2.1;
+        $('arenaNote').textContent = 'A zombie tagged you! Back to your last checkpoint.';
     }
 
     function move(actor, dx, dz) {
@@ -876,57 +1141,76 @@
         if (canStand(actor.x + dx, actor.z)) actor.x += dx;
         if (canStand(actor.x, actor.z + dz)) actor.z += dz;
         actor.walking = Math.hypot(actor.x - oldX, actor.z - oldZ) > .001;
+        if (actor.walking) {
+            const movedX = actor.x - oldX;
+            const movedZ = actor.z - oldZ;
+            const difference = Math.abs(movedX) - Math.abs(movedZ);
+            const faceX = difference > .00001 ||
+                (Math.abs(difference) <= .00001 && movedX > 0 && movedZ < 0);
+            actor.facing = faceX
+                ? (movedX > 0 ? 'x+' : 'x-')
+                : (movedZ > 0 ? 'z+' : 'z-');
+        }
     }
 
-    function update(dt, time) {
-        let screenX = Number(keys.has('right')) - Number(keys.has('left'));
-        let screenY = Number(keys.has('down')) - Number(keys.has('up'));
+    function update(dt) {
+        gameClock += dt;
+        const ready = replacements.filter((entry) => entry.due <= gameClock);
+        replacements = replacements.filter((entry) => entry.due > gameClock);
+        ready.forEach((entry) => spawnAtGate(entry.type));
+        const screenX = Number(keys.has('right')) - Number(keys.has('left'));
+        const screenY = Number(keys.has('down')) - Number(keys.has('up'));
         let dx = screenX + screenY;
         let dz = screenY - screenX;
         if (dx || dz) destination = null;
         else if (destination) {
-            dx = destination.x - player.x;
-            dz = destination.z - player.z;
-            if (Math.hypot(dx, dz) < .15) destination = null;
+            dx = destination.waypoint[0] + .5 - player.x;
+            dz = destination.waypoint[1] + .5 - player.z;
+            if (Math.hypot(dx, dz) < .001) {
+                const key = destination.waypoint.join(',');
+                const next = destination.paths.get(key);
+                if (next) {
+                    destination.waypoint = next;
+                    dx = next[0] + .5 - player.x;
+                    dz = next[1] + .5 - player.z;
+                } else {
+                    destination = null;
+                    dx = 0;
+                    dz = 0;
+                }
+            }
         }
         const length = Math.hypot(dx, dz);
         player.walking = false;
-        if (length > .01) move(player, dx / length * dt * 3.3, dz / length * dt * 3.3);
-        teammate.walking = false;
-        if (!reducedMotion.matches) {
-            const tx = player.x + 2.2;
-            const tz = player.z - 1.4;
-            const distance = Math.hypot(tx - teammate.x, tz - teammate.z);
-            if (distance > .4) move(teammate, (tx - teammate.x) / distance * dt * 1.6, (tz - teammate.z) / distance * dt * 1.6);
-        }
-        zombies.forEach((zombie, index) => {
-            zombie.walking = false;
-            if (reducedMotion.matches) return;
-            const distance = Math.hypot(zombie.x - player.x, zombie.z - player.z);
-            const chase = distance < 4.5;
-            const tx = chase ? player.x : zombie.homeX + Math.sin(time / 2300 + index) * 1.3;
-            const tz = chase ? player.z : zombie.homeZ + Math.cos(time / 2800 + index) * 1.3;
-            const length = Math.hypot(tx - zombie.x, tz - zombie.z);
-            if (length > .1) move(zombie, (tx - zombie.x) / length * dt * .7, (tz - zombie.z) / length * dt * .7);
-            if (distance < .75 && time > invincibleUntil) {
-                player.x = 7;
-                player.z = 12;
+        if (length > .001) {
+            const distance = destination ? Math.min(length, dt * speeds.playerSpeed) : dt * speeds.playerSpeed;
+            move(player, dx / length * distance, dz / length * distance);
+            if (destination && !player.walking) {
                 destination = null;
-                invincibleUntil = time + 3500;
-                $('arenaNote').textContent = 'Tagged! Back at camp. Your supplies and story are safe.';
+                $('arenaNote').textContent = 'The route is blocked. Tap another spot or use the direction controls.';
             }
-        });
-        supplies.forEach((s) => {
-            if (s.found || Math.hypot(s.x - player.x, s.z - player.z) > .8) return;
-            s.found = true;
-            const count = supplies.filter((item) => item.found).length;
-            $('supplyCount').textContent = `Supplies ${count} / 5`;
-            $('arenaNote').textContent = count === 5 ? 'All supplies found! Head to the blue extraction pad.' : `Supply collected. ${5 - count} left.`;
-        });
-        if (supplies.every((s) => s.found) && Math.hypot(player.x - 16, player.z - 16) < 1) {
-            round += 1;
-            resetRound();
-            $('arenaNote').textContent = 'You both made it! New round. The conversation continues below.';
+        }
+        updateTeammate(dt);
+        updateZombies(dt);
+        const checkpoint = checkpoints[checkpointIndex];
+        if (checkpoint && Math.hypot(player.x - checkpoint.x, player.z - checkpoint.z) < .9) {
+            respawn = { ...checkpoint };
+            checkpointIndex += 1;
+            const reinforcements = Math.min(2, 14 - zombies.length - replacements.length);
+            for (let index = 0; index < reinforcements; index += 1) {
+                const type = zombieOrder[(checkpointIndex + index) % zombieOrder.length];
+                spawnAtGate(type);
+            }
+            $('arenaNote').textContent = objectives[checkpointIndex - 1].done + ' More zombies are coming!';
+            updateEscapeHud();
+        }
+        if (checkpointIndex === checkpoints.length && Math.hypot(player.x - exit.x, player.z - exit.z) < .9) {
+            routesFinished += 1;
+            checkpointIndex = 0;
+            checkpoints = createCheckpoints();
+            respawn = { x: player.x, z: player.z };
+            $('arenaNote').textContent = 'Route complete! Keep surviving: a new fuel can, generator, and radio tower are marked.';
+            updateEscapeHud();
         }
     }
 
@@ -934,7 +1218,8 @@
         const dt = Math.min((time - lastFrame) / 1000, .04);
         lastFrame = time;
         if (!document.hidden && !$('arenaPanel').hidden && !wardrobe.open) {
-            if (!ended && !$('finish').open) update(dt, time);
+            const drawerOpen = $('timelineToggle').getAttribute('aria-expanded') === 'true';
+            if (!ended && pending && !drawerOpen && !$('intro').open && !$('finish').open && !$('reviewNotes').open) update(dt);
             draw(time);
         }
         window.requestAnimationFrame(frame);
@@ -948,9 +1233,9 @@
     }
 
     function movementBlocked(target) {
-        const drawerOpen = narrowLayout.matches && $('timelineToggle').getAttribute('aria-expanded') === 'true';
-        const editing = target instanceof Element && target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"], #timelinePanel');
-        return ended || document.hidden || $('arenaPanel').hidden || wardrobe.open || $('finish').open || drawerOpen || Boolean(editing);
+        const drawerOpen = $('timelineToggle').getAttribute('aria-expanded') === 'true';
+        const editing = target instanceof Element && target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"], #timelinePanel, #chatHistory');
+        return ended || !pending || document.hidden || $('arenaPanel').hidden || wardrobe.open || $('intro').open || $('finish').open || $('reviewNotes').open || drawerOpen || Boolean(editing);
     }
 
     window.addEventListener('keydown', (event) => {
@@ -958,6 +1243,7 @@
         const direction = directions[event.key.toLowerCase()];
         if (!direction) return;
         event.preventDefault();
+        destination = null;
         keys.add(direction);
     });
     window.addEventListener('keyup', (event) => {
@@ -975,35 +1261,12 @@
     });
     window.addEventListener('pagehide', pauseStory);
     window.addEventListener('pageshow', resumeStory);
-    $('appearanceButton').addEventListener('click', () => {
-        if (ended) return;
+    BlockAvatar.wardrobe($('appearanceButton'), wardrobe, appearance, () => {}, () => {
         pauseStory();
         stopMoving();
-        wardrobe.showModal();
-        showAvatarPreview();
-    });
-    wardrobe.addEventListener('close', () => {
+    }, () => {
         stopMoving();
         resumeStory();
-        $('appearanceButton').focus({ preventScroll: true });
-    });
-    const appearanceFields = [
-        ['pronounsSelect', 'pronouns'], ['hairSelect', 'hair'], ['hairColorSelect', 'hairColor'],
-        ['outfitSelect', 'outfit'], ['hatSelect', 'hat'], ['skinSelect', 'skin']
-    ];
-    appearanceFields.forEach(([id, field]) => {
-        $(id).addEventListener('change', () => {
-            appearance[field] = $(id).value;
-            showAvatarPreview();
-        });
-    });
-    $('randomLook').addEventListener('click', () => {
-        [['outfitSelect', 'outfit'], ['hatSelect', 'hat']].forEach(([id, field]) => {
-            const select = $(id);
-            select.selectedIndex = Math.floor(Math.random() * select.options.length);
-            appearance[field] = select.value;
-        });
-        showAvatarPreview();
     });
     $('timelineToggle').addEventListener('click', () => {
         setTimeline($('timelineToggle').getAttribute('aria-expanded') !== 'true');
@@ -1011,7 +1274,7 @@
     $('closeTimeline').addEventListener('click', () => setTimeline(false));
     narrowLayout.addEventListener('change', () => setTimeline(false, false));
     document.addEventListener('keydown', (event) => {
-        if (wardrobe.open) return;
+        if (wardrobe.open || $('reviewNotes').open) return;
         if (event.key === 'Escape' && $('timelineToggle').getAttribute('aria-expanded') === 'true') {
             setTimeline(false);
         }
@@ -1021,6 +1284,7 @@
             if (movementBlocked(event.target)) return;
             event.preventDefault();
             control.setPointerCapture(event.pointerId);
+            destination = null;
             keys.add(control.dataset.move);
         });
         const release = () => keys.delete(control.dataset.move);
@@ -1030,6 +1294,7 @@
         control.addEventListener('keydown', (event) => {
             if (movementBlocked(event.target) || ![' ', 'Enter'].includes(event.key)) return;
             event.preventDefault();
+            destination = null;
             keys.add(control.dataset.move);
         });
         control.addEventListener('keyup', release);
@@ -1039,24 +1304,50 @@
         if (movementBlocked(event.target)) return;
         arena.focus({ preventScroll: true });
         const box = canvas.getBoundingClientRect();
-        const x = (event.clientX - box.left - width / 2) / tile;
-        const z = (event.clientY - box.top - worldTop) / (tile * .48);
+        if (!tile) return;
+        const x = (event.clientX - box.left - originX) / tile;
+        const z = (event.clientY - box.top - originY) / (tile * .5);
         const target = { x: (x + z) / 2, z: (z - x) / 2 };
-        if (canStand(target.x, target.z)) destination = target;
-        else $('arenaNote').textContent = 'Tap open ground inside the island to move.';
+        keys.clear();
+        destination = null;
+        if (target.x < .7 || target.z < .7 || target.x > worldSize - .7 || target.z > worldSize - .7) {
+            $('arenaNote').textContent = 'Tap ground inside the island to move.';
+            return;
+        }
+        const goal = nearestOpenCell(target.x, target.z);
+        const start = nearestOpenCell(player.x, player.z, true);
+        if (!goal || !start) {
+            $('arenaNote').textContent = 'Tap closer to an open path, or use the direction controls.';
+            return;
+        }
+        const paths = buildPaths(goal);
+        if (!paths.has(start.join(','))) {
+            $('arenaNote').textContent = 'No route found. Tap another spot or use the direction controls.';
+            return;
+        }
+        destination = { waypoint: start, paths };
     });
     $('postButton').addEventListener('click', () => setPhoneView('post'));
+    $('intro').addEventListener('close', () => {
+        resumeStory();
+        if (canvasReady) arena.focus({ preventScroll: true });
+    });
     $('messagesButton').addEventListener('click', () => setPhoneView('messages'));
     $('inboxButton').addEventListener('click', () => setPhoneView('messages'));
     $('helpButton').addEventListener('click', () => finish('help'));
     $('reviewButton').addEventListener('click', () => {
         $('finish').close();
-        if (narrowLayout.matches) setTimeline(true);
-        else $('timeline').focus({ preventScroll: true });
+        setTimeline(true);
+    });
+    $('reviewNotes').addEventListener('close', () => {
+        if ($('timelineToggle').getAttribute('aria-expanded') === 'true') {
+            $('timeline').focus({ preventScroll: true });
+        }
     });
     $('restartButton').addEventListener('click', restart);
     $('retrySave').addEventListener('click', saveProgress);
     new ResizeObserver(resize).observe(arena);
+    drawZombiePreviews();
     restart();
     if (canvasReady) window.requestAnimationFrame(frame);
     else {

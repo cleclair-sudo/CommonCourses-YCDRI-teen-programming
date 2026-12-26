@@ -6,6 +6,7 @@
 {% block extra_css %}
 <link rel="stylesheet" href="{{ url_for('cyberstalking_denigration.static', filename='phone/phone.css') }}">
 <link rel="stylesheet" href="{{ url_for('.static', filename='survival/survival.css') }}">
+<link rel="stylesheet" href="{{ url_for('capture_the_flag.static', filename='arena/avatar.css') }}">
 {% endblock %}
 
 {% block content %}
@@ -26,23 +27,34 @@
             <div class="sc-tools">
                 <button type="button" id="timelineToggle" aria-controls="timelinePanel" aria-expanded="false">Timeline</button>
                 <button type="button" id="helpButton">Leave &amp; get help</button>
+                <button type="button" id="appearanceButton" aria-label="Change outfit" title="Change outfit" aria-haspopup="dialog" aria-controls="wardrobe">
+                    <svg class="shirt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 4 5 1 9l4 3 2-2v11h10V10l2 2 4-3-3-4-4-2a4 4 0 0 1-8 0Z"/></svg>
+                </button>
             </div>
         </header>
 
         <section id="arenaPanel" aria-label="Roblox-style survival arena">
             <div class="sc-hud">
-                <span>Survivors <strong>2 / 12</strong></span>
-                <span id="supplyCount" role="status">Supplies 0 / 5</span>
+                <span id="playerHealth">Health 3 / 3</span>
                 <div class="sc-hud-tools">
-                    <span id="roundCount">Round 1</span>
-                    <button type="button" id="appearanceButton" aria-haspopup="dialog" aria-controls="wardrobe">Change look</button>
+                    <span id="teammateKills">Skibidi: 0 zombies stopped</span>
+                    <span id="routesFinished">Routes 0</span>
+                    <span id="checkpointCount">0 / 3 | Next: Fuel can</span>
                 </div>
             </div>
-            <div class="sc-arena" id="arena" tabindex="0" role="group" aria-label="Move with WASD or arrow keys, or tap the ground. Collect five glowing supply crates, then enter the blue extraction pad. Zombies send you back to camp without losing supplies.">
-                <canvas id="world" aria-label="Isometric block survival world with two players and roaming zombies">Use the story controls below to play the conversation without the visual arena.</canvas>
+            <p class="sc-controls" id="speedWarning" role="alert" hidden></p>
+            <div class="sc-arena" id="arena" tabindex="0" role="group" aria-label="Avoid zombies, find fuel, power the generator, and activate the radio tower to unlock the exit. Move with WASD, arrow keys, direction buttons, or tap the ground.">
+                <canvas id="world" aria-label="Isometric block survival world with two players and pursuing zombies">Use the story controls below to play the conversation without the visual arena.</canvas>
+                <canvas class="sc-map" id="escapeMap" width="180" height="180" role="img" aria-label="Map: gold is you, cream is skibidi, dark blue dots are slow zombies, green dots are regular zombies, red dots are fast zombies, turquoise is the next checkpoint, blue is the open exit, brown blocks are obstacles, and gray bars are zombie gates."></canvas>
+                <aside class="sc-chat" aria-labelledby="chatTitle">
+                    <header><h2 id="chatTitle">Chat</h2><span>All</span></header>
+                    <p id="chatEmpty">No messages yet.</p>
+                    <div id="chatHistory" role="log" aria-label="Player message history" aria-live="off" tabindex="0"></div>
+                </aside>
                 <div class="sc-bubble sc-bubble-you" id="yourBubble" hidden></div>
                 <div class="sc-bubble" id="theirBubble" hidden></div>
-                <div class="sc-arena-note" id="arenaNote" role="status">Collect 5 supplies. Reach the blue extraction pad.</div>
+                <p class="sc-choice-pause" id="choicePause" role="status" hidden>Make a choice at the bottom</p>
+                <div class="sc-arena-note" id="arenaNote" role="status">Find the orange fuel can. Follow the turquoise map marker!</div>
                 <div class="sc-pad" aria-label="Touch movement controls">
                     <button type="button" data-move="up" aria-label="Move north">W</button>
                     <button type="button" data-move="left" aria-label="Move west">A</button>
@@ -50,8 +62,42 @@
                     <button type="button" data-move="right" aria-label="Move east">D</button>
                 </div>
             </div>
-            <p class="sc-controls">WASD / arrow keys work after choosing replies too. Or tap the ground to move. You're outlined in maroon. Collect supplies and avoid zombies.</p>
+            <p class="sc-controls">Move with WASD, arrow keys, direction buttons, or tap the ground. Follow the turquoise objective marker, then reach the blue exit to start another route. Tags respawn you; the chase keeps going.</p>
         </section>
+        <dialog class="sc-intro" id="intro" aria-labelledby="introTitle" aria-describedby="introGame introStory">
+            <h2 id="introTitle">Survive the island</h2>
+            <p id="introStory">You are playing a zombie survival game on Roblox, and you and skibidi.112613 are the only survivors. You team up and play together multiple times over the next few weeks. You have been flirty in game chat, so you start a conversation to get to know them better and find out whether they are also a kid. Your replies shape what happens next.</p>
+            <h3>Your escape plan</h3>
+            <ol class="sc-intro-plan" id="introGame">
+                <li><strong>Find fuel.</strong> Collect the orange fuel can.</li>
+                <li><strong>Restore power.</strong> Reach the yellow generator to fuel it.</li>
+                <li><strong>Call for rescue.</strong> Activate the radio tower, then run to the blue exit to finish your route. New routes keep the chase going until your conversation reaches an ending.</li>
+            </ol>
+            <p>Walk up to each objective to complete it. Their locations change every game; follow the turquoise dot on your map. Each objective saves your respawn point, but brings more zombies.</p>
+            <p><strong>Stay with skibidi.</strong> He follows you and slashes up to two nearby zombies with his sword every few seconds. Gates surround the entire island; replacements climb in from all four sides, so keep moving!</p>
+            <h3>Know your zombies</h3>
+            <div class="sc-zombie-guide">
+                <figure>
+                    <canvas width="140" height="150" data-zombie-preview="slow" role="img" aria-label="Slow zombie wearing blue"></canvas>
+                    <figcaption><strong>Blue: shambler</strong><span>The slowest type.</span></figcaption>
+                </figure>
+                <figure>
+                    <canvas width="140" height="150" data-zombie-preview="regular" role="img" aria-label="Regular zombie wearing green"></canvas>
+                    <figcaption><strong>Green: walker</strong><span>Steady pursuit.</span></figcaption>
+                </figure>
+                <figure>
+                    <canvas width="140" height="150" data-zombie-preview="fast" role="img" aria-label="Fast zombie wearing red"></canvas>
+                    <figcaption><strong>Red: runner</strong><span>Fast. Keep moving!</span></figcaption>
+                </figure>
+            </div>
+            <h3>Controls &amp; chat</h3>
+            <ul class="sc-intro-plan">
+                <li><strong>Move:</strong> WASD, arrow keys, direction buttons, or tap ground to route around obstacles.</li>
+                <li><strong>Keep going:</strong> Tags send you back to your last checkpoint. Health refills after three tags; there is no game-over.</li>
+                <li><strong>Choose a reply:</strong> The game pauses. After you reply, zombies slow down and cannot tag you for <strong>0.5 seconds</strong>.</li>
+            </ul>
+            <form method="dialog"><button type="submit">Start playing</button></form>
+        </dialog>
 
         <section class="sc-social" id="socialPanel" aria-label="Phone" hidden>
             <p class="sc-platform-note" id="platformNote"></p>
@@ -117,67 +163,13 @@
             </div>
         </section>
     </section>
-    <dialog class="sc-wardrobe" id="wardrobe" aria-labelledby="wardrobeTitle" aria-describedby="wardrobeNote">
-        <p class="sc-eyebrow">YOUR AVATAR</p>
-        <h2 id="wardrobeTitle">Make it your own</h2>
-        <p id="wardrobeNote">Pick your pronouns, then mix any hair, outfit, and hat. The game and conversation pause while you're here.</p>
-        <div class="sc-wardrobe-body">
-            <figure class="sc-avatar-preview">
-                <canvas id="avatarPreview" width="420" height="420" role="img" aria-label="Your customized block avatar"></canvas>
-                <figcaption id="avatarSummary" role="status">You (he/him). Always outlined in maroon.</figcaption>
-            </figure>
-            <div class="sc-wardrobe-options">
-                <label for="pronounsSelect">Pronouns</label>
-                <select id="pronounsSelect" autofocus>
-                    <option value="he/him">he/him</option>
-                    <option value="she/her">she/her</option>
-                    <option value="they/them">they/them</option>
-                </select>
-                <label for="hairSelect">Hairstyle</label>
-                <select id="hairSelect">
-                    <option value="short">Short sweep</option>
-                    <option value="pigtails">Long pigtails</option>
-                    <option value="bob">Bob cut</option>
-                    <option value="curls">Curls</option>
-                    <option value="bald">Bald</option>
-                </select>
-                <label for="hairColorSelect">Hair color</label>
-                <select id="hairColorSelect">
-                    <option value="brown">Brown</option>
-                    <option value="black">Black</option>
-                    <option value="blond">Blond</option>
-                    <option value="ginger">Ginger</option>
-                    <option value="purple">Purple</option>
-                </select>
-                <label for="outfitSelect">Outfit</label>
-                <select id="outfitSelect">
-                    <option value="hoodie">Library hoodie</option>
-                    <option value="banana">Banana pajamas</option>
-                    <option value="disco">Disco robot</option>
-                    <option value="dino">Dinosaur onesie</option>
-                </select>
-                <label for="hatSelect">Headwear</label>
-                <select id="hatSelect">
-                    <option value="propeller">Propeller cap</option>
-                    <option value="cone">Traffic cone</option>
-                    <option value="crown">Tiny crown</option>
-                    <option value="egg">Fried egg</option>
-                    <option value="none">No hat</option>
-                </select>
-                <label for="skinSelect">Skin tone</label>
-                <select id="skinSelect">
-                    <option value="light">Light</option>
-                    <option value="warm" selected>Warm</option>
-                    <option value="tan">Tan</option>
-                    <option value="brown">Brown</option>
-                    <option value="deep">Deep</option>
-                </select>
-                <button type="button" id="randomLook">Surprise me</button>
-            </div>
-        </div>
-        <form method="dialog" class="sc-wardrobe-actions">
-            <button type="submit">Back to game</button>
-        </form>
+    <dialog class="sc-wardrobe" id="wardrobe" aria-labelledby="wardrobeTitle"></dialog>
+    <dialog class="sc-finish sc-review-notes" id="reviewNotes" aria-labelledby="reviewNotesTitle">
+        <p class="sc-eyebrow">YOUR PATH / LEARNING NOTES</p>
+        <h2 id="reviewNotesTitle">Look back at what happened</h2>
+        <p>These notes explain the choices on your path. You are not to blame for someone pressuring or threatening you.</p>
+        <ol id="reviewNotesList"></ol>
+        <form method="dialog"><button type="submit">Continue to timeline</button></form>
     </dialog>
     <dialog class="sc-finish" id="finish" aria-labelledby="finishTitle">
         <p class="sc-eyebrow" id="finishVerdict"></p>
@@ -203,5 +195,6 @@
 {% endif %}
 <script>window.survivalCourseId = {{ course.id | tojson }};</script>
 <script src="{{ url_for('.static', filename='survival/story.js') }}"></script>
+<script src="{{ url_for('capture_the_flag.static', filename='arena/avatar.js') }}"></script>
 <script src="{{ url_for('.static', filename='survival/survival.js') }}"></script>
 {% endblock %}

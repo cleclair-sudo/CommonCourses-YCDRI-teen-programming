@@ -3,6 +3,7 @@
 {% block body_class %}ctf-page{% endblock %}
 {% block extra_css %}
 <link rel="stylesheet" href="{{ url_for('.static', filename='arena/arena.css') }}">
+<link rel="stylesheet" href="{{ url_for('.static', filename='arena/avatar.css') }}">
 {% endblock %}
 {% block content %}
 <main class="ctf-layout">
@@ -12,6 +13,9 @@
             <nav aria-label="Game tools">
                 <a href="/course/{{ course.id }}" aria-label="Return to course menu">Exit</a>
                 <button type="button" id="leave" aria-haspopup="dialog" aria-controls="pause">Leave &amp; get help</button>
+                <button type="button" id="appearanceButton" aria-label="Change outfit" title="Change outfit" aria-haspopup="dialog" aria-controls="wardrobe">
+                    <svg class="shirt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 4 5 1 9l4 3 2-2v11h10V10l2 2 4-3-3-4-4-2a4 4 0 0 1-8 0Z"/></svg>
+                </button>
             </nav>
         </header>
         <div class="ctf-hud">
@@ -53,12 +57,13 @@
                 </section>
                 <details class="ctf-notes" id="sceneNotes">
                     <summary>Controls</summary>
-                    <p class="ctf-controls">Move with WASD, arrow keys, or the direction buttons. You are <strong>@eggyfried</strong>, wearing a gold crown. Chat messages advance automatically after ten seconds of play, and the game pauses when you need to choose. Some choices move your character through the next event. The first ignored-rescue jail stay lasts 15 seconds; later ambush jail stays last two minutes. Paused time does not count. Hover over an option or focus it to read why you might choose it.</p>
+                    <p class="ctf-controls">Move with WASD, arrow keys, or the direction buttons. You are <strong>@eggyfried</strong>. Chat messages advance automatically after ten seconds of play, and the game pauses when you need to choose. Some choices move your character through the next event. The first ignored-rescue jail stay lasts 15 seconds; later ambush jail stays last two minutes. Paused time does not count. Hover over an option or focus it to read why you might choose it.</p>
                 </details>
             </section>
         </div>
     </section>
     <div class="ctf-action-tooltip" id="actionTooltip" role="tooltip" hidden></div>
+    <dialog id="wardrobe" aria-labelledby="wardrobeTitle"></dialog>
     <dialog id="intro" aria-labelledby="introTitle" aria-describedby="introText introHint">
         <h2 id="introTitle">Before you play</h2>
         <p id="introText"></p>
@@ -96,6 +101,7 @@
 <script src="{{ url_for('plugin_game_editor.text_script', plugin_id=course.id) }}"></script>
 {% endif %}
 <script src="{{ url_for('.static', filename='arena/story.js') }}"></script>
+<script src="{{ url_for('.static', filename='arena/avatar.js') }}"></script>
 <script src="{{ url_for('.static', filename='arena/world.js') }}"></script>
 <script src="{{ url_for('.static', filename='arena/arena.js') }}"></script>
 {% endblock %}

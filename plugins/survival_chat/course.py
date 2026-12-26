@@ -23,7 +23,7 @@ class SurvivalChatPlugin(CoursePlugin):
                 {
                     'id': 'survival_chat_path',
                     'title': 'Behind the Avatar',
-                    'content': 'Move around, collect supplies, and choose your replies. The story switches to Instagram when a game conversation crosses platforms.',
+                    'content': 'Explore an endless zombie chase with skibidi: find fuel, restore power, and call for rescue on randomized routes. Getting tagged respawns you. Choose your replies as the story moves from game chat to Instagram.',
                     'activity_type': 'game',
                     'game_url': '/game/survival-chat',
                     'button_text': 'Join the Game'

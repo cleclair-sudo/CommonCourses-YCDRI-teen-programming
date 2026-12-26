@@ -1,18 +1,23 @@
+const SC_SPEED_DEFAULTS = { playerSpeed: '6', zombieSpeed: '5.1' };
+const SC_SETTINGS = { ...SC_SPEED_DEFAULTS };
+const SC_SPEED_RULES = { type: 'number', min: 1, max: 12, step: 'any' };
+
 const SC_TIPS = {
-    age: 'Trying to check someone\'s age makes sense, but sharing your age or grade gives away information about you without verifying anything about them. A username, avatar, or claimed age is not proof of who is behind the screen.',
-    avatar: 'An avatar can look any age. Even when you know this, a familiar-looking character can make a stranger feel more trustworthy than the evidence supports.',
-    account: 'Account settings do not prove age. Mentioning parental controls, school stage, or screen-time limits can reveal that you are a child and give someone details about your routine.',
-    appearance: 'Confirming that your avatar looks like you adds an identifying detail. Someone may use worries about appearance or dating to build trust through praise. You deserve support without having to share private details.',
-    family: 'Details about siblings, a divorce, or feeling overlooked can reveal private information and emotional vulnerabilities. Someone can repeat those details back to create a sense of connection. A trusted friend or adult is a safer person to talk to.',
-    mirror: 'You shared your family situation first, so you cannot tell whether this person really has the same experience or is mirroring what you said to gain trust.',
-    region: 'A region, local weather, or a nearby city can narrow down where you live. Sharing a detail first also lets someone pretend they live nearby or have things in common.',
-    travel: 'A trip combines location information with a possible time and place to find you. Keep travel plans private when talking with someone you only know online.',
-    work: 'A parent\'s workplace, commute, or schedule can identify your family and suggest when adults are away. An ordinary-sounding question can collect information about your daily routine.',
-    gifts: 'Gifts can be used to build affection or make you feel that you owe something. You never owe someone your number, photos, attention, or a relationship because they gave you a gift.',
-    number: 'A personal phone number opens a new way to contact you outside the game and may connect to other accounts or identifying information. You do not need to share it. A number alone does not give someone access to your camera, photos, or accounts.',
-    studio: 'Small details can add up. A studio name, competition result, and costume description may lead to a public team post. Even a private personal account does not make public posts about you private.',
-    guilt: 'Withdrawing attention or saying "you do not like me enough" to get your number is pressure, not respect for a boundary. You do not need to prove that you like someone by sharing private information.',
-    secrecy: 'Being hesitant is a good boundary. Explaining that parents check your contacts also gives this person a chance to suggest hiding the conversation. You can simply say no without providing a reason.'
+    age: 'While it makes sense that you want to avoid talking to someone who is not age appropriate, giving personal information such as your age to strangers online can have the opposite effect. It can tell someone that you are part of a vulnerable age group without verifying anything about them. A username, even one with a popular saying or numbers that look like a birthday, is not proof that they are a kid. Saying they are in middle school is not proof either.',
+    avatar: 'In games where people design their own characters, you have no idea who is behind the screen. Even when we know this objectively, our brains can latch on to what we see, such as a character that looks like another kid, and subconsciously trust that person more.',
+    account: 'Although you do not give your exact age, details about a child account, parental controls, and screen-time limits can reveal that you are a child. They also give someone information about your routine. An adult account does not verify the person\'s age: some people bypass restrictions, but that claim is not a reason to trust them.',
+    appearance: 'Confirming your physical appearance adds an identifying detail that can be combined with other facts. Sharing feelings of insecurity can also give someone a way to build a relationship through compliments and praise. You deserve support with worries about appearance, dating, or mean comments without having to share identifying information with an online stranger.',
+    family: 'You have shared that your parents are divorcing and that you feel overlooked. Depending on the place and the custody agreement, some divorce information may be public record. Feeling lonely or unsupported can give someone a way to gain your trust through attention. Details about little brothers also reveal siblings\' gender and approximate ages. None of this makes you responsible for someone else\'s behavior; a trusted friend or adult is a safer person to talk to.',
+    mirror: 'Because you offered information about your parents\' divorce first, you cannot be sure that skibidi.112613 really relates to it or has used what you said to seem similar. When talking about personal situations with a lot of emotion attached, it is best to speak with a trusted friend or adult.',
+    region: 'A region, local weather, or a nearby city gives someone more information about where you live. Offering that information first also gives them an opportunity to claim they live nearby or have things in common. A coincidence in chat is not proof that their story is true.',
+    travel: 'An upcoming holiday trip identifies both a location and a timeframe when you might be there. Offering the destination first also lets someone pretend they live nearby. Keep travel plans private when talking with someone you only know online.',
+    work: 'This feels like a normal question, but information about your parents\' jobs can help identify your family and location. A workplace, commute, and schedule may also suggest when adults are away or when you are available. Do not share your family\'s daily routine with an online stranger.',
+    gifts: 'Someone may send gifts to build affection and trust, then try to guilt you into doing something in return by saying you owe them. Your feelings here are based on limited, unverifiable conversations. You never owe someone your number, photos, attention, or a relationship because they gave you a gift.',
+    number: 'Moving a discussion from game chat to texting your real phone numbers increases the ways someone can reach you. Before, they could contact you while you were logged into the game; now they can message or call outside your gaming time and request pictures or video calls. Depending on account settings and public information, a number may connect to social profiles, other services, or identifying details. Public posts, recognizable locations, tags, and other people\'s profiles can reveal more. Someone might use those details for scams, account-recovery attempts, threats, or blackmail. A phone number alone does not grant access to your camera roll or accounts. You do not need to share your number to prove that you like someone.',
+    studio: 'What seemed like a harmless story led an internet stranger to pictures of you. Dance studios, sports teams, and other extracurricular groups often have public websites and social media. A studio rebrand, its name or initials, a competition result, and costume details can add up. Even a private personal account does not make public posts about you private.',
+    guilt: 'He tried to make you miss his attention so you would change your mind about sharing your number. Slow replies, withdrawal of affection, and saying you do not like him enough are pressure, not respect for a boundary. Recognize when a conversation makes you uncomfortable. You do not need to prove your feelings by sharing private information.',
+    secrecy: 'Good job being hesitant. However, saying your parents do not let you date and check your contacts gives him more personal information. Someone who wants secrecy can use that to suggest a fake contact name or lying to your parents. You can simply say no without explaining your parents\' rules.',
+    safety: 'Keep conversations with online strangers impersonal and do not share identifying information. Use an age-appropriate account with available filters and privacy settings. If a conversation makes you uncomfortable, stop replying or log off and tell a trusted adult. You can save the messages and ask for help even if you have already shared information. Review your timeline to see how small details added up.'
 };
 
 const scChoice = (label, next, tip, text) => ({ label, next, tip, text });
@@ -108,7 +113,7 @@ const SC_STORY = {
         app: 'texts',
         title: 'From nearby to meeting up',
         time: 'A few more weeks / text messages',
-        context: 'You discuss where you live and find out you are only two hours apart. The diagram now moves ahead to a few weeks of texting. skibidi.112613 starts pushing to meet in person. Moving off the game has given him a way to contact you outside your gaming time.',
+        context: 'You end up discussing where you both live and find out you are only two hours apart. After a few more weeks of texting, skibidi.112613 starts pushing the idea of meeting up in person.',
         messages: ['we should meet during the holidays. we\'re only like two hours away'],
         choices: [
             scChoice('Make a plan to meet during the holidays.', 'end:meetingRisk', null, 'Okay, let\'s make a plan for the holidays.'),
@@ -188,7 +193,7 @@ const SC_STORY = {
     studio: {
         title: 'How did he find that?',
         time: 'Several weeks later',
-        context: 'You talk about dance and soccer for weeks. You mention a studio rebrand, the initials of Anna Stephen\'s Studio, and a competition where your team placed third. Later, he knows the color of your costume. Your studio posted a photo on Instagram.',
+        context: 'You talk about your sports, dance and soccer, over the next few weeks. You mention that the former dance director\'s daughter took over and the studio is trying to rebrand, but the initials of Anna Stephen\'s Studio are awkward for team merchandise. A few more weeks go by and you become more comfortable chatting. You tell him about a big competition where your team placed third. He mentions your blue costume: the studio posted you on Instagram, and you cannot believe he found it.',
         messages: ['nice blue costume lol'],
         choices: [
             scChoice('Look at the Instagram post he found.', 'studioPost', SC_TIPS.studio, 'Wait, how did you find that?')
@@ -297,7 +302,7 @@ const SC_ENDINGS = {
     },
     backAgain: {
         kind: 'risk', title: 'The discomfort still matters',
-        detail: 'Logging out was a useful step. Going back does not remove the information he already connected to you. He found your studio and may use public posts to learn more. You can leave again, save the messages, and get help without apologizing.'
+        detail: 'You felt embarrassed or uncomfortable and logged out, which was a good step. Logging back on does not remove the identifying information already shared. The studio post may connect your name and image to a location. If you later block or ignore him, he may still try to contact you on other platforms. You can leave again, save messages, and tell a trusted adult without apologizing.'
     },
     adultThreat: {
         kind: 'good', title: 'You do not have to handle threats alone',
@@ -305,7 +310,7 @@ const SC_ENDINGS = {
     },
     respondThreat: {
         kind: 'risk', title: 'Responding may not stop the pressure',
-        detail: 'A reply may seem like the quickest way to prevent a comment, but giving in can lead to more demands. This is threatening behavior regardless of the person\'s age. Save the messages and involve a trusted adult rather than trying to manage it on your own.'
+        detail: 'Responding might stop this comment, but it can lead to more intense threats or demands to talk or send things. Even if he really is a boy your age, this is alarming, manipulative behavior, not something you should have to accept in a relationship. He has connected game chat to the studio post and is now harassing you on another platform. You cannot predict how far the threats will go; save the messages and tell a trusted adult so they can help keep things from escalating.'
     },
     ignoreTexts: {
         kind: 'risk', title: 'Not replying is a start; get support too',
@@ -326,7 +331,17 @@ const SC_ENDINGS = {
 };
 
 window.CommonCourseGameText?.register('survival_chat', 'survival', {
+    'Game settings': SC_SETTINGS,
     SC_TIPS,
     SC_STORY,
     SC_ENDINGS
+}, {
+    [JSON.stringify(['Game settings', 'playerSpeed'])]: {
+        ...SC_SPEED_RULES,
+        description: 'Player speed in world units per second, from 1 to 12.'
+    },
+    [JSON.stringify(['Game settings', 'zombieSpeed'])]: {
+        ...SC_SPEED_RULES,
+        description: 'Base speed in world units per second, from 1 to 12. Zombie types move at different speeds.'
+    }
 });

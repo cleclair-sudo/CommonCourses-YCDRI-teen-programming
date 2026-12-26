@@ -11,6 +11,7 @@ class CtfWorld {
         this.held = new Map();
         this.paused = false;
         this.replyPaused = false;
+        this.appearance = { ...BlockAvatar.defaults };
         this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
         this.walls = [
             { x: 7, z: 5, w: 1.5, d: 3, h: 1.5 },
@@ -612,10 +613,6 @@ class CtfWorld {
         const stride = moving ? Math.sin(this.clock * 10 + x) * .16 : 0;
         const bounce = moving ? Math.abs(Math.sin(this.clock * 10 + x)) * .07 : 0;
         const waving = this.guided && this.storyStage === 'release' && actor !== this.player && actor.team === 'blue';
-        const skin = ['#ffdaaa', '#e7ac78', '#c68558'];
-        const shirt = actor.team === 'blue'
-            ? ['#69caff', '#258dd2', '#1768aa']
-            : ['#ffad88', '#ee5b4c', '#ba382f'];
         const shadow = this.project(x, z);
         const ctx = this.ctx;
         ctx.beginPath();
@@ -623,42 +620,10 @@ class CtfWorld {
         ctx.ellipse(shadow.x, shadow.y, shadowSize * .55, shadowSize * .23, 0, 0, Math.PI * 2);
         ctx.fillStyle = actor === this.player ? '#f5d65a99' : '#17322555';
         ctx.fill();
-        const facing = actor.facing || 'z+';
-        const side = facing.startsWith('x');
-        const pants = ['#526580', '#35455f', '#26354c'];
-        const dark = ['#252b35', '#252b35', '#252b35'];
-        const mouth = ['#80533d', '#80533d', '#80533d'];
-        if (side) {
-            this.box(x - .12 + stride, z - .29, .42, .23, .65 + bounce, pants);
-            this.box(x - .12 - stride, z + .06, .42, .23, .65 + bounce, pants);
-            this.box(x - .19, z - .37, .48, .74, .8, shirt, .65 + bounce);
-            this.box(x - .15 - stride, z - .59, .38, .2, .68, skin, .7 + bounce);
-            this.box(x - .15 + stride, z + .39, .38, .2, .68, skin, (waving ? 1.65 : .7) + bounce);
-            this.box(x - .22, z - .28, .5, .56, .56, skin, 1.47 + bounce);
-            if (facing === 'x+') {
-                this.box(x + .285, z - .15, .025, .07, .08, dark, 1.76 + bounce);
-                this.box(x + .285, z + .09, .025, .07, .08, dark, 1.76 + bounce);
-                this.box(x + .285, z - .08, .025, .18, .035, mouth, 1.63 + bounce);
-            }
-        } else {
-            this.box(x - .29, z - .12 + stride, .23, .42, .65 + bounce, pants);
-            this.box(x + .06, z - .12 - stride, .23, .42, .65 + bounce, pants);
-            this.box(x - .37, z - .19, .74, .48, .8, shirt, .65 + bounce);
-            this.box(x - .59, z - .15 - stride, .2, .38, .68, skin, .7 + bounce);
-            this.box(x + .39, z - .15 + stride, .2, .38, .68, skin, (waving ? 1.65 : .7) + bounce);
-            this.box(x - .28, z - .22, .56, .5, .56, skin, 1.47 + bounce);
-            if (facing === 'z+') {
-                this.box(x - .15, z + .285, .07, .025, .08, dark, 1.76 + bounce);
-                this.box(x + .09, z + .285, .07, .025, .08, dark, 1.76 + bounce);
-                this.box(x - .08, z + .285, .18, .025, .035, mouth, 1.63 + bounce);
-            }
-        }
-        if (actor === this.player) {
-            this.box(x - .32, z - .25, .64, .56, .15, ['#ffe397', '#e7b93c', '#af7d25'], 2.03 + bounce);
-            [-.24, 0, .24].forEach((offset) => this.box(x + offset - .05, z + .18, .1, .1, .2, ['#fff0ad', '#e7b93c', '#af7d25'], 2.18 + bounce));
-        } else {
-            this.box(x - .3, z - .24, .6, .54, .12, ['#354455', '#293646', '#1d2834'], 1.99 + bounce);
-        }
+        const look = actor === this.player ? this.appearance : {
+            ...BlockAvatar.defaults, outfit: actor.team, hairColor: 'black', hat: 'none'
+        };
+        BlockAvatar.draw(this.box.bind(this), actor, look, stride, bounce, waving);
         const protectedSpawn = actor.protectedUntil > this.clock && actor.jail <= 0;
         const tag = actor.jail > 0 ? ' / JAILED' : protectedSpawn ? ' / SAFE' : '';
         this.label(`${actor.name}${tag}`, x, z, 2.65, actor.team === 'blue' ? '#255d87' : '#8a302b');

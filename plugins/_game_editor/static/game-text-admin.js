@@ -272,14 +272,23 @@
         title.className = 'gt-field-title';
         title.textContent = fieldName(path);
 
-        const textarea = document.createElement('textarea');
-        textarea.id = `gt-field-${++fieldNumber}`;
-        title.htmlFor = textarea.id;
-        textarea.value = drafts.get(key) ?? '';
-        textarea.maxLength = 20000;
-        textarea.rows = Math.min(7, Math.max(3, Math.ceil(textarea.value.length / 100)));
-        textarea.addEventListener('input', () => {
-            drafts.set(key, textarea.value);
+        const rules = catalog.fieldOptions?.[key];
+        const input = document.createElement(rules?.type === 'number' ? 'input' : 'textarea');
+        input.id = `gt-field-${++fieldNumber}`;
+        title.htmlFor = input.id;
+        input.value = drafts.get(key) ?? '';
+        if (rules?.type === 'number') {
+            input.type = 'number';
+            input.min = rules.min;
+            input.max = rules.max;
+            input.step = rules.step;
+            input.required = true;
+        } else {
+            input.maxLength = 20000;
+            input.rows = Math.min(7, Math.max(3, Math.ceil(input.value.length / 100)));
+        }
+        input.addEventListener('input', () => {
+            drafts.set(key, input.value);
             $('saveStatus').textContent = 'Unsaved changes';
         });
         const fieldPath = document.createElement('span');
@@ -290,11 +299,20 @@
 
         const original = document.createElement('details');
         const summary = document.createElement('summary');
-        summary.textContent = 'Show original text';
+        summary.textContent = rules?.type === 'number' ? 'Show original value' : 'Show original text';
         const originalText = document.createElement('p');
         originalText.textContent = defaults.get(key) ?? '';
         original.append(summary, originalText);
-        card.append(title, textarea, fieldPath, original);
+        card.append(title, input);
+        if (rules?.description) {
+            const hint = document.createElement('span');
+            hint.id = `${input.id}-hint`;
+            hint.className = 'gt-field-path';
+            hint.textContent = rules.description;
+            input.setAttribute('aria-describedby', hint.id);
+            card.append(hint);
+        }
+        card.append(fieldPath, original);
         return card;
     }
 
@@ -352,6 +370,9 @@
             }
 
             catalog = frameCatalog;
+            const hasSettings = Object.keys(catalog.fieldOptions || {}).length > 0;
+            saveButton.textContent = hasSettings ? 'Save text and settings' : 'Save game text';
+            resetGameButton.textContent = hasSettings ? 'Reset text and settings' : 'Reset all game text';
             nodes = makeNodes(catalog);
             drafts = new Map(catalog.paths.map((item) => [JSON.stringify(item.path), item.value]));
             saved = new Map(drafts);
@@ -394,19 +415,34 @@
     }
 
     async function saveGame() {
+        for (const [key, rules] of Object.entries(catalog.fieldOptions || {})) {
+            if (rules.type !== 'number' || !drafts.has(key)) continue;
+            const value = drafts.get(key);
+            const number = Number(value);
+            if (!value.trim() || !Number.isFinite(number) || number < rules.min || number > rules.max) {
+                const path = JSON.parse(key);
+                const node = nodes.find((item) => prefixMatches(path, item.path));
+                if (node) selectNode(node);
+                const message = `${fieldName(path)} must be between ${rules.min} and ${rules.max}.`;
+                $('saveStatus').textContent = message;
+                toast(message, true);
+                return;
+            }
+        }
         const texts = editedTexts();
         const base = `/course/${encodeURIComponent(currentGame.plugin_id)}/editor/text`;
         await api(`${base}/${encodeURIComponent(currentGame.game_id)}`, 'PUT', { texts });
         const nodeId = selectedNode?.id;
-        toast('Game text saved');
+        toast('Changes saved');
         loadGame(currentGame, nodeId);
     }
 
     async function resetGame() {
-        if (!confirm(`Reset all text in "${currentGame.plugin_name} / ${humanize(currentGame.game_id)}" to plugin defaults?`)) return;
+        const content = Object.keys(catalog.fieldOptions || {}).length ? 'text and settings' : 'text';
+        if (!confirm(`Reset all ${content} in "${currentGame.plugin_name} / ${humanize(currentGame.game_id)}" to plugin defaults?`)) return;
         const base = `/course/${encodeURIComponent(currentGame.plugin_id)}/editor/text`;
         await api(`${base}/${encodeURIComponent(currentGame.game_id)}`, 'DELETE');
-        toast('Game text reset');
+        toast('Game defaults restored');
         loadGame(currentGame);
     }
 
@@ -427,7 +463,7 @@
 
         renderGames();
         gameSelect.addEventListener('change', () => {
-            if (hasUnsavedChanges() && !confirm('Discard unsaved game text changes?')) {
+            if (hasUnsavedChanges() && !confirm('Discard unsaved game changes?')) {
                 gameSelect.value = currentGame.game_id;
                 return;
             }

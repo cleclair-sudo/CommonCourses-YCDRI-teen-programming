@@ -81,7 +81,7 @@
         return paths;
     }
 
-    function register(pluginId, gameId, roots) {
+    function register(pluginId, gameId, roots, fieldOptions = {}) {
         const defaults = copy(roots);
         const paths = collectPaths(roots);
         const allowed = new Set(paths.map((path) => JSON.stringify(path)));
@@ -97,6 +97,7 @@
             gameId,
             roots,
             defaults,
+            fieldOptions,
             paths: paths.map((path) => ({
                 path,
                 value: getAt(roots, path),
