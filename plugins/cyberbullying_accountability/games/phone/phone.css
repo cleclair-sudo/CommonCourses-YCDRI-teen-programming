@@ -136,6 +136,9 @@
 .cb-finish::backdrop { background: #080d1dcc; }
 .cb-finish h2 { margin-bottom: 16px; font-size: 30px; line-height: 1.2; }
 .cb-finish p, .cb-finish li { margin-bottom: 14px; font-size: 15px; line-height: 1.6; }
+.cb-timeline-entry p, .cb-finish p { white-space: pre-line; }
+.cb-reveal { border-top: 6px solid #68428b; }
+.cb-comment-action:disabled { color: #69636f; cursor: default; }
 .cb-finish ul { padding-left: 20px; margin-bottom: 16px; }
 .cb-finish-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .cb-finish-actions .cb-button { flex: 1 1 180px; }

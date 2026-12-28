@@ -16,7 +16,7 @@ const adventure = {
             { text: 'wait isn’t she on falmouth’s field hockey team?', rating: 'Risky comment', feedback: 'That adds identifying info based on a guess. It can help people track someone down instead of addressing what happened.' },
             { text: 'pretty sure that’s the girl from falmouth field hockey. someone needs to do something', rating: 'Risky comment', feedback: 'Being upset makes sense, but naming a school and team can fuel a pile-on. Keep identifying guesses out of public comments.' }
         ],
-        paths: { send: 'teammate', likeComment: 'followup', repost: 'teammate', comment: 'notifications', scroll: 'end_scroll' }
+        paths: { send: 'teammate', likeComment: 'followup', repost: 'teammate', comment: 'notifications', scroll: 'reveal_scroll' }
     },
     followup: {
         title: 'A related video appears the next day',
@@ -49,17 +49,17 @@ const adventure = {
             { from: '@you', text: 'I think she’s on the Falmouth field hockey team.', own: true },
             { from: '@reply.one', text: 'Her full name is [name withheld]. Her profile is [account withheld].', identifying: true },
             { from: '@reply.two', text: 'Here are field hockey articles: [links withheld].', identifying: true },
-            { from: '@reply.three', text: 'Her address is [private address withheld].', identifying: true }
+            { from: '@reply.three', text: 'Her address is [private address withheld].', identifying: true, address: true }
         ],
         commentOptions: [
-            { text: 'yo this is doxing. take her address down', rating: 'Helpful, but not enough on its own', feedback: 'Calling out the risk is good. A reply alone doesn’t take the information down, though. Report those comments too.' },
-            { text: 'hold her accountable sure but leave her family out of it. delete the private info', rating: 'Helpful, but not enough on its own', feedback: 'That is the right boundary. The details are still visible, so reporting them is safer than replying alone.' }
+            { text: 'yes, this is definitely her. people need to take action', rating: 'Harmful comment', feedback: 'You reinforced an unverified identification and encouraged others to act against someone who may not be involved.' },
+            { text: 'that’s the girl from falmouth field hockey. everyone should call her out', rating: 'Harmful comment', feedback: 'Repeating an uncertain identity can encourage a pile-on. People may take a public call-out much further than you intended.' }
         ],
-        paths: { likeComment: 'end_like_details', reportComments: 'end_report_comments', deleteComment: 'end_delete_comment', reply: 'end_reply' }
+        paths: { likeComment: 'reveal_like_details', reportComments: 'reveal_report_comments', deleteComment: 'reveal_delete_comment', reply: 'reveal_reply' }
     },
     teammate: {
         title: 'Your teammate posts a stitch',
-        context: 'One of your teammates saw the repost and is extremely upset by the situation. She decides to stitch the original video and “expose” the girl. In this video she says the girl’s full name, the school she attends, and then devolves into bashing her field hockey skills and physical appearance.',
+        context: 'One of your teammates saw the video and is extremely upset by the situation. She decides to stitch the original video and “expose” the girl. In this video she says the girl’s full name, the school she attends, and then devolves into bashing her field hockey skills and physical appearance.',
         handle: '@samplays', avatar: 'T', scene: 'callout',
         image: 'phone.jpg', imageAlt: 'Stock photo of a smartphone',
         tag: 'YOUR TEAMMATE’S STITCH',
@@ -70,21 +70,134 @@ const adventure = {
             { from: '@teammate1', text: 'This has turned into personal attacks.' },
             { from: '@hockeyfriend', text: 'We can deal with what happened without posting private details.' }
         ],
-        paths: { repost: 'end_repost_stitch', scroll: 'end_ignore_stitch', messageTeammate: 'end_message_teammate', reportPost: 'end_report_stitch' }
+        paths: { repost: 'reveal_repost_stitch', likePost: 'reveal_like_stitch', messageTeammate: 'reveal_message_teammate', reportPost: 'reveal_report_stitch' }
     }
 };
 
+const exposedFamily = 'A video pops up on your feed a few days later from the account people had figured out was the girl’s. It turns out that she had the same name and similar features to the girl, but she isn’t actually the girl that threw the drink. People have been harassing her little sister on her walk to the bus stop, leaving threatening letters in her mailbox, and untrue chalk messages on the sidewalk. She and her family feel really unsafe and she isn’t even the person that did it.';
+const wrongPlayer = 'It turns out that she had the same name and similar features to the girl, but she isn’t actually the girl that threw the drink. She says that your teammate’s words were really hurtful and uncalled for, and that a lot more people started attacking her in the comments of the video as well as making their own videos on top of it.';
+const stitchReveal = 'A video pops up on your feed a few days later from the account of the field hockey player your teammate called out. ' + wrongPlayer;
+
+const reveals = {
+    reveal_scroll: {
+        title: 'A few scrolls later',
+        context: 'A few scrolls later, you see another POV of the situation and realize that it isn’t the girl you thought. You’re relieved that you didn’t end up commenting the wrong person.',
+        ending: 'end_scroll'
+    },
+    reveal_delete_comment: {
+        title: 'A few days later: deleting did not undo the harm',
+        context: exposedFamily,
+        ending: 'end_delete_comment'
+    },
+    reveal_report_comments: {
+        title: 'A few days later: the harassment has already happened',
+        context: exposedFamily,
+        ending: 'end_report_comments'
+    },
+    reveal_like_details: {
+        title: 'A few days later: the identifying comments were wrong',
+        context: exposedFamily,
+        ending: 'end_like_details'
+    },
+    reveal_reply: {
+        title: 'A few days later: an innocent family feels unsafe',
+        context: exposedFamily,
+        ending: 'end_reply'
+    },
+    reveal_repost_stitch: {
+        title: 'A few days later: the stitch accused the wrong player',
+        context: stitchReveal,
+        ending: 'end_repost_stitch'
+    },
+    reveal_like_stitch: {
+        title: 'A few days later: the video you liked was wrong',
+        context: stitchReveal,
+        ending: 'end_like_stitch'
+    },
+    reveal_message_teammate: {
+        title: 'A few hours later: while waiting for your teammate',
+        context: 'As you’re waiting for your teammate to respond, a video pops up on your feed a few hours later from the account of the field hockey player your teammate called out. ' + wrongPlayer,
+        ending: 'end_message_teammate'
+    },
+    reveal_report_stitch: {
+        title: 'A few hours later: while waiting for TikTok',
+        context: 'As you’re waiting to see if Tik Tok takes it down, a video pops up on your feed a few hours later from the account of the field hockey player your teammate called out. ' + wrongPlayer,
+        ending: 'end_report_stitch'
+    }
+};
+
+const factCheck = 'It’s incredibly important to be absolutely sure you have the right person before you post or comment anything online calling someone out. The viral and instantaneous nature of sharing things online means that misinformation can spread really quickly and reach many people before it’s exposed as false.';
+const personalAttacks = 'Additionally, even if this were the person who had thrown the drink, there’s a difference between holding them accountable and straight up attacking them in return. Personal appearance and skills at a sport are unrelated to the issue at hand. This also opens up the door for them to respond back in a similar manner and start saying mean things about you to defend themselves, which could escalate into a larger fight.';
+const teammateAdvice = 'Even if this were the person who had thrown the drink, there’s a difference between holding them accountable and straight up attacking them in return. Personal appearance and skills at a sport are unrelated to the issue at hand. Additionally, this opens up the door for them to respond back in a similar manner and start saying mean things about the commenter while defending themselves, which could escalate into a larger fight.';
+const innocentPlayer = 'Now that it’s been revealed that she was, in fact, accusing the wrong person, it makes the personal attacks about the innocent girl that much more of a problem.';
+const checkAccusations = 'Before posting anything accusatory online, it’s really important that you, or whoever is posting it, is absolutely sure that they have the right person. The viral and instantaneous nature of sharing things online means that misinformation can spread really quickly and reach many people before it’s exposed as false.';
+
 const endings = {
-    end_scroll: { verdict: 'Good choice', title: 'You didn’t guess who it was.', detail: 'You weren’t sure, so you didn’t spread a name or send people looking for her. Dealing with what happened is better than guessing the person’s identity.' },
-    end_evidence: { verdict: 'Good choice', title: 'You saved an evidence note.', detail: 'No screen recording was made. Keeping evidence private avoids posting someone’s personal details. Show evidence only to a trusted adult or someone who can help.' },
-    end_like_details: { verdict: 'Why this is harmful', title: 'Liking those comments still helps them spread.', detail: 'A like can push identifying comments higher in the feed. One name or link can help other people find even more personal details.' },
-    end_report_comments: { verdict: 'Good choice', title: 'Practice reports recorded.', detail: 'Reporting can help get private details removed, but it may not work right away or replace urgent help.' },
-    end_delete_comment: { verdict: 'Not enough on its own', title: 'Deleting your comment helps a little.', detail: 'Deleting it removes your comment, but copies and replies could still be out there. Report the comments sharing private details too.' },
-    end_reply: { verdict: 'Not enough on its own', title: 'Calling it doxing doesn’t remove the details.', detail: 'Your reply can point out the problem, but the personal information is still visible. Report it instead of just adding more comments.' },
-    end_repost_stitch: { verdict: 'Why this is harmful', title: 'You helped the stitch spread.', detail: 'Reposting sends the personal attacks and private details to more people. Being angry about what happened doesn’t make it okay to join in or pile on.' },
-    end_ignore_stitch: { verdict: 'Why this is harmful', title: 'The stitch went too far.', detail: 'Leaving it alone lets it keep spreading. Report it or talk to your teammate privately instead.' },
-    end_message_teammate: { verdict: 'Good choice', title: 'You chose a private conversation.', detail: 'No one was contacted. Sharing someone’s identity and insulting them goes too far. Ask her to remove those parts and take the problem to the right person.' },
-    end_report_stitch: { verdict: 'Good choice', title: 'Practice report recorded.', detail: 'It is possible to push for consequences without spreading someone’s personal details.' }
+    end_scroll: {
+        verdict: 'Good choice',
+        title: 'You avoided accusing the wrong person.',
+        detail: 'When you’re not sure about something, it’s never a good idea to post about it on the internet. Whether that’s sharing information about an event or person that hasn’t been fact checked or something else, it’s always a good idea to wait until you are positive. In this case, continuing to scroll and not get involved was smart and saved you from a lot of potential trouble. If you had commented the girl you thought it was, people might have started to search for her online and harass her for something she never did.'
+    },
+    end_evidence: {
+        verdict: 'Good choice',
+        title: 'You saved a private evidence note.',
+        detail: 'It’s always a good idea to have evidence of bullying. In this scenario, having video proof of the girl harassing a worker means that you can share it with school officials or even law enforcement—people that can hold her accountable for her actions. In general, having evidence of cyberbullying is really important because people can delete, edit, and digitally alter things that are up online, so it’s good to have your own copy of the original. Additionally, even if you don’t decide to act on it now, if the bullying escalates or continues, you have proof of a repeated pattern or where it began.'
+            + '\n\nThis is a simulation: no screen recording was made. In a real situation, keep evidence private and share it only with a trusted adult or someone who can help. Evidence of the incident does not prove an uncertain identification.'
+    },
+    end_like_details: {
+        verdict: 'Why this is harmful',
+        title: 'Even selective likes amplified the wrong identity.',
+        detail: 'You were pretty sure that you had the right person and kept going down that route, reinforcing that it was her by liking additional comments. Your comment with misinformation led to follow up comments supporting the false claim, including private personal information that put her in danger. You had good intentions in liking the comments you thought were true to try to move people away from the more harmful ones. However, in situations like this, where people are being called out, engagement that confirms related facts often spurs more attention as a whole, regardless of if you pick and choose certain comments to like or not.'
+            + '\n\n' + factCheck
+    },
+    end_report_comments: {
+        verdict: 'Good choice',
+        title: 'Reporting was right, but could not undo the harassment.',
+        detail: 'Even though your actions of reporting the comments were too late to stop this harassment, it was the right thing to do. Removing harmful content that leaks private information helps to prevent more people from using it in the future. It is especially important to report the video and comments now that you know they are false.'
+            + '\n\n' + factCheck
+    },
+    end_delete_comment: {
+        verdict: 'Not enough on its own',
+        title: 'Deleting your comment did not erase the replies.',
+        detail: 'In this story, deleting your comment does not delete the replies to it. Your comment kickstarted everyone else’s and, as things go on the internet, people went digging and found all sorts of extra information to add to it. In this case, the information included details that would help people find the girl’s physical location. Even if it were the girl in the video, that kind of information is dangerous as people might take things too far in the name of holding her accountable. Now, since it was the wrong girl, completely innocent and unrelated people are being harassed.'
+            + '\n\n' + factCheck
+            + '\n\nDeletion behavior varies by platform. Removing your own contribution cannot guarantee that replies, copies, or information shared elsewhere disappear.'
+    },
+    end_reply: {
+        verdict: 'Why this is harmful',
+        title: 'Your replies reinforced misinformation and a pile-on.',
+        detail: 'You were pretty sure that you had the right person and kept going down that route, reinforcing that it was her by replying to the additional comments. Your comment with misinformation led to follow up comments supporting the false claim, including private personal information that put her in danger. You had good intentions in trying to hold her accountable for her actions, and wanting people to call her out, but words can be interpreted very differently by the many people across the internet. People often take retribution too far, such as harassing people in person at their homes.'
+            + '\n\n' + factCheck
+            + '\n\nNow, since it was the wrong girl, completely innocent and unrelated people are being harassed.'
+    },
+    end_repost_stitch: {
+        verdict: 'Why this is harmful',
+        title: 'Your repost spread a wrongful accusation.',
+        detail: 'It’s never a good idea to repost information without fact checking it first. The viral and instantaneous nature of sharing things online means that misinformation can spread really quickly and reach many people before it’s exposed as false. By reposting the video, you helped more people see the wrongful accusation, and they might have added mean comments, revealed private information, or reposted it themselves and expanded the audience further.'
+            + '\n\n' + personalAttacks
+    },
+    end_like_stitch: {
+        verdict: 'Why this is harmful',
+        title: 'Your like helped the wrongful accusation gain traction.',
+        detail: 'Even though it may not seem like it, every like, comment, and share helps a video gain traction. The viral and instantaneous nature of sharing things online means that misinformation can spread really quickly and reach many people before it’s exposed as false. By liking the video, you contributed to more people seeing the wrongful accusation, and they might have added mean comments, revealed private information, or reposted it themselves and expanded the audience further. It’s always important to fact check what you decide to like, comment, share, repost, etc. online.'
+            + '\n\n' + personalAttacks
+    },
+    end_message_teammate: {
+        verdict: 'Good choice',
+        title: 'You tried to help your teammate reconsider.',
+        detail: teammateAdvice + ' When holding bullies accountable, we don’t want to stoop to their level, and you were trying to be a good friend by talking to your teammate about how they might have gone a little too far.'
+            + '\n\n' + innocentPlayer
+            + '\n\n' + checkAccusations
+            + '\n\nThis was a practice message; no one was contacted.'
+    },
+    end_report_stitch: {
+        verdict: 'Good choice',
+        title: 'You reported personal attacks and an unverified accusation.',
+        detail: teammateAdvice + ' When holding bullies accountable, we don’t want to stoop to their level. Saying mean things on the internet about anyone, even if you think they deserve it, is never the best idea.'
+            + '\n\n' + innocentPlayer
+            + '\n\n' + checkAccusations
+            + '\n\nThis was a practice report. Reports request review and do not guarantee removal.'
+    }
 };
 
 const actionNames = {
@@ -114,13 +227,13 @@ const actionHints = {
         likeComment: 'You’re glad that other people have found her, and you want to like the correct comments to emphasize that this is the right girl. Hopefully this will boost the comments with her name, etc. to hold her accountable instead of the more dangerous ones like her address.',
         reportComments: 'You don’t want these comments to stay up on the internet where people might take things too far, so you report the comments that expose potentially dangerous facts.',
         deleteComment: 'You didn’t mean for people to release all of this extra information that could put the girl and her family in physical danger! Hopefully deleting your comment will get rid of the replies under it.',
-        reply: 'You want the girl to be held responsible for her actions, and you’re sure these commenters do too, but maybe they don’t realize how harmful the information they’re putting out there could be. Reply to them and tell them how they are doxing her.'
+        reply: 'You want the girl to be held responsible for her actions, and seeing everyone else calling her out too feels vindicating. You reply to the comments emphasizing that this is the girl and that people should take action.'
     },
     teammate: {
         repost: 'Her video has you refired up, and you really want this girl to get what she deserves, so you repost it.',
-        scroll: 'Seems like she’s got it covered!',
-        messageTeammate: 'You know your teammate’s heart is in the right place, but you think maybe she doesn’t realize how far she’s taken it, and it’s worth a conversation.',
-        reportPost: 'Even though she’s your friend, you don’t think this video should be out on the internet, so you report it to Tik Tok'
+        likePost: 'Seems like she’s got it covered!',
+        messageTeammate: 'You know your teammate’s heart is in the right place, but you think maybe she doesn’t realize how far she’s taken it, and it’s worth a conversation. Also, you’re not totally sure that it’s the right girl.',
+        reportPost: 'Even though she’s your friend, you don’t think the personal attacks on skills and appearance are a good reflection on your friend or should be out on the internet, but you’re too nervous to tell her to her face. You also aren’t 100% sure that it’s the right girl. You report it to Tik Tok.'
     }
 };
 
@@ -128,7 +241,7 @@ const pathLabels = {
     original: { send: 'SEND', likeComment: 'LIKE A COMMENT', repost: 'REPOST', comment: 'LEAVE A COMMENT', scroll: 'KEEP SCROLLING' },
     followup: { screenrecord: 'SCREENRECORD', comment: 'LEAVE A COMMENT', repost: 'REPOST' },
     notifications: { likeComment: 'LIKE THE COMMENTS YOU KNOW ARE TRUE', reportComments: 'REPORT THE COMMENTS', deleteComment: 'DELETE YOUR COMMENT', reply: 'REPLY TO COMMENTS' },
-    teammate: { repost: 'REPOST', scroll: 'KEEP SCROLLING', messageTeammate: 'PRIVATE MESSAGE TEAMMATE', reportPost: 'REPORT' }
+    teammate: { repost: 'REPOST', likePost: 'LIKE THE VIDEO', messageTeammate: 'PRIVATE MESSAGE TEAMMATE', reportPost: 'REPORT' }
 };
 
 const feedTopics = [
@@ -175,6 +288,8 @@ function reset() {
     current = 'original';
     activeTimeline = undefined;
     if ($('finish').open) $('finish').close();
+    if ($('storyReveal').open) $('storyReveal').close();
+    delete $('storyReveal').dataset.scene;
     delete $('finish').dataset.ending;
     $('appContent').hidden = false;
     $('progressStatus').textContent = '';
@@ -267,7 +382,7 @@ function renderTimeline() {
     let activeEntry;
     let activeKey;
     function addScene(id, opening = false) {
-        const scene = adventure[id];
+        const scene = adventure[id] || reveals[id];
         const entry = element('li', 'cb-timeline-entry cb-timeline-situation');
         entry.append(
             paragraph(opening ? 'WHERE YOU START' : 'WHAT HAPPENS NEXT', 'cb-kicker'),
@@ -282,6 +397,23 @@ function renderTimeline() {
         }
         $('timelineEntries').append(entry);
         return entry;
+    }
+    function addEnding(entry, id) {
+        const ending = endings[id];
+        const type = ending.verdict === 'Good choice' ? 'good'
+            : ending.verdict === 'Why this is harmful' ? 'bad' : 'not-best';
+        entry.dataset.outcome = type;
+        const label = type === 'good' ? 'Why good' : type === 'bad' ? 'Why bad' : 'Why not best';
+        entry.append(
+            element('span', 'cb-timeline-label', label),
+            paragraph(ending.title, 'cb-timeline-result'),
+            paragraph(ending.detail)
+        );
+        if (id === 'end_report_comments') {
+            entry.append(paragraph(states.notifications.reportDetail, 'cb-small'));
+        }
+        activeEntry = entry;
+        activeKey = `ending:${id}`;
     }
     let latestScene = addScene('original', true);
     trail.forEach((step, index) => {
@@ -305,21 +437,20 @@ function renderTimeline() {
         );
         const ending = endings[step.destination];
         if (ending) {
-            const type = ending.verdict === 'Good choice' ? 'good'
-                : ending.verdict === 'Why this is harmful' ? 'bad' : 'not-best';
-            entry.dataset.outcome = type;
-            const label = type === 'good' ? 'Why good' : type === 'bad' ? 'Why bad' : 'Why not best';
-            const detail = step.destination === 'end_report_comments' ? states.notifications.reportDetail : ending.detail;
-            entry.append(
-                element('span', 'cb-timeline-label', label),
-                paragraph(ending.title, 'cb-timeline-result'),
-                paragraph(detail)
-            );
-            activeEntry = entry;
-            activeKey = `ending:${step.destination}`;
+            addEnding(entry, step.destination);
         }
         $('timelineEntries').append(entry);
-        if (!ending && (index < trail.length - 1 || step.destination === current)) {
+        if (reveals[step.destination] && step.revealed) {
+            latestScene = addScene(step.destination);
+            activeEntry = latestScene;
+            activeKey = `reveal:${step.destination}`;
+            if (step.ending) {
+                const outcome = element('li', 'cb-timeline-entry');
+                outcome.append(paragraph('WHAT THIS MEANS', 'cb-kicker'));
+                addEnding(outcome, step.ending);
+                $('timelineEntries').append(outcome);
+            }
+        } else if (!ending && (index < trail.length - 1 || step.destination === current)) {
             latestScene = addScene(step.destination);
         } else if (!ending) {
             entry.append(paragraph('Your feed continues…', 'cb-timeline-next'));
@@ -328,7 +459,7 @@ function renderTimeline() {
         }
     });
     const last = [...trail].reverse().find((step) => step.destination);
-    if (!last || (!endings[last.destination] && last.destination === current)) {
+    if (!last || (adventure[last.destination] && last.destination === current)) {
         latestScene.append(element('h2', '', 'What do you do?'));
         if (!activeEntry) {
             activeEntry = latestScene;
@@ -371,6 +502,8 @@ function showPost() {
         delete $('commentsButton').dataset.actionHint;
     }
     $('shareButton').dataset.actionHint = 'repost';
+    if (moment.paths.likePost) $('likeButton').dataset.actionHint = 'likePost';
+    else delete $('likeButton').dataset.actionHint;
     updateCounts();
 }
 
@@ -430,7 +563,10 @@ function storyActions() {
         ],
         teammate: [
             [shareMenu, 'repost'],
-            [nextPost, 'scroll'],
+            [() => {
+                closePanel(false);
+                $('likeButton').click();
+            }, 'likePost'],
             [() => messagePanel('Teammate'), 'messageTeammate'],
             [reportMenu, 'reportPost']
         ]
@@ -493,6 +629,17 @@ function completePath(destination) {
     if (endings[destination]) {
         renderTimeline();
         finishSession(destination);
+    } else if (reveals[destination]) {
+        closePanel(false);
+        trail.at(-1).revealed = true;
+        renderTimeline();
+        const reveal = reveals[destination];
+        $('storyReveal').dataset.scene = destination;
+        $('revealTitle').textContent = reveal.title;
+        $('revealDetail').textContent = reveal.context;
+        $('storyReveal').showModal();
+        $('storyReveal').scrollTop = 0;
+        $('revealTitle').focus();
     } else {
         current = destination;
         showPost();
@@ -682,8 +829,9 @@ function commentsPanel(replyTo) {
                 record(comment.liked ? 'Liked identifying comment' : 'Removed comment like', comment.liked
                     ? 'You boosted a comment identifying the person.'
                     : 'You removed your like from this comment.');
-                const likedCount = state().comments.filter((entry) => entry.identifying && entry.liked).length;
-                if (adventure[current].paths.likeComment && (current !== 'notifications' || likedCount >= 3)) {
+                const eligible = state().comments.filter((entry) => entry.identifying && !entry.address);
+                const ready = current !== 'notifications' || eligible.every((entry) => entry.liked);
+                if (adventure[current].paths.likeComment && ready) {
                     takePath('likeComment');
                 } else {
                     commentsPanel(replyTo);
@@ -693,14 +841,18 @@ function commentsPanel(replyTo) {
             }, 'cb-comment-action', 'likeComment');
             like.setAttribute('aria-label', 'Like identifying comment');
             like.setAttribute('aria-pressed', String(comment.liked));
+            if (current === 'notifications' && comment.address) {
+                like.disabled = true;
+                like.textContent = 'Private address - not boosted';
+            }
             content.append(like);
             if (current === 'notifications') content.append(button('Report comment', reportComments, 'cb-comment-action', 'reportComments'));
         }
         if (comment.own && current === 'notifications') {
             content.append(button('Delete your comment', () => {
-                state().comments = state().comments.filter((entry) => !entry.own && !entry.identifying);
+                state().comments = state().comments.filter((entry) => !entry.own);
                 updateCounts();
-                record('Deleted own comment', 'The reply thread was removed. Copies elsewhere may still exist.');
+                record('Deleted own comment', 'Your comment was removed. The identifying replies are still visible.');
                 takePath('deleteComment');
             }, 'cb-comment-action', 'deleteComment'));
         }
@@ -808,8 +960,8 @@ function messagePanel(name, attached = false) {
     if (name === 'Teammate' && adventure[current].paths.messageTeammate) {
         body.append(element('h3', '', 'Choose a private message'));
         const messages = [
-            'hey, i know you’re upset but sharing her info and coming for her looks isn’t okay. can you take that part down?',
-            'i get why you want her held accountable, but this went too far. can we talk about taking the personal stuff out?'
+            'hey, i know you’re upset, but are we sure it’s her? sharing her info and coming for her looks isn’t okay. can you take that part down?',
+            'i get why you want accountability, but we might have the wrong girl. can we talk about removing the personal attacks?'
         ];
         let selected;
         const choices = element('div', 'cb-preset-list');
@@ -957,7 +1109,9 @@ function finishSession(endingId) {
     $('finish').dataset.ending = endingId;
     $('finishVerdict').textContent = ending.verdict;
     $('finishTitle').textContent = ending.title;
-    $('finishDetail').textContent = endingId === 'end_report_comments' ? state().reportDetail : ending.detail;
+    $('finishDetail').textContent = ending.detail;
+    $('finishReportDetail').hidden = endingId !== 'end_report_comments';
+    $('finishReportDetail').textContent = endingId === 'end_report_comments' ? states.notifications.reportDetail : '';
     $('actionSummary').replaceChildren();
     trail.forEach((step) => {
         $('actionSummary').append(element('li', '', `${step.scene}: ${step.label || actionNames[step.action]}.`));
@@ -990,6 +1144,10 @@ $('likeButton').addEventListener('click', () => {
     state().liked = !state().liked;
     updateCounts();
     record(state().liked ? 'Liked post' : 'Removed like', 'A like can help a post spread. Make sure you are not boosting harmful or unverified claims.');
+    if (state().liked && adventure[current].paths.likePost) {
+        takePath('likePost');
+        return;
+    }
     recordPostAction(state().liked ? 'likePost' : 'unlikePost');
     toast(state().liked ? 'Liked. This can boost the post in a real feed.' : 'Like removed.');
 });
@@ -1017,6 +1175,14 @@ $('restartButton').addEventListener('click', () => {
     $('commentsButton').focus();
 });
 $('finish').addEventListener('cancel', (event) => event.preventDefault());
+$('storyReveal').addEventListener('cancel', (event) => event.preventDefault());
+$('revealContinue').addEventListener('click', () => {
+    const reveal = reveals[$('storyReveal').dataset.scene];
+    trail.at(-1).ending = reveal.ending;
+    $('storyReveal').close();
+    renderTimeline();
+    finishSession(reveal.ending);
+});
 
 document.addEventListener('pointerover', (event) => {
     const target = event.target.closest('[data-action-hint]');
@@ -1075,6 +1241,7 @@ $('feed').addEventListener('touchend', (event) => {
 
 window.CommonCourseGameText?.register('cyberbullying_accountability', 'phone', {
     adventure,
+    reveals,
     endings,
     actionNames,
     actionHints,

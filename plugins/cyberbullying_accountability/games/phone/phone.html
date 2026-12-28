@@ -78,10 +78,19 @@
         </div>
     </section>
     <div class="cb-action-tooltip" id="actionTooltip" role="tooltip" hidden></div>
+    <dialog class="cb-finish cb-reveal" id="storyReveal" aria-labelledby="revealTitle" aria-describedby="revealDetail">
+        <p class="cb-kicker">WHAT HAPPENS NEXT</p>
+        <h2 tabindex="-1" id="revealTitle"></h2>
+        <p id="revealDetail"></p>
+        <div class="cb-finish-actions">
+            <button class="cb-button cb-primary" id="revealContinue" type="button">Continue</button>
+        </div>
+    </dialog>
     <dialog class="cb-finish" id="finish" aria-labelledby="finishTitle">
         <p class="cb-kicker" id="finishVerdict"></p>
         <h2 tabindex="-1" id="finishTitle">Your feed. Your choices.</h2>
         <p id="finishDetail"></p>
+        <p id="finishReportDetail" hidden></p>
         <p>Your path through the story:</p>
         <ul id="actionSummary"></ul>
         <section id="commentSummary" hidden></section>

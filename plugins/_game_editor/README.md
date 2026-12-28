@@ -18,6 +18,10 @@ Survival Chat follows the supplied zombie-survival story flowchart, including it
 
 Run the story-branch checks with `node --test plugins\survival_chat\tests\story.test.cjs`.
 
+Accountability vs Doxing follows the revised flowchart in *Cyberbullying Webs (11)*. Its nine wrong-person reveal scenes appear before their corresponding explanations and remain in the timeline. The teammate's Like action advances the story, and the notifications reply branch reinforces the mistaken identification. The selective-likes choice excludes the address; deleting your own comment leaves the identifying replies visible. Full explanations are retained alongside, rather than replaced by, practice-report status. Reveals and explanations are editable with the other game text. Messages, evidence notes, and reports remain simulations.
+
+Run its story checks with `node --test plugins\cyberbullying_accountability\tests\story.test.cjs`.
+
 The plugin's `plugin.py` startup hook registers the editor routes before requests are served. Its presence does not change the admin account or add editor-specific behavior to installations without this plugin. Restart the server after installing or updating it.
 
 Capture the Flag exposes its situations, choices, player replies (`reply`), yellow hover explanations (`hint`),

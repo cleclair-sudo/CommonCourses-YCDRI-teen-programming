@@ -520,7 +520,7 @@
     function finish(id) {
         const ending = SC_ENDINGS[id];
         if (!ending) throw new Error(`Unknown story ending: ${id}`);
-        const detail = ending.detail + ' ' + SC_TIPS.safety;
+        const detail = ending.detail;
         cancelStoryTimer();
         ended = true;
         pending = false;
