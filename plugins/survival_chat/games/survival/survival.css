@@ -188,8 +188,13 @@
 #chatHistory strong { color: #8cc9ff; }
 .sc-bubble, .sc-bubble-you { z-index: 6; max-width: min(390px, calc(100% - 24px)); padding: 10px 14px; border: 3px solid #367aaf; border-radius: 14px; background: #edf7ff; color: #173145; box-shadow: 0 6px 24px #0005; font-size: 15px; }
 .sc-bubble::after, .sc-bubble-you::after { border-color: #367aaf; }
+#theirBubble, #theirBubble::after { border-color: #808080; }
 .sc-bubble strong, .sc-bubble-you strong { display: block; margin: 0 0 4px; padding: 0; background: transparent; color: #255d87; font-size: 11px; }
 .sc-bubble-text { max-height: min(110px, var(--bubble-room, 110px)); }
+.sc-death-notice { position: absolute; z-index: 8; top: 50%; left: 50%; transform: translate(-50%, -50%); box-sizing: border-box; width: max-content; max-width: calc(100% - 24px); padding: 18px 24px; border: 2px solid #808080; border-radius: 12px; background: #101f2af2; color: #fff; text-align: center; pointer-events: none; }
+.sc-death-notice > strong { font-size: 26px; }
+.sc-death-notice p { margin: 8px 0 0; font-size: 16px; }
+#deathCount { color: #4ade80; font-weight: 700; }
 .sc-page .sc-pad button { border-color: #ffffff80; background: #172f42e8; }
 .sc-arena[data-reply-paused="true"] .sc-pad { visibility: hidden; }
 .sc-map { position: absolute; z-index: 4; top: 10px; right: 10px; width: clamp(70px, 12vw, 110px); height: auto; border: 2px solid #fff; border-radius: 6px; box-shadow: 0 2px 12px #0005; }

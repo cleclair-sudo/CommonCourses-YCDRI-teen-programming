@@ -7,7 +7,10 @@ const vm = require('node:vm');
 const gameDir = path.join(__dirname, '..', 'games', 'survival');
 const source = ['story.js', 'survival.js'].map((name) =>
     fs.readFileSync(path.join(gameDir, name), 'utf8')
-).join('\n');
+).join('\n').replace(
+    /\}\)\(\);\s*$/,
+    '    return { story: SC_STORY, tips: SC_TIPS, hitPlayer };\n})();'
+);
 
 class Element {
     constructor(tag = 'div') {
@@ -98,7 +101,7 @@ function game(responses = []) {
         createTextNode: (text) => text,
         addEventListener() {}
     };
-    const model = vm.runInNewContext(source + '\n({ story: SC_STORY, tips: SC_TIPS });', {
+    const model = vm.runInNewContext(source, {
         document,
         Element,
         window: {
@@ -234,4 +237,36 @@ test('progress save failures still show an error and allow retrying', async () =
     assert.equal(page.requests.length, 2);
     assert.equal(page.get('progressStatus').textContent, '');
     assert.equal(page.get('retrySave').hidden, true);
+});
+
+test('each respawn updates the brief death notice with the correct ordinal and resets on restart', () => {
+    const page = game();
+    page.start();
+    const ordinals = new Map([
+        [1, '1st'], [2, '2nd'], [3, '3rd'], [5, '5th'],
+        [11, '11th'], [12, '12th'], [13, '13th'],
+        [21, '21st'], [22, '22nd'], [23, '23rd'],
+        [111, '111th'], [112, '112th'], [113, '113th']
+    ]);
+    for (let count = 1; count <= 113; count += 1) {
+        page.hitPlayer();
+        if (ordinals.has(count)) {
+            assert.equal(page.get('deathCount').textContent, ordinals.get(count));
+        }
+    }
+    assert.equal(page.get('deathNotice').hidden, false);
+    assert.equal(page.timers.size, 1);
+    const [id, hide] = page.timers.entries().next().value;
+    page.timers.delete(id);
+    hide();
+    assert.equal(page.get('deathNotice').hidden, true);
+    assert.equal(page.requests.length, 0);
+
+    page.hitPlayer();
+    page.get('restartButton').events.click();
+    assert.equal(page.get('deathNotice').hidden, true);
+    page.start();
+    assert.equal(page.timers.size, 0);
+    page.hitPlayer();
+    assert.equal(page.get('deathCount').textContent, '1st');
 });

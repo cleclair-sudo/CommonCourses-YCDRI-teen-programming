@@ -5,7 +5,7 @@
 
 {% block extra_css %}
 <link rel="stylesheet" href="{{ url_for('cyberstalking_denigration.static', filename='phone/phone.css') }}">
-<link rel="stylesheet" href="{{ url_for('.static', filename='survival/survival.css', v='3') }}">
+<link rel="stylesheet" href="{{ url_for('.static', filename='survival/survival.css', v='4') }}">
 <link rel="stylesheet" href="{{ url_for('capture_the_flag.static', filename='arena/avatar.css') }}">
 {% endblock %}
 
@@ -53,6 +53,10 @@
                 </aside>
                 <div class="sc-bubble sc-bubble-you" id="yourBubble" hidden></div>
                 <div class="sc-bubble" id="theirBubble" hidden></div>
+                <div class="sc-death-notice" id="deathNotice" role="status" aria-atomic="true" hidden>
+                    <strong>you died</strong>
+                    <p>Zombies got you for the <span id="deathCount"></span> time</p>
+                </div>
                 <p class="sc-choice-pause" id="choicePause" role="status" hidden>Make a choice at the bottom</p>
                 <div class="sc-arena-note" id="arenaNote" role="status">Find the orange fuel can. Follow the turquoise map marker!</div>
                 <div class="sc-pad" aria-label="Touch movement controls">
@@ -193,7 +197,7 @@
             <button type="button" id="retrySave" hidden>Retry saving</button>
             <button type="button" id="reviewButton">Learn what other decisions you made that may have put you in danger</button>
             <button type="button" id="restartButton">Play another path</button>
-            <a href="/course/{{ course.id }}">Course menu</a>
+            <a href="/course/{{ course.id }}">close game</a>
         </div>
     </dialog>
 </main>
@@ -208,5 +212,5 @@
 <script>window.survivalCourseId = {{ course.id | tojson }};</script>
 <script src="{{ url_for('.static', filename='survival/story.js', v='3') }}"></script>
 <script src="{{ url_for('capture_the_flag.static', filename='arena/avatar.js') }}"></script>
-<script src="{{ url_for('.static', filename='survival/survival.js', v='3') }}"></script>
+<script src="{{ url_for('.static', filename='survival/survival.js', v='4') }}"></script>
 {% endblock %}

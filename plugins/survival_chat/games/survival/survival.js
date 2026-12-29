@@ -105,6 +105,8 @@
     let checkpointIndex;
     let respawn;
     let health;
+    let deaths = 0;
+    let deathTimer = null;
     let gameClock;
     let invincibleUntil = 0;
     let zombiesSlowUntil = 0;
@@ -551,6 +553,7 @@
         if (!ending) throw new Error(`Unknown story ending: ${id}`);
         const detail = ending.detail;
         cancelStoryTimer();
+        hideDeathNotice();
         ended = true;
         pending = false;
         arena.dataset.replyPaused = 'false';
@@ -617,6 +620,8 @@
         pursuitTarget = null;
         pursuitPaths = null;
         health = 3;
+        deaths = 0;
+        hideDeathNotice();
         gameClock = 0;
         invincibleUntil = 2;
         zombiesSlowUntil = 0;
@@ -1158,9 +1163,27 @@
         }
     }
 
+    function ordinal(number) {
+        const lastTwo = number % 100;
+        if (lastTwo >= 11 && lastTwo <= 13) return `${number}th`;
+        const suffix = ['th', 'st', 'nd', 'rd'][number % 10] || 'th';
+        return `${number}${suffix}`;
+    }
+
+    function hideDeathNotice() {
+        window.clearTimeout(deathTimer);
+        deathTimer = null;
+        $('deathNotice').hidden = true;
+    }
+
     function hitPlayer() {
         health -= 1;
         if (health === 0) health = 3;
+        deaths += 1;
+        $('deathCount').textContent = ordinal(deaths);
+        $('deathNotice').hidden = false;
+        window.clearTimeout(deathTimer);
+        deathTimer = window.setTimeout(hideDeathNotice, 2000);
         updateEscapeHud();
         player.x = respawn.x;
         player.z = respawn.z;
