@@ -262,7 +262,7 @@ const SC_STORY = {
         messages: ['can\'t send a pic rn sorry', 'later, promise'],
         choices: [
             scChoice('Confront him.', 'spoon', null, 'You said you\'d send a picture, but you keep making excuses.'),
-            scChoice('Ignore him.', 'end:ignoreTexts', null, '[You stop responding.]'),
+            scChoice('Ignore him.', 'spoon', null, '[You stop responding.]'),
             scChoice('Tell a trusted adult.', 'end:adultTexts', null, '[You show a trusted adult what you shared and the conversation.]')
         ]
     },
