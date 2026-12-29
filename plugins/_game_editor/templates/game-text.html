@@ -23,6 +23,7 @@
     <header class="gt-intro">
         <h1>Edit {{ course.title }}</h1>
         <p>Pick a scene or game setting. Choices show their destinations, so you can follow each branch.</p>
+        <p>Unsaved changes autosave every 60 seconds while this editor is open.</p>
     </header>
 
     <section class="gt-toolbar" aria-label="Choose a game">
@@ -66,5 +67,5 @@
 
 {% block extra_js %}
 <script>window.editorGames = {{ games | tojson }};</script>
-<script src="{{ url_for('plugin_game_editor.static', filename='game-text-admin.js', v='2') }}"></script>
+<script src="{{ url_for('plugin_game_editor.static', filename='game-text-admin.js', v='3') }}"></script>
 {% endblock %}

@@ -23,6 +23,7 @@
     let loadNumber = 0;
     let fieldNumber = 0;
     let toastTimer;
+    let writing = false;
 
     async function api(url, method = 'GET', body) {
         const options = { method, headers: {} };
@@ -33,8 +34,7 @@
 
         const response = await fetch(url, options);
         if (response.status === 401) {
-            location.reload();
-            throw new Error('Your session expired. Please sign in again.');
+            throw new Error('Your session expired. Sign in again in another tab, then save. Your edits are still open here.');
         }
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || `${response.status} error`);
@@ -337,9 +337,9 @@
             fieldList.append(empty);
         }
 
-        resetSectionButton.disabled = paths.length === 0;
-        saveButton.disabled = false;
-        resetGameButton.disabled = false;
+        resetSectionButton.disabled = writing || paths.length === 0;
+        saveButton.disabled = writing;
+        resetGameButton.disabled = writing;
         renderNavigation($('sceneSearch').value);
     }
 
@@ -348,7 +348,7 @@
         renderEditor();
     }
 
-    function loadGame(game, preferredNodeId) {
+    function loadGame(game, preferredNodeId, status = '') {
         currentGame = game;
         catalog = null;
         selectedNode = null;
@@ -359,7 +359,7 @@
         saveButton.disabled = true;
         resetGameButton.disabled = true;
         resetSectionButton.disabled = true;
-        $('saveStatus').textContent = '';
+        $('saveStatus').textContent = status;
 
         const thisLoad = ++loadNumber;
         sourceFrame.onload = () => {
@@ -404,9 +404,9 @@
         if (games.length) loadGame(games[0]);
     }
 
-    function editedTexts() {
+    function editedTexts(values = drafts) {
         const texts = {};
-        for (const [path, value] of drafts) {
+        for (const [path, value] of values) {
             if (value !== baseTexts.get(path)) texts[path] = value;
         }
         return texts;
@@ -419,7 +419,25 @@
         return false;
     }
 
-    async function saveGame() {
+    function setWriting(value) {
+        writing = value;
+        gameSelect.disabled = value;
+        saveButton.disabled = value || !catalog;
+        resetGameButton.disabled = value || !catalog;
+        resetSectionButton.disabled = value || !selectedNode || !catalog?.paths.some((item) =>
+            prefixMatches(item.path, selectedNode.path)
+        );
+    }
+
+    function saveError(error, automatic = false) {
+        const action = automatic ? 'Autosave' : 'Save';
+        const message = `${action} failed: ${error.message}`;
+        $('saveStatus').textContent = message;
+        toast(message, true);
+    }
+
+    async function saveGame(automatic = false) {
+        if (writing || !catalog || (automatic && !hasUnsavedChanges())) return;
         for (const [key, rules] of Object.entries(catalog.fieldOptions || {})) {
             if (rules.type !== 'number' || !drafts.has(key)) continue;
             const value = drafts.get(key);
@@ -427,32 +445,53 @@
             if (!value.trim() || !Number.isFinite(number) || number < rules.min || number > rules.max) {
                 const path = JSON.parse(key);
                 const node = nodes.find((item) => prefixMatches(path, item.path));
-                if (node) selectNode(node);
+                if (node && !automatic) selectNode(node);
                 const message = `${fieldName(path)} must be between ${rules.min} and ${rules.max}.`;
-                $('saveStatus').textContent = message;
-                toast(message, true);
+                $('saveStatus').textContent = automatic ? `Autosave paused: ${message}` : message;
+                if (!automatic) toast(message, true);
                 return;
             }
         }
-        const texts = editedTexts();
+        const snapshot = new Map(drafts);
+        const texts = editedTexts(snapshot);
         const base = `/course/${encodeURIComponent(currentGame.plugin_id)}/editor/text`;
-        await api(`${base}/${encodeURIComponent(currentGame.game_id)}`, 'PUT', { texts });
-        const nodeId = selectedNode?.id;
-        toast('Changes saved');
-        loadGame(currentGame, nodeId);
+        setWriting(true);
+        $('saveStatus').textContent = automatic ? 'Autosaving...' : 'Saving...';
+        try {
+            const result = await api(`${base}/${encodeURIComponent(currentGame.game_id)}`, 'PUT', { texts });
+            if (result.ok !== true) throw new Error('The server did not confirm the save.');
+            saved = snapshot;
+            const newerChanges = hasUnsavedChanges();
+            const action = automatic ? 'Autosaved' : 'Saved';
+            const time = new Date().toLocaleTimeString();
+            const message = `${action} at ${time}${newerChanges ? '; newer changes are unsaved.' : ''}`;
+            $('saveStatus').textContent = message;
+            if (!automatic) {
+                toast('Changes saved');
+                if (!newerChanges) loadGame(currentGame, selectedNode?.id, message);
+            }
+        } finally {
+            setWriting(false);
+        }
     }
 
     async function resetGame() {
+        if (writing || !catalog) return;
         const content = Object.keys(catalog.fieldOptions || {}).length ? 'text and settings' : 'text';
         if (!confirm(`Reset all ${content} in "${currentGame.plugin_name} / ${humanize(currentGame.game_id)}" to plugin defaults?`)) return;
         const base = `/course/${encodeURIComponent(currentGame.plugin_id)}/editor/text`;
-        await api(`${base}/${encodeURIComponent(currentGame.game_id)}`, 'DELETE');
-        toast('Game defaults restored');
-        loadGame(currentGame);
+        setWriting(true);
+        try {
+            await api(`${base}/${encodeURIComponent(currentGame.game_id)}`, 'DELETE');
+            toast('Game defaults restored');
+            loadGame(currentGame);
+        } finally {
+            setWriting(false);
+        }
     }
 
     function resetSection() {
-        if (!selectedNode) return;
+        if (writing || !selectedNode) return;
         for (const [path, original] of defaults) {
             if (prefixMatches(JSON.parse(path), selectedNode.path)) drafts.set(path, original);
         }
@@ -468,6 +507,10 @@
 
         renderGames();
         gameSelect.addEventListener('change', () => {
+            if (writing) {
+                gameSelect.value = currentGame.game_id;
+                return;
+            }
             if (hasUnsavedChanges() && !confirm('Discard unsaved game changes?')) {
                 gameSelect.value = currentGame.game_id;
                 return;
@@ -476,9 +519,15 @@
             if (game) loadGame(game);
         });
         $('sceneSearch').addEventListener('input', () => renderNavigation($('sceneSearch').value));
-        saveButton.addEventListener('click', () => saveGame().catch((error) => toast(error.message, true)));
-        resetGameButton.addEventListener('click', () => resetGame().catch((error) => toast(error.message, true)));
+        saveButton.addEventListener('click', () => saveGame().catch((error) => saveError(error)));
+        resetGameButton.addEventListener('click', () => resetGame().catch((error) => saveError(error)));
         resetSectionButton.addEventListener('click', resetSection);
+        setInterval(() => saveGame(true).catch((error) => saveError(error, true)), 60000);
+        window.addEventListener('beforeunload', (event) => {
+            if (!catalog || !hasUnsavedChanges()) return;
+            event.preventDefault();
+            event.returnValue = '';
+        });
     }
 
     init().catch((error) => toast(error.message, true));
