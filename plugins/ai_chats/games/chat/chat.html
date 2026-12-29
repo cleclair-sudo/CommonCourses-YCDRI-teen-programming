@@ -3,7 +3,7 @@
 {% block title %}AI Chats{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{{ url_for('.static', filename='chat/chat.css', v='4') }}">
+<link rel="stylesheet" href="{{ url_for('.static', filename='chat/chat.css', v='5') }}">
 {% endblock %}
 
 {% block content %}
@@ -19,9 +19,6 @@
             {% if show_toggle %}
             <button class="ac-small-button" id="themeToggle" type="button"></button>
             {% endif %}
-            {% if game_editor_enabled %}
-            <a class="ac-small-button" href="{{ url_for('plugin_game_editor.editor', plugin_id=course.id) }}">Game editor</a>
-            {% endif %}
             <button class="ac-small-button" id="restartButton" type="button" disabled>Start over</button>
         </div>
     </header>
@@ -32,11 +29,29 @@
 
     <div class="ac-board" id="storyBoard" hidden>
         <aside class="ac-story-panel" aria-label="Story context" aria-live="polite">
-            <p class="ac-eyebrow">AI CHATS</p>
-            <h2>Your story so far</h2>
-            <section class="ac-timeline" aria-label="Your story timeline">
-                <ol id="pathEntries"></ol>
+            <section class="ac-decision-panel" id="reflectionPanel" aria-label="Reflection" hidden>
+                <p class="ac-eyebrow">YOUR STORY</p>
+                <div class="ac-completion" id="completion" hidden>
+                    <h3 id="takeawaysTitle" tabindex="-1">What to take with you</h3>
+                    <ul id="takeaways"></ul>
+                    <p id="progressStatus" role="status" aria-live="polite"></p>
+                    <button class="ac-small-button" id="retrySave" type="button" hidden>Retry saving progress</button>
+                    <div class="ac-end-actions">
+                        <button class="ac-choice" id="playAgain" type="button">Explore another path</button>
+                        <a class="ac-small-button" href="{{ url_for('course', course_id=course.id) }}">Back to course</a>
+                    </div>
+                </div>
             </section>
+            <p class="ac-eyebrow">AI CHATS</p>
+            <section class="ac-current-scene">
+                <h2 id="sceneTitle" tabindex="-1"></h2>
+                <p id="sceneContext"></p>
+                <p class="ac-timeline-choice" id="sceneChoice" hidden></p>
+            </section>
+            <details class="ac-timeline" id="storyHistory">
+                <summary>Your story so far</summary>
+                <ol id="pathEntries"></ol>
+            </details>
         </aside>
 
         <section class="ac-device" aria-label="Phone">
@@ -75,33 +90,10 @@
             <div class="ac-device-bottom" aria-hidden="true"><span></span></div>
         </section>
 
-        <section class="ac-decision-panel" id="reflectionPanel" aria-label="Reflection" hidden>
-            <p class="ac-eyebrow">YOUR STORY</p>
-            <div class="ac-completion" id="completion" hidden>
-                <h3>What to take with you</h3>
-                <ul id="takeaways"></ul>
-                <p id="progressStatus" role="status" aria-live="polite"></p>
-                <button class="ac-small-button" id="retrySave" type="button" hidden>Retry saving progress</button>
-                <div class="ac-end-actions">
-                    <button class="ac-choice" id="playAgain" type="button">Explore another path</button>
-                    <a class="ac-small-button" href="{{ url_for('course', course_id=course.id) }}">Back to course</a>
-                </div>
-            </div>
-        </section>
     </div>
 
     <footer class="ac-footer">
         <span>Based on the supplied <em>Cyberbullying Webs (9)</em> &mdash; AI Chats flowchart.</span>
-        <details>
-            <summary>Stock photo credits</summary>
-            <p>Setting images</p>
-            <ul>
-                <li>Ruins: <a href="https://www.pexels.com/photo/a-historical-building-on-the-mountain-9950574/" target="_blank" rel="noopener noreferrer">cottonbro studio / Pexels</a></li>
-                <li>Mountains: <a href="https://www.pexels.com/photo/snowy-mountain-landscape-in-karnten-austria-30560968/" target="_blank" rel="noopener noreferrer">Simon Berger / Pexels</a></li>
-                <li>Caf&eacute;: <a href="https://www.pexels.com/photo/interior-of-cafe-16817038/" target="_blank" rel="noopener noreferrer">Julia Schmidt / Pexels</a></li>
-            </ul>
-            <a href="https://www.pexels.com/license/" target="_blank" rel="noopener noreferrer">Pexels license</a>
-        </details>
     </footer>
 
     <dialog class="ac-dialog" id="textDialog" aria-labelledby="dialogTitle">
@@ -124,5 +116,5 @@
 <script src="{{ url_for('plugin_game_editor.text_script', plugin_id=course.id) }}"></script>
 {% endif %}
 <script id="storyData" type="application/json">{{ ai_chats_story | tojson }}</script>
-<script src="{{ url_for('.static', filename='chat/chat.js', v='5') }}"></script>
+<script src="{{ url_for('.static', filename='chat/chat.js', v='6') }}"></script>
 {% endblock %}

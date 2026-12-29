@@ -29,9 +29,9 @@
         return node;
     }
 
-    function messageCard(message) {
+    function messageCard(message, outgoingFrom = 'You') {
         if (message.note) return element('p', 'ac-message-note', message.note);
-        const outgoing = message.from === 'You';
+        const outgoing = message.from === outgoingFrom;
         const card = element('div', `ac-message${outgoing ? ' ac-out' : ''}`);
         card.append(
             element('strong', '', message.from),
@@ -43,7 +43,8 @@
     function openDetail(title, detail, messages = []) {
         $('dialogTitle').textContent = title;
         $('dialogDetail').textContent = detail;
-        $('dialogMessages').replaceChildren(...messages.map(messageCard));
+        $('dialogDetail').hidden = !detail;
+        $('dialogMessages').replaceChildren(...messages.map((message) => messageCard(message)));
         $('dialogContinue').hidden = pendingChoice === null;
         dialog.showModal();
     }
@@ -51,7 +52,7 @@
     function showPreview(id) {
         pendingChoice = null;
         const preview = data.previews[id];
-        openDetail(preview.title, preview.detail, preview.messages);
+        openDetail(preview.title, id === 'crush' ? preview.detail : '', preview.messages);
     }
 
     function postCard(post) {
@@ -69,9 +70,12 @@
 
         const screenshot = element('div', 'ac-screenshot');
         screenshot.setAttribute('aria-label', 'Conversation screenshot');
-        screenshot.append(element('p', 'ac-screenshot-heading', 'Samantha'));
-        for (const message of data.previews.crush.messages) {
-            screenshot.append(messageCard(message));
+        const messages = post.messages || data.previews.crush.messages;
+        const sender = post.messages ? 'Jessica.Marie' : 'You';
+        const title = post.messages ? sender : 'Samantha';
+        screenshot.append(element('p', 'ac-screenshot-heading', title));
+        for (const message of messages) {
+            screenshot.append(messageCard(message, sender));
         }
         if (post.message) {
             screenshot.append(messageCard({ from: 'Samantha', text: post.message }));
@@ -83,8 +87,9 @@
         card.append(screenshot, icons, caption);
         for (const comment of post.comments) {
             const line = element('p', 'ac-post-comment');
+            const handle = data.handles?.[comment.from] || comment.from;
             line.append(
-                element('strong', '', `${comment.from} `),
+                element('strong', '', `${handle} `),
                 document.createTextNode(comment.text)
             );
             card.append(line);
@@ -96,12 +101,13 @@
         const screen = $('phoneScreen');
         root.classList.remove('ac-switch-out', 'ac-switch-in');
         screen.replaceChildren();
-        const [icon, name, subtitle] = appNames[scene.kind];
-        const contact = scene.kind === 'messages' ? sceneContact(scene) : name;
-        $('appIcon').textContent = scene.kind === 'messages' ? contact[0] : icon;
+        const app = scene.app || scene.kind;
+        const [icon, name, subtitle] = appNames[app];
+        const contact = app === 'messages' ? sceneContact(scene) : name;
+        $('appIcon').textContent = app === 'messages' ? contact[0] : icon;
         $('appName').textContent = contact;
         $('appSubtitle').textContent = subtitle;
-        $('aiChats').dataset.app = scene.kind;
+        root.dataset.app = app;
 
         if (scene.image) {
             const image = element('img', 'ac-stock-photo');
@@ -112,8 +118,8 @@
             );
         }
         if (scene.post) screen.append(postCard(scene.post));
-        const messages = scene.messages || [];
-        if (messages.length && (scene.kind === 'messages' || scene.kind === 'feed')) {
+        const messages = [...(scene.openingMessages || []), ...(scene.messages || [])];
+        if (messages.length && (app === 'messages' || app === 'feed')) {
             let skip = false;
             let wakeTyping;
             const skipButton = element('button', 'ac-skip-messages', 'Show messages now');
@@ -150,7 +156,7 @@
         }
 
         if (scene.preview) {
-            const preview = element('button', 'ac-preview-button', 'Show texts');
+            const preview = element('button', 'ac-preview-button', 'Show AI generated texts');
             preview.type = 'button';
             preview.append(element('span', '', data.previews[scene.preview].title));
             preview.addEventListener('click', () => showPreview(scene.preview));
@@ -169,15 +175,12 @@
             if (scene.feedback) reflection.append(element('p', '', scene.feedback));
             screen.append(reflection);
         }
-        screen.scrollTop = scene.kind === 'messages' ? screen.scrollHeight : 0;
+        screen.scrollTop = app === 'messages' && !scene.ending ? screen.scrollHeight : 0;
     }
 
     function setChoiceControls(disabled) {
-        const choices = $('choices');
-        choices.querySelectorAll('select').forEach((select) => { select.disabled = disabled; });
-        choices.querySelectorAll('button').forEach((button) => {
-            const select = button.form?.querySelector('select');
-            button.disabled = disabled || Boolean(select && !select.value);
+        $('choices').querySelectorAll('button').forEach((button) => {
+            button.disabled = disabled;
         });
     }
 
@@ -189,78 +192,44 @@
         $('decisionTitle').textContent = scene.prompt || 'What is a better choice?';
         $('decisionNote').textContent = scene.choices?.some((choice) => choice.reply)
             ? 'Suggested responses' : 'Choose what to do';
-        $('composer').hidden = !scene.choices?.some((choice) => choice.reply);
+        $('composer').hidden = true;
         $('composeText').value = '';
         $('composerLabel').textContent = 'Message';
         $('sendStatus').textContent = '';
-
-        if (scene.choices?.some((choice) => choice.reply)) {
-            const form = element('form', 'ac-choice-composer');
-            const label = element('label', '', 'Choose your response');
-            const select = document.createElement('select');
-            select.required = true;
-            const placeholder = element('option', '', 'Choose a response…');
-            placeholder.value = '';
-            placeholder.disabled = true;
-            placeholder.selected = true;
-            select.append(placeholder);
-            scene.choices.forEach((choice, index) => {
-                const option = element('option', '', choice.label);
-                option.value = String(index);
-                select.append(option);
-            });
-            const preview = element('p', 'ac-reply-preview');
-            const note = element('p', 'ac-reply-preview');
-            note.hidden = true;
-            const send = element('button', 'ac-choice-send', 'Send');
-            send.type = 'submit';
-            send.disabled = true;
-            select.addEventListener('change', () => {
-                const choice = scene.choices[Number(select.value)];
-                const recipient = choice.to ? `${choice.to}: ` : '';
-                preview.textContent = choice.reply ? `${recipient}"${choice.reply}"` : '';
-                note.textContent = choice.note || '';
-                note.hidden = !choice.note;
-                send.textContent = choice.reply ? 'Send' : 'Continue';
-                send.disabled = false;
-            });
-            form.addEventListener('submit', (event) => {
-                event.preventDefault();
-                if (select.value !== '') choose(scene.choices[Number(select.value)]);
-            });
-            label.append(select);
-            form.append(label, send, preview, note);
-            $('choices').append(form);
-            return;
-        }
 
         for (const [index, choice] of (scene.choices || []).entries()) {
             const card = element('div', 'ac-choice-card');
             const button = element('button', 'ac-choice', choice.label);
             button.type = 'button';
             button.dataset.choice = index;
-            if (choice.reply) {
-                const recipient = choice.to ? `${choice.to}: ` : '';
-                button.append(element('span', 'ac-reply-preview', `${recipient}"${choice.reply}"`));
-            }
             button.addEventListener('click', () => choose(choice));
             card.append(button);
-            if (choice.note) card.append(element('p', 'ac-reply-preview', choice.note));
+            if (choice.note) {
+                const note = element('span', 'ac-choice-note', choice.note);
+                note.id = `choiceNote${index}`;
+                note.setAttribute('role', 'tooltip');
+                button.setAttribute('aria-describedby', note.id);
+                card.append(note);
+            }
             $('choices').append(card);
         }
     }
 
     function renderTrail() {
+        const currentScene = data.scenes[current];
+        $('sceneTitle').textContent = currentScene.title;
+        $('sceneContext').textContent = currentScene.context;
+        $('sceneChoice').hidden = trail.length === 0;
+        $('sceneChoice').textContent = trail.length
+            ? `You chose: ${trail[trail.length - 1].label}` : '';
         const list = $('pathEntries');
         list.replaceChildren();
-        for (let index = trail.length; index >= 0; index--) {
+        for (let index = 0; index <= trail.length; index += 1) {
             const scene = data.scenes[index === trail.length ? current : trail[index].scene];
             const entry = element('li', 'ac-timeline-entry');
             const heading = element('h4', '', scene.title);
             if (index === trail.length) {
                 entry.setAttribute('aria-current', 'step');
-                heading.id = 'sceneTitle';
-                heading.tabIndex = -1;
             }
             entry.append(heading, element('p', 'ac-timeline-scene', scene.context));
             if (index > 0) {
@@ -284,7 +253,11 @@
         if (version !== renderVersion) return;
         revealing = false;
         setChoiceControls(false);
-        if (scene.ending) saveCompletion();
+        if (scene.ending) {
+            saveCompletion();
+            $('takeawaysTitle').focus();
+            $('reflectionPanel').scrollIntoView({ block: 'start' });
+        }
     }
 
     function sceneContact(scene) {
@@ -294,7 +267,7 @@
     async function follow(choice) {
         const version = generation;
         const scene = data.scenes[choice.next];
-        const contact = scene.kind === 'messages' ? sceneContact(scene) : null;
+        const contact = (scene.app || scene.kind) === 'messages' ? sceneContact(scene) : null;
         const switching = contact && (root.dataset.app !== 'messages' || $('appName').textContent !== contact);
         if (switching) {
             sending = true;
@@ -387,6 +360,15 @@
         const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const isComment = choice.to === 'Instagram comments';
         setChoiceControls(true);
+        $('composer').hidden = false;
+        if (choice.to === 'AI chat') {
+            root.dataset.app = 'ai';
+            const [icon, name, subtitle] = appNames.ai;
+            $('appIcon').textContent = icon;
+            $('appName').textContent = name;
+            $('appSubtitle').textContent = subtitle;
+            screen.replaceChildren();
+        }
         if (isComment && !screen.querySelector('.ac-post')) {
             root.dataset.app = 'feed';
             $('appIcon').textContent = 'IG';
@@ -399,7 +381,7 @@
                 const messages = (data.scenes[current].messages || [])
                     .filter((message) => message.from === choice.to);
                 const opened = await switchConversation(choice.to, version, reducedMotion, () => {
-                    screen.replaceChildren(...messages.map(messageCard));
+                    screen.replaceChildren(...messages.map((message) => messageCard(message)));
                     root.dataset.app = choice.to === 'Drama of SMS' ? 'instagram_dm' : 'messages';
                     $('appIcon').textContent = choice.to[0];
                     $('appName').textContent = choice.to;
@@ -429,14 +411,14 @@
         if (version !== generation) return;
         if (!reducedMotion) await pause(250);
         if (version !== generation) return;
-        text.value = '';
+        if (choice.to !== 'AI chat') text.value = '';
         if (isComment) {
             const post = screen.querySelector('.ac-post');
             const comment = element('p', 'ac-post-comment');
             comment.append(element('strong', '', 'Jessica.Marie '), document.createTextNode(choice.reply));
             if (post) post.append(comment);
             else screen.append(comment);
-        } else {
+        } else if (choice.to !== 'AI chat') {
             screen.append(messageCard({ from: 'You', text: choice.reply }));
             screen.append(element('p', 'ac-delivered', 'Delivered'));
         }
@@ -486,6 +468,7 @@
         sending = false;
         revealing = false;
         trail = [];
+        $('storyHistory').open = false;
         pendingChoice = null;
         if (dialog.open) dialog.close();
         $('progressStatus').textContent = '';
@@ -498,7 +481,8 @@
             throw new Error('The story is missing its opening, preview, or takeaways.');
         }
         for (const [id, scene] of Object.entries(story.scenes)) {
-            if (!appNames[scene.kind] || typeof scene.title !== 'string' || typeof scene.context !== 'string') {
+            if (!appNames[scene.kind] || (scene.app && !appNames[scene.app]) ||
+                typeof scene.title !== 'string' || typeof scene.context !== 'string') {
                 throw new Error(`Invalid scene: ${id}`);
             }
             if (!scene.ending && (!Array.isArray(scene.choices) || !scene.choices.length)) {

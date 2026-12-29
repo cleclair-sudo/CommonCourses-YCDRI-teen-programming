@@ -28,6 +28,10 @@ Phone-number warnings describe the risks without implying that a number alone gr
 
 Run the story-branch checks with `node --test plugins\survival_chat\tests\story.test.cjs`.
 
+AI Chats shows only the current situation beside the phone, with larger text and a collapsed **Your story so far** history. Expanded history is chronological, starting at step 1. Choice notes retain their existing wording and appear before selection as yellow hover/focus tips; touch devices show those notes directly. Selecting an option switches to its recipient and types/sends it, without a separate reply preview. AI prompts stay in the AI composer rather than appearing as messages to Amiyah.
+
+The opening AI examples have no stock photos or descriptive rewrite labels. Amiyah's supplied reaction appears in her text thread immediately before the crush suggestion, outside the AI example. Classmate display names are editable under `handles`; their structural sender IDs remain unchanged. The reposted DM displays Jessica's supplied request rather than the fake Samantha conversation. The specified betrayal ending shows Samantha's supplied message in her thread. Ending takeaways appear at the top of the left panel and are brought into view automatically. The in-game editor shortcut is removed; editor text overrides still load.
+
 Accountability vs Doxing follows the revised flowchart in *Cyberbullying Webs (11)*. Its nine wrong-person reveal scenes appear before their corresponding explanations and remain in the timeline. The teammate's Like action advances the story, and the notifications reply branch reinforces the mistaken identification. The selective-likes choice excludes the address; deleting your own comment leaves the identifying replies visible. Full explanations are retained alongside, rather than replaced by, practice-report status. Reveals and explanations are editable with the other game text. Messages, evidence notes, and reports remain simulations.
 
 Run its story checks with `node --test plugins\cyberbullying_accountability\tests\story.test.cjs`.

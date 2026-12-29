@@ -104,7 +104,7 @@ class AIChatsFlowTests(unittest.TestCase):
     def test_simulated_replies_match_the_selected_actions(self):
         examples = [
             ('posted', 'amiyah', 'Amiyah', 'Why would you send our fake texts'),
-            ('amiyah', 'dm_repost', 'Drama of SMS', "This doesn't seem"),
+            ('amiyah', 'dm_repost', 'Drama of SMS', "Please take this down. This doesn't sound"),
             ('amiyah', 'joke_reply', 'Instagram comments', 'Dancing with the Stars'),
             ('dm_repost', 'dm_denial', 'Samantha', 'just trying to defend you'),
         ]
@@ -117,6 +117,48 @@ class AIChatsFlowTests(unittest.TestCase):
         ignore = next(choice for choice in SCENES['amiyah']['choices']
                       if choice['next'] == 'ignore_panic')
         self.assertNotIn('reply', ignore)
+
+    def test_amiyah_reacts_in_her_own_thread_before_the_crush_suggestion(self):
+        for partner in ('elijah', 'theodore'):
+            with self.subTest(partner=partner):
+                preview = DATA['previews'][partner]
+                self.assertFalse(preview['detail'])
+                self.assertNotIn('Amiyah', [message['from'] for message in preview['messages']])
+        scene = SCENES['rewrite_result']
+        self.assertEqual(scene['kind'], 'messages')
+        self.assertIn('AMIYAH', scene['tag'])
+        messages = scene['openingMessages'] + scene['messages']
+        self.assertEqual(messages[0], {
+            'from': 'Amiyah', 'text': 'Parker would SO not say that'
+        })
+        self.assertEqual(messages[1], {
+            'from': 'Amiyah',
+            'text': 'Okay but imagine it writing a conversation with your actual crush.'
+        })
+        self.assertEqual(scene['choices'][0]['to'], 'AI chat')
+        self.assertFalse(any('image' in scene for scene in SCENES.values()))
+
+    def test_reposted_dm_matches_the_message_sent_from_jessicas_account(self):
+        request = next(choice for choice in SCENES['amiyah']['choices']
+                       if choice['next'] == 'dm_repost')
+        post = SCENES['dm_repost']['post']
+        self.assertEqual(post['messages'], [{
+            'from': 'Jessica.Marie', 'text': request['reply']
+        }])
+        self.assertFalse(post['notice'])
+        self.assertEqual(SCENES['exposed_fabrication']['app'], 'messages')
+        self.assertEqual(SCENES['exposed_fabrication']['messages'][0]['from'], 'Samantha')
+
+    def test_classmate_handles_are_shared_by_all_of_their_comments(self):
+        used = set()
+        for scene in SCENES.values():
+            for comment in scene.get('post', {}).get('comments', []):
+                sender = comment['from']
+                if sender.startswith('classmate.'):
+                    self.assertIn(sender, DATA['handles'])
+                    self.assertNotEqual(DATA['handles'][sender], sender)
+                    used.add(sender)
+        self.assertEqual(used, set(DATA['handles']))
 
 
 if __name__ == '__main__':

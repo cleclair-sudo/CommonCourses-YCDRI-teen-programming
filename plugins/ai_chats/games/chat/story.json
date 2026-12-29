@@ -1,4 +1,8 @@
 {
+  "handles": {
+    "classmate.one": "Olivia.ann123",
+    "classmate.two": "LuckyLeo67"
+  },
   "scenes": {
     "start": {
       "kind": "ai",
@@ -6,11 +10,9 @@
       "tag": "YOU + AMIYAH",
       "context": "You and your friend Amiyah just finished a three-season TV show. The main character ended up with the wrong person in the love triangle, and you are both devastated. You decide to use ChatGPT to rewrite Parker's love confession, this time to the RIGHT guy.",
       "prompt": "Who should Parker have ended up with?",
-      "image": "ruins.jpg",
-      "imageAlt": "Stock photograph of historic stone ruins in a mountain landscape.",
       "messages": [
         { "from": "Amiyah", "text": "Three seasons. THREE. We need a different ending." },
-        { "from": "You", "text": "Let's ask for a rewrite. But first: who should Parker choose?" }
+        { "from": "You", "text": "Let's ask ChatGPT for a Rewrite:..." }
       ],
       "choices": [
         {
@@ -31,8 +33,6 @@
       "tag": "AI REWRITE",
       "context": "You ask for a love confession from Parker to Elijah, the enthusiastic archaeologist who has stuck by Parker throughout the series.",
       "prompt": "Read the rewrite, then see what happens next.",
-      "image": "ruins.jpg",
-      "imageAlt": "Historic stone ruins in the mountains.",
       "preview": "elijah",
       "choices": [
         { "label": "Continue with Amiyah", "next": "rewrite_result" }
@@ -44,21 +44,20 @@
       "tag": "AI REWRITE",
       "context": "You ask for a love confession from Parker to Theodore, the rival treasure hunter who keeps returning to help, compete, or both.",
       "prompt": "Read the rewrite, then see what happens next.",
-      "image": "mountains.jpg",
-      "imageAlt": "Snowy mountains.",
       "preview": "theodore",
       "choices": [
         { "label": "Continue with Amiyah", "next": "rewrite_result" }
       ]
     },
     "rewrite_result": {
-      "kind": "ai",
+      "kind": "messages",
       "title": "Funny... but not quite them",
-      "tag": "A NEW IDEA",
-      "image": "cafe.jpg",
-      "imageAlt": "Stock photograph of a cafe interior, setting the scene for a conversation with a friend.",
+      "tag": "MESSAGES / AMIYAH",
       "context": "The rewrite is hilarious. It sort of sounds like the characters, but the tones are wrong, the nicknames are overly romantic, and the conversation is cringey. You try other imaginary pairings. Then Amiyah suggests a pretend conversation between you and your crush.",
       "prompt": "Amiyah wants to try one more prompt.",
+      "openingMessages": [
+        { "from": "Amiyah", "text": "Parker would SO not say that" }
+      ],
       "messages": [
         { "from": "Amiyah", "text": "Okay but imagine it writing a conversation with your actual crush." },
         { "from": "You", "text": "It'd be so exaggerated." }
@@ -121,7 +120,7 @@
           "label": "DM the account asking them to take it down",
           "note": "The post shares fake messages and makes fun of something Samantha never did. You hope it disappears before she sees it.",
           "notice": "Taking down a false or nonconsensual post matters, even if the person has not seen it. But people may already have seen, copied, or talked about it. Removal cannot erase what everyone remembers.",
-          "reply": "This doesn't seem like something Samantha would say. Please take this down.", "to": "Drama of SMS", "next": "dm_repost"
+          "reply": "Please take this down. This doesn't sound like Samantha and you're just spreading rumors and starting drama", "to": "Drama of SMS", "next": "dm_repost"
         },
         {
           "label": "Make a joking comment to cover up the situation",
@@ -139,11 +138,14 @@
       "kind": "feed",
       "title": "The account reposts your DM",
       "tag": "YOUR REQUEST BECOMES CONTENT",
-      "context": "You DM, \"This doesn't seem like something Samantha would say.\" Instead of removing the post, the account makes a two-slide post: your DM, then the original fake messages. It tags you, Jessica, in the caption. Samantha messages you directly.",
+      "context": "You DM, \"Please take this down. This doesn't sound like Samantha and you're just spreading rumors and starting drama\". Instead of removing the post, the account makes a two-slide post: your DM, then the original fake messages. It tags you, Jessica, in the caption. Samantha messages you directly.",
       "post": {
         "handle": "drama.of.sms",
         "caption": "@Jessica.Marie \"The lady doth protest too much, methinks.\"",
-        "notice": "Slide 1: your private DM, \"This doesn't seem like something Samantha would say.\" Slide 2: the original fake conversation.",
+        "notice": "",
+        "messages": [
+          { "from": "Jessica.Marie", "text": "Please take this down. This doesn't sound like Samantha and you're just spreading rumors and starting drama" }
+        ],
         "comments": [
           { "from": "classmate.one", "text": "Why did they post a private DM too?" }
         ]
@@ -246,7 +248,7 @@
       "choices": [
         { "label": "Come clean publicly on your Instagram story", "note": "You want to clear her name by explaining that you made the messages.", "next": "early_public" },
         { "label": "Tell her to just ignore it", "note": "You hope not reacting will stop the account getting more attention.", "reply": "Maybe we should ignore the account for now. What do you think?", "to": "Samantha", "next": "honest_wait" },
-        { "label": "Agree on a Dancing with the Stars reply together", "note": "Suggest that she reply, \"Connor @ Rylee forevvaaahhh,\" under your existing comment. She now knows the real story and can decide whether to join in.", "reply": "Would you want to make a Dancing with the Stars joke under my comment? Only if you're comfortable with it.", "to": "Samantha", "next": "collaborative_reply" },
+        { "label": "Agree on a Dancing with the Stars reply together", "note": "Suggest that she reply, \"conner & rylee forevvaaa\", under your existing comment. She now knows the real story and can decide whether to join in.", "reply": "Would you want to make a Dancing with the Stars joke under my comment? Only if you're comfortable with it.", "to": "Samantha", "next": "collaborative_reply" },
         { "label": "Send a different piece of drama to the account", "note": "You hope a new rumor will distract everyone.", "next": "drama_joke_truth" }
       ]
     },
@@ -295,7 +297,7 @@
       "prompt": "What do you suggest now?",
       "choices": [
         { "label": "Come clean", "note": "You feel guilty hearing how much this is upsetting her.", "reply": "I did make them. I shouldn't have denied it. I'm sorry I put you in this position.", "to": "Samantha", "next": "joke_later_truth" },
-        { "label": "Suggest a Dancing with the Stars reply to your comment", "note": "Have her reply, \"Connor @ Rylee forevvaaahhh.\" You hope acting casual will make everyone lose interest, without telling her you made the texts.", "reply": "Maybe reply to my comment with 'Connor @ Rylee forevvaaahhh' so people think we're joking.", "to": "Samantha", "next": "joke_cover" },
+        { "label": "Suggest a Dancing with the Stars reply to your comment", "note": "Have her reply, \"conner & rylee forevvaaa\". You hope acting casual will make everyone lose interest, without telling her you made the texts.", "reply": "Maybe reply to my comment with 'conner & rylee forevvaaa' so people think we're joking.", "to": "Samantha", "next": "joke_cover" },
         { "label": "Tell her to just ignore it", "note": "You hope not reacting will make the drama die down.", "reply": "Maybe just ignore it. Hopefully people will move on.", "to": "Samantha", "next": "girlfriend_joke" },
         { "label": "Send a different piece of drama to the account", "note": "You hope another rumor will distract everyone.", "next": "drama_joke_denial" }
       ]
@@ -360,7 +362,7 @@
         "caption": "The original fake messages remain visible.",
         "comments": [
           { "from": "Jessica.Marie", "text": "Not our fake Dancing with the Stars love confessions being taken as real." },
-          { "from": "Samantha.James", "text": "Connor @ Rylee forevvaaahhh." }
+          { "from": "Samantha.James", "text": "conner & rylee forevvaaa" }
         ]
       },
       "prompt": "The post reaches someone outside your school.",
@@ -625,10 +627,14 @@
     },
     "exposed_fabrication": {
       "kind": "ending",
+      "app": "messages",
       "title": "A convincing cover is still a lie",
       "tag": "THE COMMENTS QUIETED; THE TRUTH DID NOT DISAPPEAR",
       "verdict": "More fake evidence deepened the betrayal",
       "context": "Your expanded conversation moves the comments toward Dancing with the Stars. Then Halley's younger brother hears from Amiyah's brother that you made the original messages. Samantha puts it together: \"You're such a good liar. You had all of these chances to tell me the truth...\" She blocks you.",
+      "messages": [
+        { "from": "Samantha", "text": "WTFFF, I can\u2019t believe you. Guess who Halley\u2019s younger brother plays indoor basketball with? Amiyah\u2019s younger brother... he said that he recently sent something to the drama account and it wasn\u2019t hard to put the pieces together. You\u2019re such a good liar. You had all of these chances to tell me the truth..." }
+      ],
       "detail": "The extra messages did stop some speculation in this branch, but you did not tell Samantha the truth and agree on a response with her. She sees the new post as a continuation of your lie, not a repair.",
       "feedback": "Making additional fake evidence is not the same as correcting a false claim. You could have told her the truth before involving her in another explanation. A change in the comment section does not erase a breach of trust.",
       "ending": true
@@ -727,22 +733,20 @@
   "previews": {
     "elijah": {
       "title": "Parker + Elijah",
-      "detail": "An awkward AI-style rewrite of a TV scene.",
+      "detail": "",
       "messages": [
         { "from": "Parker", "text": "Elijah, my precious little excavation lantern, every discovery led me to you." },
         { "from": "Elijah", "text": "Parker, my heart has been carbon-dated. The results are in: it belongs to you." },
-        { "from": "Parker", "text": "Then let us catalogue this feeling under forever." },
-        { "from": "Amiyah", "text": "Not the carbon dating. He would NEVER say that." }
+        { "from": "Parker", "text": "Then let us catalogue this feeling under forever." }
       ]
     },
     "theodore": {
       "title": "Parker + Theodore",
-      "detail": "An awkward AI-style rewrite of a story.",
+      "detail": "",
       "messages": [
         { "from": "Parker", "text": "Theodore, my brooding little compass, I thought I was searching for treasure." },
         { "from": "Theodore", "text": "Plot twist, Parker: the real treasure was our emotionally complicated teamwork." },
-        { "from": "Parker", "text": "Will you stop stealing artifacts long enough to steal my heart?" },
-        { "from": "Amiyah", "text": "It made him say PLOT TWIST out loud." }
+        { "from": "Parker", "text": "Will you stop stealing artifacts long enough to steal my heart?" }
       ]
     },
     "crush": {
