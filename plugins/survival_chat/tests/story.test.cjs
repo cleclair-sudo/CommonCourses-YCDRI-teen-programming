@@ -127,13 +127,13 @@ test('all flowchart branches reach the expected scenes or endings', () => {
     assert.deepEqual([...reachedEndings].sort(), Object.keys(endings).filter((id) => id !== 'help').sort());
 });
 
-test('the studio and texting scenes preserve the supplied narrative', () => {
+test('location and meetup chat stays in the game until a number is shared', () => {
     assert.match(story.start.context, /only survivors.*next few weeks.*flirty/);
     assert.match(story.studio.context, /former dance director's daughter took over/);
     assert.match(story.studio.context, /rebrand.*initials.*Anna Stephen's Studio.*third.*blue costume.*Instagram/);
-    assert.match(story.meet.context, /two hours apart.*few more weeks of texting/);
+    assert.match(story.meet.context, /two hours apart.*few more weeks of game chat/);
     assert.doesNotMatch(story.meet.context, /diagram/);
-    assert.equal(story.meet.app, 'texts');
+    assert.equal(story.meet.app, 'game');
     assert.equal(story.instagramThreat.app, 'instagram');
     assert.equal(story.loggedOut.app, 'offline');
     assert.equal(story.spoon.app, 'texts');
@@ -148,4 +148,27 @@ test('identifying disclosures carry the corresponding learning notes', () => {
     assert.match(tips.number, /phone number alone does not grant access to your camera roll or accounts/);
     assert.match(tips.number, /scams.*account-recovery.*blackmail/);
     assert.match(tips.safety, /age-appropriate.*trusted adult.*timeline/);
+});
+
+test('new two-speaker dialogue stays editable without moving existing message overrides', () => {
+    assert.deepEqual(Array.from(story.studio.openingMessages, (message) => message.from), [
+        'them', 'you', 'them', 'you'
+    ]);
+    assert.match(story.studio.openingMessages[0].text, /you dance\?.*soccer/);
+    assert.match(story.studio.openingMessages[1].text, /Anna Stephen's studio.*initials/);
+    assert.match(story.studio.openingMessages[3].text, /third in my solo!\u{1F61C}\u{1F61D}/u);
+    assert.equal(story.dating.openingMessages[0].text, 'what??? they must');
+    assert.equal(story.dating.openingMessages[1].from, 'you');
+    assert.equal(story.dating.openingMessages[1].text, 'no, no one\'s ever asked me out :/');
+
+    const edited = loadEditedStory({
+        [JSON.stringify(['SC_STORY', 'studio', 'messages', 0])]: 'Edited costume message',
+        [JSON.stringify(['SC_STORY', 'dating', 'messages', 1])]: 'Edited number request',
+        [JSON.stringify(['SC_STORY', 'studio', 'openingMessages', 1, 'text'])]: 'Edited studio story'
+    });
+    assert.equal(edited.story.studio.messages[0], 'Edited costume message');
+    assert.equal(edited.story.dating.messages[1], 'Edited number request');
+    assert.equal(edited.story.studio.openingMessages[1].text, 'Edited studio story');
+    assert.equal(edited.story.studio.openingMessages[1].from, 'you');
+    assert.ok(!edited.catalog.paths.some((item) => item.path.at(-1) === 'from'));
 });

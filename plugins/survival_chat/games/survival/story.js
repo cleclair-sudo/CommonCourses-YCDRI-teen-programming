@@ -109,10 +109,10 @@ const SC_STORY = {
         choices: [scChoice('Keep talking about where you both live.', 'meet', SC_TIPS.region, 'It sounds like we might only be a couple of hours apart.')]
     },
     meet: {
-        app: 'texts',
+        app: 'game',
         title: 'From nearby to meeting up',
-        time: 'A few more weeks / text messages',
-        context: 'You end up discussing where you both live and find out you are only two hours apart. After a few more weeks of texting, skibidi.112613 starts pushing the idea of meeting up in person.',
+        time: 'A few more weeks / game chat',
+        context: 'You end up discussing where you both live and find out you are only two hours apart. After a few more weeks of game chat, skibidi.112613 starts pushing the idea of meeting up in person.',
         messages: ['we should meet during the holidays. we\'re only like two hours away'],
         choices: [
             scChoice('Make a plan to meet during the holidays.', 'end:meetingRisk', null, 'Okay, let\'s make a plan for the holidays.'),
@@ -162,6 +162,10 @@ const SC_STORY = {
         title: 'He asks for your number',
         time: 'After more conversations',
         context: 'You talk about dating and middle-school drama. You say you have never dated anyone, and he says he has not either. Then he asks for your number.',
+        openingMessages: [
+            { from: 'them', text: 'what??? they must' },
+            { from: 'you', text: 'no, no one\'s ever asked me out :/' }
+        ],
         messages: ['I haven\'t dated anyone either', 'can I get your number?'],
         choices: [
             scChoice('Say yes and give him your number.', 'end:number', SC_TIPS.number, '[You share your number.]'),
@@ -192,7 +196,13 @@ const SC_STORY = {
     studio: {
         title: 'How did he find that?',
         time: 'Several weeks later',
-        context: 'You talk about your sports, dance and soccer, over the next few weeks. You mention that the former dance director\'s daughter took over and the studio is trying to rebrand, but the initials of Anna Stephen\'s Studio are awkward for team merchandise. A few more weeks go by and you become more comfortable chatting. You tell him about a big competition where your team placed third. He mentions your blue costume: the studio posted you on Instagram, and you cannot believe he found it.',
+        context: 'You talk about your sports, dance and soccer, over the next few weeks. You mention that the former dance director\'s daughter took over and the studio is trying to rebrand, but the initials of Anna Stephen\'s Studio are awkward for team merchandise. A few more weeks go by and you become more comfortable chatting. You tell him about a big competition where you placed third in your solo. He mentions your blue costume: the studio posted you on Instagram, and you cannot believe he found it.',
+        openingMessages: [
+            { from: 'them', text: 'oh cool, you dance? I play soccer. Guys on my team are so funny' },
+            { from: 'you', text: 'wait omg know what was so funny? Our studio director\'s daughter took over and was trying to change the name to Anna Stephen\'s studio, but the initials don\'t work too well on the merch lmaoooo' },
+            { from: 'them', text: 'what kind of dance' },
+            { from: 'you', text: 'all sorts, on a competition team. I actually just placed third in my solo!\u{1F61C}\u{1F61D}' }
+        ],
         messages: ['nice blue costume lol'],
         choices: [
             scChoice('Look at the Instagram post he found.', 'studioPost', SC_TIPS.studio, 'Wait, how did you find that?')
@@ -207,7 +217,10 @@ const SC_STORY = {
         messages: [],
         choices: [
             scChoice('Get embarrassed and log out of the game chat.', 'loggedOut', null, '[You log out of the game chat.]'),
-            scChoice('Ask for a selfie so you are even.', 'selfieAsk', null, 'No way, now you have to send me a selfie so we\'re even.')
+            {
+                ...scChoice('Ask for a selfie so you are even.', 'selfieAsk', null, 'No way, now you have to send me a selfie so we\'re even.'),
+                app: 'game'
+            }
         ]
     },
     loggedOut: {

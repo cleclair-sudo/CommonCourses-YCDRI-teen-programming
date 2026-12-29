@@ -131,6 +131,9 @@
     let pursuitTarget;
     let pursuitPaths;
     const phoneThreads = new Map();
+    const playedChoices = [];
+    let sceneMessages = [];
+    let reviewIndex = 0;
 
     function cancelStoryTimer() {
         window.clearTimeout(storyTimer);
@@ -177,30 +180,42 @@
         }
         else resumeStory();
         if (focus) $(open ? 'timeline' : 'timelineToggle').focus({ preventScroll: true });
-        if (open && ended) showReviewNotes();
-        if (!open && $('reviewNotes').open) $('reviewNotes').close();
     }
 
     function showReviewNotes() {
         const dialog = $('reviewNotes');
-        if (dialog.open) return;
-        const notes = $('reviewNotesList');
-        notes.replaceChildren();
-        const seen = new Set();
-        const entries = Array.from($('timeline').querySelectorAll(
-            '[data-kind="feedback"], [data-kind="risk"], [data-kind="good"]'
-        )).reverse();
-        for (const entry of entries) {
-            const text = entry.querySelector('p').textContent;
-            if (seen.has(text)) continue;
-            seen.add(text);
-            const item = document.createElement('li');
-            const title = document.createElement('strong');
-            title.textContent = entry.querySelector('strong').textContent;
-            item.append(title, paragraph(text));
-            notes.append(item);
-        }
+        if (!ended || !playedChoices.length || dialog.open) return;
+        reviewIndex = 0;
+        renderReviewStep();
         dialog.showModal();
+        $('reviewPosition').focus();
+    }
+
+    function reviewLine(who, text) {
+        const line = document.createElement('p');
+        line.dataset.from = who;
+        const name = document.createElement('strong');
+        name.textContent = who === 'you' ? 'You: ' : `${teammate.name}: `;
+        line.append(name, document.createTextNode(text));
+        return line;
+    }
+
+    function renderReviewStep() {
+        const entry = playedChoices[reviewIndex];
+        $('reviewPosition').textContent = `Choice ${reviewIndex + 1} of ${playedChoices.length}`;
+        $('reviewTime').textContent = entry.time;
+        $('reviewSceneTitle').textContent = entry.title;
+        $('reviewContext').textContent = entry.context;
+        const chat = $('reviewChat');
+        chat.replaceChildren();
+        for (const message of entry.messages) {
+            chat.append(reviewLine(message.who, message.text));
+        }
+        chat.append(reviewLine('you', entry.reply));
+        $('reviewChoice').textContent = entry.label;
+        $('reviewLearningText').textContent = entry.note;
+        $('reviewLearning').hidden = !entry.note;
+        $('reviewNotes').scrollTop = 0;
     }
 
     function paragraph(text, className) {
@@ -337,17 +352,24 @@
 
     function showMessage() {
         const scene = SC_STORY[currentId];
-        const text = scene.messages[currentMessage];
-        $('caption').textContent = `${teammate.name}: ${text}`;
-        log(teammate.name, text, 'message');
-        if (currentApp === 'game') showBubble('them', text);
-        else phoneMessage('them', text);
+        const messages = [...(scene.openingMessages || []), ...scene.messages];
+        const message = messages[currentMessage];
+        const who = typeof message === 'string' ? 'them' : message.from;
+        const text = typeof message === 'string' ? message : message.text;
+        const name = who === 'you' ? 'You' : teammate.name;
+        $('caption').textContent = `${name}: ${text}`;
+        log(name, text, 'message');
+        sceneMessages.push({ who, text });
+        if (currentApp === 'game') showBubble(who, text);
+        else phoneMessage(who, text);
         $('choices').replaceChildren();
-        if (currentMessage < scene.messages.length - 1) {
-            $('flowStatus').textContent = `${teammate.name} is typing...`;
+        if (currentMessage < messages.length - 1) {
+            const next = messages[currentMessage + 1];
+            const nextName = typeof next !== 'string' && next.from === 'you' ? 'You' : teammate.name;
+            $('flowStatus').textContent = `${nextName} ${nextName === 'You' ? 'are' : 'is'} typing...`;
             if (currentApp !== 'game' && !(currentApp === 'instagram' && scene.view === 'post')) {
                 const typing = paragraph('•••', 'sc-typing');
-                typing.setAttribute('aria-label', `${teammate.name} is typing`);
+                typing.setAttribute('aria-label', $('flowStatus').textContent);
                 $('phoneMessages').append(typing);
                 $('phoneMessages').scrollTop = $('phoneMessages').scrollHeight;
             }
@@ -440,6 +462,7 @@
         if (!scene) throw new Error(`Unknown story scene: ${id}`);
         currentId = id;
         currentMessage = 0;
+        sceneMessages = [];
         pending = true;
         arena.dataset.replyPaused = 'false';
         $('choicePause').hidden = true;
@@ -453,12 +476,13 @@
         switchApp(scene);
         log(scene.title, scene.context);
         document.querySelector('.sc-scene-copy').scrollTop = 0;
-        if (scene.messages.length) showMessage();
+        if (scene.openingMessages?.length || scene.messages.length) showMessage();
         else showChoices();
     }
 
     function choose(choice) {
         if (ended || pending) return;
+        if (choice.app) switchApp(choice);
         if (currentApp === 'game') {
             zombiesSlowUntil = gameClock + .5;
             invincibleUntil = Math.max(invincibleUntil, zombiesSlowUntil);
@@ -468,16 +492,21 @@
         $('choicePause').hidden = true;
         returnToReplies = true;
         const text = choice.text || choice.label;
+        const scene = SC_STORY[currentId];
+        playedChoices.push({
+            title: scene.title,
+            time: scene.time,
+            context: scene.context,
+            messages: [...sceneMessages],
+            label: choice.label,
+            reply: text,
+            note: choice.tip
+        });
         log('Your choice', choice.label, 'choice');
         $('caption').textContent = `You: ${text}`;
         $('choices').replaceChildren();
         const composer = $('directMessages').querySelector('.sc-phone-compose');
         if (composer) composer.remove();
-        if (choice.tip) {
-            $('feedback').textContent = `Learning note: ${choice.tip}`;
-            $('feedback').hidden = false;
-            log('Worth knowing', choice.tip, 'feedback');
-        }
         const continueStory = () => {
             $('flowStatus').textContent = 'Reply sent...';
             queueStory(() => enter(choice.next), currentApp === 'game' ? 10000 : readingDelay(text, 3200));
@@ -507,7 +536,7 @@
             if (!response.ok) throw new Error(`Progress save returned ${response.status}`);
             const result = await response.json();
             if (result.saved !== true) throw new Error('The server did not confirm the save.');
-            if (version === session) $('progressStatus').textContent = 'Course progress saved.';
+            if (version === session) $('progressStatus').textContent = '';
         } catch (error) {
             console.error('Survival Chat progress could not be saved:', error);
             if (version === session) {
@@ -540,6 +569,7 @@
         $('finishVerdict').textContent = ending.kind === 'good' ? 'A SAFER STEP' : 'PAUSE AND REFLECT';
         $('finishTitle').textContent = ending.title;
         $('finishDetail').textContent = detail;
+        $('reviewButton').hidden = playedChoices.length === 0;
         $('choices').replaceChildren();
         const composer = $('directMessages').querySelector('.sc-phone-compose');
         if (composer) composer.remove();
@@ -556,6 +586,9 @@
         cancelStoryTimer();
         session += 1;
         phoneThreads.clear();
+        playedChoices.length = 0;
+        sceneMessages = [];
+        reviewIndex = 0;
         currentApp = 'game';
         $('phoneMessages').replaceChildren();
         ended = false;
@@ -1338,12 +1371,22 @@
     $('helpButton').addEventListener('click', () => finish('help'));
     $('reviewButton').addEventListener('click', () => {
         $('finish').close();
-        setTimeline(true);
+        showReviewNotes();
     });
     $('reviewNotes').addEventListener('close', () => {
-        if ($('timelineToggle').getAttribute('aria-expanded') === 'true') {
-            $('timeline').focus({ preventScroll: true });
+        if (ended && !$('finish').open) {
+            $('finish').showModal();
+            $('finishTitle').focus();
         }
+    });
+    $('reviewNext').addEventListener('click', () => {
+        if (reviewIndex === playedChoices.length - 1) {
+            $('reviewNotes').close();
+            return;
+        }
+        reviewIndex += 1;
+        renderReviewStep();
+        $('reviewPosition').focus();
     });
     $('restartButton').addEventListener('click', restart);
     $('retrySave').addEventListener('click', saveProgress);

@@ -5,7 +5,7 @@
 
 {% block extra_css %}
 <link rel="stylesheet" href="{{ url_for('cyberstalking_denigration.static', filename='phone/phone.css') }}">
-<link rel="stylesheet" href="{{ url_for('.static', filename='survival/survival.css') }}">
+<link rel="stylesheet" href="{{ url_for('.static', filename='survival/survival.css', v='3') }}">
 <link rel="stylesheet" href="{{ url_for('capture_the_flag.static', filename='arena/avatar.css') }}">
 {% endblock %}
 
@@ -164,12 +164,25 @@
         </section>
     </section>
     <dialog class="sc-wardrobe" id="wardrobe" aria-labelledby="wardrobeTitle"></dialog>
-    <dialog class="sc-finish sc-review-notes" id="reviewNotes" aria-labelledby="reviewNotesTitle">
+    <dialog class="sc-finish sc-review-notes" id="reviewNotes" aria-labelledby="reviewNotesTitle" aria-describedby="reviewIntro">
         <p class="sc-eyebrow">YOUR PATH / LEARNING NOTES</p>
         <h2 id="reviewNotesTitle">Look back at what happened</h2>
-        <p>These notes explain the choices on your path. You are not to blame for someone pressuring or threatening you.</p>
-        <ol id="reviewNotesList"></ol>
-        <form method="dialog"><button type="submit">Continue to timeline</button></form>
+        <p id="reviewIntro">These notes explain the choices on your path. You are not to blame for someone pressuring or threatening you.</p>
+        <p class="sc-eyebrow" id="reviewPosition" tabindex="-1"></p>
+        <p class="sc-eyebrow" id="reviewTime"></p>
+        <h3 id="reviewSceneTitle"></h3>
+        <p id="reviewContext"></p>
+        <div class="sc-review-chat" id="reviewChat" aria-label="Player message history"></div>
+        <h3>Your choice</h3>
+        <p id="reviewChoice"></p>
+        <section class="sc-review-learning" id="reviewLearning" aria-labelledby="reviewLearningTitle">
+            <h3 id="reviewLearningTitle">Learning note</h3>
+            <p id="reviewLearningText"></p>
+        </section>
+        <div class="sc-finish-actions">
+            <button type="button" id="reviewNext">Next</button>
+            <form method="dialog"><button type="submit">Close</button></form>
+        </div>
     </dialog>
     <dialog class="sc-finish" id="finish" aria-labelledby="finishTitle">
         <p class="sc-eyebrow" id="finishVerdict"></p>
@@ -178,7 +191,7 @@
         <p id="progressStatus" role="status"></p>
         <div class="sc-finish-actions">
             <button type="button" id="retrySave" hidden>Retry saving</button>
-            <button type="button" id="reviewButton">Review timeline</button>
+            <button type="button" id="reviewButton">Learn what other decisions you made that may have put you in danger</button>
             <button type="button" id="restartButton">Play another path</button>
             <a href="/course/{{ course.id }}">Course menu</a>
         </div>
@@ -193,7 +206,7 @@
 <script src="{{ url_for('plugin_game_editor.text_script', plugin_id=course.id) }}"></script>
 {% endif %}
 <script>window.survivalCourseId = {{ course.id | tojson }};</script>
-<script src="{{ url_for('.static', filename='survival/story.js', v='2') }}"></script>
+<script src="{{ url_for('.static', filename='survival/story.js', v='3') }}"></script>
 <script src="{{ url_for('capture_the_flag.static', filename='arena/avatar.js') }}"></script>
-<script src="{{ url_for('.static', filename='survival/survival.js') }}"></script>
+<script src="{{ url_for('.static', filename='survival/survival.js', v='3') }}"></script>
 {% endblock %}

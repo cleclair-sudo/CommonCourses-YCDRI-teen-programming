@@ -204,10 +204,15 @@
 .sc-page .sc-wardrobe, .sc-page .sc-finish, .sc-page .sc-intro { width: min(620px, calc(100% - 30px)); max-height: calc(100dvh - 40px); overflow: auto; margin: auto; padding: 24px; border: 1px solid #ba8197; border-radius: 16px; background: #182b36; color: #fff; }
 .sc-intro::backdrop { background: #081522c9; }
 .sc-review-notes::backdrop { background: #081522c9; }
-.sc-review-notes ol { padding-left: 24px; }
-.sc-review-notes li { margin-bottom: 18px; }
-.sc-review-notes li strong { color: #a6e9e3; }
-.sc-review-notes li p { margin: 6px 0; font-size: 15px; }
+.sc-page .sc-review-notes { box-sizing: border-box; width: min(760px, calc(100% - 30px)); }
+.sc-review-chat { margin: 18px 0; }
+.sc-review-chat p { margin: 8px 0; padding: 12px; border-radius: 10px; background: #243d4c; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.sc-review-chat p[data-from="you"] { margin-left: 24px; background: #295465; }
+.sc-review-chat strong { color: #a6e9e3; }
+.sc-review-learning { margin: 20px 0; padding: 20px; border: 2px solid #a6e9e3; border-radius: 12px; background: #243d4c; }
+.sc-review-learning h3 { margin: 0 0 10px; color: #a6e9e3; }
+.sc-review-learning p { margin: 0; font-size: 18px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+.sc-review-notes .sc-finish-actions form { margin: 0; }
 .sc-page .sc-intro { position: fixed; inset: 0; }
 .sc-intro h3 { margin: 20px 0 8px; color: #a6e9e3; font-size: 16px; }
 .sc-intro-plan { padding-left: 24px; line-height: 1.6; }

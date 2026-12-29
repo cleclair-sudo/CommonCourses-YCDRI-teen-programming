@@ -18,7 +18,11 @@ Survival Chat also has a **Game settings** section for player and zombie base sp
 
 Shared text changes also apply to copies made when a game starts: Survival Chat's learning notes, Funny Photo's photo captions, and Cyberstalking's story text, action labels, and feed templates. A separately edited scene field takes precedence over its shared text. The editor shows inherited text without saving it as an individual override, so future shared edits still propagate.
 
-Survival Chat follows the supplied zombie-survival story flowchart, including its jump from the Boston/Maine conversation to weeks of texting. The Instagram-post preview and always-available help exit are retained. Learning notes appear after choices and in a popup when reviewing the timeline after an ending. Phone-number warnings describe the risks without implying that a number alone grants access to photos or accounts. Deaths and objective routes keep the chase going; conversation endings stop it.
+Survival Chat keeps the location and meetup conversation in game chat; phone texting begins only after a number is shared. Scripted dance and dating exchanges appear with both speakers in the left game-chat history, and the selfie request returns to game chat before his reply. The Instagram-post preview and always-available help exit are retained.
+
+Learning notes do not appear during live play. An ending first shows its final message, with a **Learn what other decisions you made that may have put you in danger** button. That button opens a centered review of the actual choices taken, in order, with the conversation, selected reply, and the choice's existing learning note verbatim, including saved editor overrides. Choices without a note do not get replacement explanations. Next advances one choice at a time. Closing the review or advancing past the last choice returns to the final message. Review does not rerun gameplay or submit course progress again. The successful-save confirmation is omitted, while saving and save-error/retry behavior remain. Restarting clears the recorded path.
+
+Phone-number warnings describe the risks without implying that a number alone grants access to photos or accounts. Existing message paths are retained for editor overrides; new two-speaker dialogue uses separate `openingMessages` entries with editable `text` and structural `from` values. Deaths and objective routes keep the chase going; conversation endings stop it.
 
 Run the story-branch checks with `node --test plugins\survival_chat\tests\story.test.cjs`.
 
