@@ -14,6 +14,8 @@ Open `/course/<plugin_id>/editor`, for example `/course/cyberbullying_webs/edito
 
 Survival Chat also has a **Game settings** section for player and zombie base speeds. Both accept values from 1 to 12 world units per second; zombie types move at different multiples of the base speed and get faster at checkpoints. Save the settings with the game text. Resetting the game restores both its text and speed defaults.
 
+Survival Chat's shared learning notes apply to choices and endings that use them. A separately edited choice note or ending detail takes precedence over its shared note. The scene fields in the editor show their original text until individually edited.
+
 Survival Chat follows the supplied zombie-survival story flowchart, including its jump from the Boston/Maine conversation to weeks of texting. The Instagram-post preview and always-available help exit are retained. Learning notes appear after choices and in a popup when reviewing the timeline after an ending. Phone-number warnings describe the risks without implying that a number alone grants access to photos or accounts. Deaths and objective routes keep the chase going; conversation endings stop it.
 
 Run the story-branch checks with `node --test plugins\survival_chat\tests\story.test.cjs`.
