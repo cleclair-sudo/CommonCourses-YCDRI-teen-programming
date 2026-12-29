@@ -356,6 +356,7 @@ class CtfWorld {
             {
                 duration: 6, notice: 'Red players surround you. Your teammates move away.',
                 capture: 'You',
+                jailSeconds: 15,
                 targets: {
                     You: { x: 14.5, z: 4 },
                     Bluemymind: { x: 6, z: 3 }, frizzB67: { x: 6, z: 5 },
@@ -455,10 +456,12 @@ class CtfWorld {
 
     updateStory(dt) {
         this.clock += dt;
-        if (this.player.jail > 0) this.jailRemaining = Math.max(0, this.jailRemaining - dt);
-        if (this.player.shortJail && this.jailRemaining <= 0) this.respawn(this.player);
         const transition = this.transition;
         const phase = transition?.phases[transition.index];
+        if (this.player.jail > 0 && phase?.capture !== 'You') {
+            this.jailRemaining = Math.max(0, this.jailRemaining - dt);
+        }
+        if (this.player.shortJail && this.jailRemaining <= 0) this.respawn(this.player);
         const bots = this.activeBots();
         const runner = bots.find((bot) => bot.team === 'red');
         const actors = [this.player, ...bots];
@@ -483,7 +486,7 @@ class CtfWorld {
         if (!transition) return;
         transition.elapsed += dt;
         transition.progress?.(transition.elapsed);
-        const captured = phase.jailSeconds === 15 && this.player.storyJail;
+        const captured = phase.capture === 'You' && this.player.storyJail;
         const arrived = captured || actors.every((actor) => {
             if (actor.storyJail && phase.capture === 'You') return true;
             const target = phase.targets?.[actor === this.player ? 'You' : actor.name];
@@ -961,7 +964,7 @@ class CtfWorld {
         const phase = this.transition?.phases[this.transition.index];
         actor.storyJail = this.guided && actor === this.player && phase?.capture === 'You';
         actor.shortJail = actor.storyJail && phase.jailSeconds === 15;
-        actor.jail = actor.storyJail ? (phase.jailSeconds || 120) : 4;
+        actor.jail = actor.storyJail ? phase.jailSeconds : 4;
         if (actor === this.player) this.jailRemaining = actor.storyJail ? actor.jail : 0;
         if (actor.shortJail) {
             this.ignoredJail = { carrier: this.bots[0], step: 0 };

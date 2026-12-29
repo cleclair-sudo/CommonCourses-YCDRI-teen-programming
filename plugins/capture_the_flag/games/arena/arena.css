@@ -66,6 +66,9 @@
 .ctf-controls { line-height: 1.5; color: #c4d6e0; }
 .ctf-action-tooltip { position: fixed; z-index: 1000; width: max-content; max-width: min(340px, calc(100vw - 16px)); max-height: calc(100dvh - 16px); overflow-y: auto; padding: 12px 14px; border: 1px solid #d9b866; border-radius: 9px; background: #fff3c2; color: #302614; box-shadow: 0 6px 24px #0005; font-size: 14px; line-height: 1.5; pointer-events: none; }
 .ctf-layout dialog { position: fixed; inset: 0; margin: auto; width: min(650px, 94vw); max-height: 90dvh; overflow-y: auto; background: #182b36; color: #fff; border: 1px solid #d998ad; border-radius: 18px; padding: 24px; }
+.ctf-layout #finish[data-tone="safe"] { border: 4px solid #4ade80; }
+.ctf-layout #finish[data-tone="caution"] { border: 4px solid #fb923c; }
+.ctf-layout #finish[data-tone="risk"] { border: 4px solid #f87171; }
 .ctf-layout dialog::backdrop { background: #081522c9; }
 .ctf-layout dialog p { margin: 12px 0; line-height: 1.65; white-space: pre-line; }
 .ctf-end-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }

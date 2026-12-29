@@ -117,12 +117,17 @@ const CTF_STORY = {
         title: 'Game chat',
         context: 'Your plan works! @Bluemymind replies back and says “Wait, but he’s funny?” The conversation shifts to if you were playing capture the flag in real life, how far away someone would have to be to hear you cry. The game continues and you’re able to build up your confidence on the controller without the whole game being jokes at your expense.',
         messages: [['Bluemymind', 'Wait, but he’s funny?']],
+        followupMessages: [
+            { from: 'Bluemymind', text: 'if you actually were crying and we were playing in real life, think i would be able to find and tag you' },
+            { from: 'You', text: 'hmmmm, depends on where we were playing' }
+        ],
         stage: 'humor',
         choices: [ctfChoice('Continue', 'finishHumor')]
     },
     team: {
         title: 'Team game',
         context: 'More players are in the waiting room and you start a team game. @bluemymind immediately starts the chat by saying that they were just playing with you and absolutely dominating, talking about how poorly you played.',
+        messages: [['Bluemymind', "YO, just played with @eggyfried and I don't think there's ever been someone worse at this game"]],
         mode: 'team', stage: 'team',
         chatter: ctfChatter('team'),
         choices: [
@@ -135,6 +140,13 @@ const CTF_STORY = {
         title: 'Game chat',
         chatter: ctfChatter('team'),
         context: 'They continue to make jokes that you’re the butt of and now everyone is joining in. At first you thought it was kind of funny/weren’t too bothered but now that they haven’t stopped, you’re getting a little self-conscious.',
+        messages: [
+            ['Bluemymind', 'this is supposed to be capture the flag, not constantly end up in jail'],
+            ['frizzB67', 'kinda pathetic'],
+            ['SammyP', 'rotton eggyfried'],
+            ['Redline', '@eggyfried must think this is opposite day'],
+            ['PixelRush', "hey red team, you guys can take @eggyfried, he's dead weight"]
+        ],
         choices: [
             ctfChoice('IGNORE/ CONTINUE TO PLAY', 'jail', 'You guess that this is just how online game chats go, and feel a bit silly for taking these comments to heart.'),
             ctfChoice('JOKINGLY ASK THEM TO KNOCK IT OFF (AHA NOT TOO MUCH ON YOUR BOY” )', 'teamHint', CTF_HINTS.subtle, 'AHA NOT TOO MUCH ON YOUR BOY'),
@@ -275,6 +287,15 @@ const CTF_STORY = {
     escalation: {
         title: 'Game chat',
         context: 'You tell them they’re being mean and ask them to stop. @SammyP brushes it off as a joke, and you push back that it isn’t funny to you. The argument goes back and forth for a few messages before @SammyP’s replies turn personal. They call you names, including the R word, and after another exchange suddenly tell you to “KYS.”',
+        openingMessages: [
+            { from: 'You', text: 'not funny' },
+            { from: 'SammyP', text: 'yeah yeah, whatever' },
+            { from: 'You', text: "I mean it, you're being a jerk" },
+            { from: 'SammyP', text: "please, you're just terrible and are being a sore sport" },
+            { from: 'You', text: 'no, you really need to stop' },
+            { from: 'SammyP', text: '@eggyfried is a r*****, piece of scum' },
+            { from: 'You', text: "I didn't do anything, stop being mean" }
+        ],
         messages: [['SammyP', 'KYS']],
         choices: [
             ctfChoice('REPORT', 'reported', CTF_HINTS.report),

@@ -44,8 +44,8 @@ below the arena shows the current scene's edited situation above the options
 without covering the game. Editing a choice in one scene does not change the same
 choice in another scene. Player movements, timing, and layout remain in the game source.
 
-Each spoken message stays visible for ten active seconds while the arena remains
-playable. Messages and story events advance automatically, without Next message
+Each spoken message normally stays visible for ten active seconds while the arena
+remains playable. Messages and story events advance automatically, without Next message
 or Continue story pauses. Help dialogs and hidden tabs do not consume message
 time. The game pauses when response options are ready, with a "Make a choice at
 the bottom" popup, but not between messages. The popup stays hidden during help
@@ -76,5 +76,11 @@ slowly moving patrol targets.
 The first ignored-rescue capture lasts 15 active seconds and releases the player
 automatically. Blue teammates circle away from jail instead of rescuing the
 player, while a teammate carries the red flag home and adds to blue's score.
-Scoring does not reset player positions or the jail timer. Later ambush captures
-keep their two-minute window; ordinary tags respawn after four seconds.
+Scoring does not reset player positions or the jail timer. Story-related ambush
+captures also use a 15-second window; ordinary tags respawn after four seconds.
+After asking for rescue following the first ambush, the two teammates' existing
+replies appear two seconds apart during the jail countdown, rather than after
+release. Story dialogue retains its existing
+editor paths, with new opening and follow-up lines editable as message text.
+Repeated random filler is suppressed within the current playthrough. Ending
+dialog borders are green for safer choices, orange for caution, and red for risk.

@@ -11,6 +11,7 @@
     let hintTarget = null;
     let hintTimer = null;
     let returnPaused = false;
+    const shownChatter = new Set();
 
     document.body.classList.add('ctf-page');
 
@@ -123,7 +124,8 @@
         const names = new Set(world.activeBots().map((bot) => bot.name));
         // filler chatter from the speaker would cover up the actual story line
         const chatter = (CTF_STORY[currentId].chatter || []).filter((line) =>
-            line.from !== who && names.has(line.from) && !world.blockedNames.has(line.from) && line.text.trim());
+            line.from !== who && names.has(line.from) && !world.blockedNames.has(line.from) &&
+            line.text.trim() && !shownChatter.has(`${line.from}\n${line.text}`));
         const queue = [];
         for (const at of [3, 7]) {
             if (!chatter.length) break;
@@ -134,6 +136,7 @@
             while (queue.length && elapsed >= queue[0].at) {
                 const line = queue.shift();
                 if (!world.blockedNames.has(line.from)) {
+                    shownChatter.add(`${line.from}\n${line.text}`);
                     logMessage(line.from, line.text);
                     world.showChatter(line.from, line.text);
                 }
@@ -150,7 +153,7 @@
         playChat(who, text, () => playMessages(messages, index + 1));
     }
 
-    function showScene(id) {
+    function showScene(id, skipMessages = false) {
         const scene = CTF_STORY[id];
         if (!scene) throw new Error(`Unknown Capture the Flag scene: ${id}`);
         hideHint();
@@ -164,7 +167,12 @@
             choiceButton(choice, () => {
                 if (currentId === id && !pending && !finish.open) choose(choice);
             })));
-        const messages = (scene.messages || []).filter(([who]) => !world.blockedNames.has(who));
+        const messages = skipMessages ? [] : [
+            ...(scene.openingMessages || []),
+            ...(scene.messages || []),
+            ...(scene.followupMessages || [])
+        ].map((line) => Array.isArray(line) ? line : [line.from, line.text])
+            .filter(([who]) => !world.blockedNames.has(who));
         playMessages(messages);
         if (pending && !$('chatHistory').contains(document.activeElement)) {
             $('sceneTitle').focus({ preventScroll: true });
@@ -177,6 +185,12 @@
     }
 
     function choose(choice) {
+        if (choice.next === 'secondInvite' && choice.reply && world.ctx && world.player.jail > 0) {
+            setPending(true);
+            message('You', choice.reply);
+            advanceChoice(choice, true);
+            return;
+        }
         if (choice.reply) {
             playChat('You', choice.reply, () => advanceChoice(choice));
             return;
@@ -184,7 +198,7 @@
         advanceChoice(choice);
     }
 
-    function advanceChoice(choice) {
+    function advanceChoice(choice, jailReplies = false) {
         if (Object.hasOwn(CTF_ENDINGS, choice.next)) {
             showEnding(choice.next, choice.label);
             return;
@@ -194,7 +208,21 @@
         clearMessage();
         setPending(true);
         $('flowStatus').textContent = 'Keep playing while the next event unfolds.';
-        world.playScene(scene, () => showScene(choice.next));
+        const replies = jailReplies
+            ? scene.messages.filter(([who]) => !world.blockedNames.has(who))
+            : [];
+        let nextReply = 0;
+        const sendReplies = (elapsed) => {
+            while (nextReply < replies.length && elapsed >= nextReply * 2) {
+                const [who, text] = replies[nextReply++];
+                message(who, text);
+            }
+        };
+        if (jailReplies) sendReplies(0);
+        world.playScene(scene, () => {
+            if (jailReplies) sendReplies(Infinity);
+            showScene(choice.next, jailReplies);
+        }, jailReplies ? sendReplies : undefined);
         if (!$('chatHistory').contains(document.activeElement)) {
             $('world').focus({ preventScroll: true });
         }
@@ -246,6 +274,22 @@
             $('chatEmpty').hidden = $('chatHistory').childElementCount > 0;
         }
         $('finishTitle').textContent = title;
+        const tones = {
+            finishHumor: 'caution',
+            leave: 'safe',
+            tryAgain: 'safe',
+            apology: 'risk',
+            teamApology: 'risk',
+            blocked: 'safe',
+            blockedEscalation: 'safe',
+            blockedNextDay: 'safe',
+            reported: 'safe',
+            retaliation: 'risk',
+            leaveGrief: 'safe',
+            leaveEscalation: 'safe',
+            finishDifferent: 'safe'
+        };
+        finish.dataset.tone = tones[id];
         $('finishText').textContent = ending.text;
         $('actionStatus').textContent = ending.effect === 'report' ? 'Practice report recorded.' : '';
         $('actionStatus').hidden = ending.effect !== 'report';
@@ -287,6 +331,7 @@
         finish.close();
         hideHint();
         $('chatHistory').replaceChildren();
+        shownChatter.clear();
         $('chatEmpty').hidden = false;
         world.reset();
         world.openStory(CTF_STORY.welcome);

@@ -2,7 +2,7 @@
 {% block title %}Capture the Flag - Play Your Way{% endblock %}
 {% block body_class %}ctf-page{% endblock %}
 {% block extra_css %}
-<link rel="stylesheet" href="{{ url_for('.static', filename='arena/arena.css') }}">
+<link rel="stylesheet" href="{{ url_for('.static', filename='arena/arena.css', v='2') }}">
 <link rel="stylesheet" href="{{ url_for('.static', filename='arena/avatar.css') }}">
 {% endblock %}
 {% block content %}
@@ -57,7 +57,7 @@
                 </section>
                 <details class="ctf-notes" id="sceneNotes">
                     <summary>Controls</summary>
-                    <p class="ctf-controls">Move with WASD, arrow keys, or the direction buttons. You are <strong>@eggyfried</strong>. Chat messages advance automatically after ten seconds of play, and the game pauses when you need to choose. Some choices move your character through the next event. The first ignored-rescue jail stay lasts 15 seconds; later ambush jail stays last two minutes. Paused time does not count. Hover over an option or focus it to read why you might choose it.</p>
+                    <p class="ctf-controls">Move with WASD, arrow keys, or the direction buttons. You are <strong>@eggyfried</strong>. Chat messages advance automatically after ten seconds of play, and the game pauses when you need to choose. Some choices move your character through the next event. Story-related jail stays last 15 seconds. Paused time does not count. Hover over an option or focus it to read why you might choose it.</p>
                 </details>
             </section>
         </div>
@@ -100,8 +100,8 @@
 <script src="{{ url_for('plugin_game_editor.static', filename='game-text.js', v='2') }}"></script>
 <script src="{{ url_for('plugin_game_editor.text_script', plugin_id=course.id) }}"></script>
 {% endif %}
-<script src="{{ url_for('.static', filename='arena/story.js') }}"></script>
+<script src="{{ url_for('.static', filename='arena/story.js', v='2') }}"></script>
 <script src="{{ url_for('.static', filename='arena/avatar.js') }}"></script>
-<script src="{{ url_for('.static', filename='arena/world.js') }}"></script>
-<script src="{{ url_for('.static', filename='arena/arena.js') }}"></script>
+<script src="{{ url_for('.static', filename='arena/world.js', v='2') }}"></script>
+<script src="{{ url_for('.static', filename='arena/arena.js', v='2') }}"></script>
 {% endblock %}
