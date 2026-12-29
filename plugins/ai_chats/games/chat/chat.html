@@ -120,9 +120,9 @@
 
 {% block extra_js %}
 {% if game_editor_enabled %}
-<script src="{{ url_for('plugin_game_editor.static', filename='game-text.js') }}"></script>
+<script src="{{ url_for('plugin_game_editor.static', filename='game-text.js', v='2') }}"></script>
 <script src="{{ url_for('plugin_game_editor.text_script', plugin_id=course.id) }}"></script>
 {% endif %}
 <script id="storyData" type="application/json">{{ ai_chats_story | tojson }}</script>
-<script src="{{ url_for('.static', filename='chat/chat.js', v='4') }}"></script>
+<script src="{{ url_for('.static', filename='chat/chat.js', v='5') }}"></script>
 {% endblock %}

@@ -34,6 +34,8 @@ once. Instagram DMs and iMessage use different bubble colors. When a different
 conversation opens, the phone shows a brief transition through the message list.
 Other choices, such as ignoring a post, advance without inventing a message.
 Animations are skipped with reduced-motion settings.
+Choice notes appear below each action button, or below the reply preview after
+selecting a response. These notes use the saved editor text.
 
 The flow keeps these distinctions:
 

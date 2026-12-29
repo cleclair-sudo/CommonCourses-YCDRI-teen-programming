@@ -66,5 +66,5 @@
 
 {% block extra_js %}
 <script>window.editorGames = {{ games | tojson }};</script>
-<script src="{{ url_for('plugin_game_editor.static', filename='game-text-admin.js') }}"></script>
+<script src="{{ url_for('plugin_game_editor.static', filename='game-text-admin.js', v='2') }}"></script>
 {% endblock %}

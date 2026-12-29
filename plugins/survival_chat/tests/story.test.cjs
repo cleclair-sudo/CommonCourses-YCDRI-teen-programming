@@ -6,10 +6,73 @@ const vm = require('node:vm');
 
 const gameDir = path.join(__dirname, '..', 'games', 'survival');
 const source = fs.readFileSync(path.join(gameDir, 'story.js'), 'utf8');
+const editorSource = fs.readFileSync(
+    path.join(__dirname, '..', '..', '_game_editor', 'static', 'game-text.js'),
+    'utf8'
+);
 const { story, endings, tips } = vm.runInNewContext(
     source + '\n({ story: SC_STORY, endings: SC_ENDINGS, tips: SC_TIPS });',
     { window: {} }
 );
+
+function loadEditedStory(texts) {
+    const window = { commonCourseGameTextOverrides: { survival: texts } };
+    return vm.runInNewContext(
+        editorSource + '\n' + source +
+            '\n({ story: SC_STORY, endings: SC_ENDINGS, catalog: window.CommonCourseGameTextCatalog });',
+        { window }
+    );
+}
+
+test('shared editor notes reach choices, combined notes, and endings', () => {
+    const edited = loadEditedStory({
+        [JSON.stringify(['SC_TIPS', 'age'])]: 'Edited age note',
+        [JSON.stringify(['SC_TIPS', 'account'])]: 'Edited account note',
+        [JSON.stringify(['SC_TIPS', 'number'])]: 'Edited number note'
+    });
+
+    assert.equal(edited.story.start.choices[0].tip, 'Edited age note');
+    assert.equal(edited.story.start.choices[1].tip, 'Edited age note');
+    assert.equal(
+        edited.story.adultAccount.choices[0].tip,
+        'Edited age note Edited account note'
+    );
+    assert.ok(edited.endings.number.detail.startsWith('Edited number note '));
+});
+
+test('individual editor notes take precedence over shared edits, including empty text', () => {
+    const edited = loadEditedStory({
+        [JSON.stringify(['SC_TIPS', 'age'])]: 'Shared $& [age] note',
+        [JSON.stringify(['SC_TIPS', 'number'])]: 'Shared number note',
+        [JSON.stringify(['SC_STORY', 'start', 'choices', 0, 'tip'])]: '',
+        [JSON.stringify(['SC_ENDINGS', 'number', 'detail'])]: 'Custom ending'
+    });
+
+    assert.equal(edited.story.start.choices[0].tip, '');
+    assert.equal(edited.story.start.choices[1].tip, 'Shared $& [age] note');
+    assert.equal(edited.endings.number.detail, 'Custom ending');
+});
+
+test('saving inherited notes does not turn them into frozen individual overrides', () => {
+    const key = JSON.stringify(['SC_TIPS', 'age']);
+    const edited = loadEditedStory({ [key]: 'First shared note' });
+    const texts = {};
+    for (const item of edited.catalog.paths) {
+        if (item.value !== item.inheritedValue) {
+            texts[JSON.stringify(item.path)] = item.value;
+        }
+    }
+
+    assert.deepEqual(texts, { [key]: 'First shared note' });
+    texts[key] = 'Updated shared note';
+    const reloaded = loadEditedStory(texts);
+    assert.equal(reloaded.story.start.choices[0].tip, 'Updated shared note');
+    const field = reloaded.catalog.paths.find((item) =>
+        JSON.stringify(item.path) === JSON.stringify(['SC_STORY', 'start', 'choices', 0, 'tip'])
+    );
+    assert.equal(field.defaultValue, tips.age);
+    assert.equal(field.inheritedValue, 'Updated shared note');
+});
 
 test('all flowchart branches reach the expected scenes or endings', () => {
     const routes = {

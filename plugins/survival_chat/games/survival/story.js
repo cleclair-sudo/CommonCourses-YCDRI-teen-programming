@@ -343,40 +343,4 @@ window.CommonCourseGameText?.register('survival_chat', 'survival', {
         ...SC_SPEED_RULES,
         description: 'Base speed in world units per second, from 1 to 12. Zombie types move at different speeds.'
     }
-});
-
-function applySharedNotes() {
-    const catalog = window.CommonCourseGameTextCatalog;
-    if (!catalog || catalog.pluginId !== 'survival_chat' || catalog.gameId !== 'survival') return;
-
-    const originals = catalog.defaults.SC_TIPS;
-    const replacements = new Map();
-    for (const [key, original] of Object.entries(originals)) {
-        if (SC_TIPS[key] !== original) replacements.set(original, SC_TIPS[key]);
-    }
-    if (!replacements.size) return;
-
-    const pattern = Array.from(replacements.keys())
-        .sort((a, b) => b.length - a.length)
-        .map((text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
-        .join('|');
-    const notes = new RegExp(pattern, 'g');
-    const overrides = window.commonCourseGameTextOverrides?.survival || {};
-
-    function updateText(object, key, path) {
-        if (typeof object[key] !== 'string') return;
-        if (typeof overrides[JSON.stringify(path)] === 'string') return;
-        object[key] = object[key].replace(notes, (text) => replacements.get(text));
-    }
-
-    for (const [sceneId, scene] of Object.entries(SC_STORY)) {
-        for (const [index, choice] of scene.choices.entries()) {
-            updateText(choice, 'tip', ['SC_STORY', sceneId, 'choices', index, 'tip']);
-        }
-    }
-    for (const [endingId, ending] of Object.entries(SC_ENDINGS)) {
-        updateText(ending, 'detail', ['SC_ENDINGS', endingId, 'detail']);
-    }
-}
-
-applySharedNotes();
+}, ['SC_TIPS']);

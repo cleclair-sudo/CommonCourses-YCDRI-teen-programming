@@ -133,6 +133,7 @@ Object.keys(storyText).forEach((key) => {
 Object.keys(storyLabels).forEach((key) => {
     storyLabels[key] = replaceStoryNames(storyLabels[key]);
 });
+const originalLabels = { ...storyLabels };
 
 const popupLines = { blurred: storyText.blurred, checkIn: storyText.checkIn };
 
@@ -1495,7 +1496,8 @@ function activeCommentOptions() {
 }
 
 function commentCopy(label) {
-    const text = commentText[label];
+    const key = Object.keys(originalLabels).find((key) => storyLabels[key] === label);
+    const text = commentText[key ? originalLabels[key] : label];
     if (!text) throw new Error(`No feed comment text for ${label}`);
     return text;
 }
@@ -1976,6 +1978,6 @@ window.CommonCourseGameText?.register('cyberstalking_denigration', 'phone', {
     endings,
     actionNames,
     actionHints
-});
+}, {}, ['storyText', 'classmateStory', 'storyLabels', 'postText']);
 
 reset();

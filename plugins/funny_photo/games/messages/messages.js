@@ -664,7 +664,7 @@ window.CommonCourseGameText?.register('funny_photo', 'messages', {
     story,
     photo,
     groupPhoto
-});
+}, {}, ['photo', 'groupPhoto']);
 
 showThread('Alex');
 paintAlex();

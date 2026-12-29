@@ -6,7 +6,7 @@
         'prompt', 'label', 'note', 'reply', 'feedback', 'notice', 'tip', 'hint',
         'rating', 'verdict', 'detail', 'chapter', 'time', 'intro', 'series',
         'introTitle', 'photo', 'imageAlt', 'day', 'initialBoost',
-        'initialStar', 'initialOwn', 'classmatesTitle'
+        'initialStar', 'initialOwn', 'classmatesTitle', 'arrival', 'feeling'
     ]);
     const skippedFields = new Set([
         'id', 'image', 'imageFile', 'next', 'paths', 'scene', 'to', 'thread',
@@ -81,12 +81,38 @@
         return paths;
     }
 
-    function register(pluginId, gameId, roots, fieldOptions = {}) {
+    function applySharedText(roots, defaults, paths, overrides, sharedRoots) {
+        const changes = new Map();
+        for (const path of paths) {
+            if (!sharedRoots.includes(path[0])) continue;
+            const original = getAt(defaults, path);
+            const value = overrides[JSON.stringify(path)];
+            if (original && typeof value === 'string' && value !== original) {
+                changes.set(original, value);
+            }
+        }
+        if (!changes.size) return;
+
+        const pattern = Array.from(changes.keys())
+            .sort((a, b) => b.length - a.length)
+            .map((text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+            .join('|');
+        const sharedText = new RegExp(pattern, 'g');
+        for (const path of paths) {
+            if (sharedRoots.includes(path[0])) continue;
+            const original = getAt(defaults, path);
+            setAt(roots, path, original.replace(sharedText, (text) => changes.get(text)));
+        }
+    }
+
+    function register(pluginId, gameId, roots, fieldOptions = {}, sharedRoots = []) {
         const defaults = copy(roots);
         const paths = collectPaths(roots);
         const allowed = new Set(paths.map((path) => JSON.stringify(path)));
         const overrides = window.commonCourseGameTextOverrides?.[gameId] || {};
 
+        applySharedText(roots, defaults, paths, overrides, sharedRoots);
+        const inherited = copy(roots);
         for (const [encodedPath, value] of Object.entries(overrides)) {
             if (typeof value !== 'string' || !allowed.has(encodedPath)) continue;
             setAt(roots, JSON.parse(encodedPath), value);
@@ -101,7 +127,8 @@
             paths: paths.map((path) => ({
                 path,
                 value: getAt(roots, path),
-                defaultValue: getAt(defaults, path)
+                defaultValue: getAt(defaults, path),
+                inheritedValue: getAt(inherited, path)
             }))
         };
     }

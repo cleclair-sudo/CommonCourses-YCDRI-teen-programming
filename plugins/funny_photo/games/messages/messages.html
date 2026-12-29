@@ -103,8 +103,8 @@
 
 {% block extra_js %}
 {% if game_editor_enabled %}
-<script src="{{ url_for('plugin_game_editor.static', filename='game-text.js') }}"></script>
+<script src="{{ url_for('plugin_game_editor.static', filename='game-text.js', v='2') }}"></script>
 <script src="{{ url_for('plugin_game_editor.text_script', plugin_id=course.id) }}"></script>
 {% endif %}
-<script src="{{ url_for('.static', filename='messages/messages.js') }}"></script>
+<script src="{{ url_for('.static', filename='messages/messages.js', v='2') }}"></script>
 {% endblock %}

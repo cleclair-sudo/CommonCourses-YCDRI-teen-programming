@@ -210,6 +210,8 @@
                 select.append(option);
             });
             const preview = element('p', 'ac-reply-preview');
+            const note = element('p', 'ac-reply-preview');
+            note.hidden = true;
             const send = element('button', 'ac-choice-send', 'Send');
             send.type = 'submit';
             send.disabled = true;
@@ -217,6 +219,8 @@
                 const choice = scene.choices[Number(select.value)];
                 const recipient = choice.to ? `${choice.to}: ` : '';
                 preview.textContent = choice.reply ? `${recipient}"${choice.reply}"` : '';
+                note.textContent = choice.note || '';
+                note.hidden = !choice.note;
                 send.textContent = choice.reply ? 'Send' : 'Continue';
                 send.disabled = false;
             });
@@ -225,7 +229,7 @@
                 if (select.value !== '') choose(scene.choices[Number(select.value)]);
             });
             label.append(select);
-            form.append(label, send, preview);
+            form.append(label, send, preview, note);
             $('choices').append(form);
             return;
         }
@@ -241,6 +245,7 @@
             }
             button.addEventListener('click', () => choose(choice));
             card.append(button);
+            if (choice.note) card.append(element('p', 'ac-reply-preview', choice.note));
             $('choices').append(card);
         }
     }

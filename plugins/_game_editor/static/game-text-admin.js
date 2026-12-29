@@ -18,6 +18,7 @@
     let selectedNode = null;
     let drafts = new Map();
     let defaults = new Map();
+    let baseTexts = new Map();
     let saved = new Map();
     let loadNumber = 0;
     let fieldNumber = 0;
@@ -377,6 +378,10 @@
             drafts = new Map(catalog.paths.map((item) => [JSON.stringify(item.path), item.value]));
             saved = new Map(drafts);
             defaults = new Map(catalog.paths.map((item) => [JSON.stringify(item.path), item.defaultValue]));
+            baseTexts = new Map(catalog.paths.map((item) => [
+                JSON.stringify(item.path),
+                item.inheritedValue ?? item.defaultValue
+            ]));
             selectedNode = nodes.find((node) => node.id === preferredNodeId) || nodes[0] || null;
             if (selectedNode) renderEditor();
             else fieldList.innerHTML = '<p class="gt-empty">This game has no editable text.</p>';
@@ -402,7 +407,7 @@
     function editedTexts() {
         const texts = {};
         for (const [path, value] of drafts) {
-            if (value !== defaults.get(path)) texts[path] = value;
+            if (value !== baseTexts.get(path)) texts[path] = value;
         }
         return texts;
     }
