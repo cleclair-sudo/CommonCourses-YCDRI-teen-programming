@@ -261,6 +261,7 @@ let scene = 'start';
 let generation = 0;
 let busy = false;
 let modalAction;
+const readingDelay = 25000;
 
 function pause(ms) {
     return new Promise((resolve) => setTimeout(resolve, ms));
@@ -268,9 +269,13 @@ function pause(ms) {
 
 function recordTimeline(entry) {
     timeline.push(entry);
+    const current = $('timelineCurrent');
     const list = $('timelineEntries');
+    current.replaceChildren();
     list.replaceChildren();
-    list.style.counterReset = `story-step ${timeline.length + 1}`;
+    current.style.counterReset = `story-step ${timeline.length + 1}`;
+    list.style.counterReset = `story-step ${timeline.length}`;
+    $('timelineHistory').hidden = timeline.length < 2;
     [...timeline].reverse().forEach((step, index) => {
         const item = document.createElement('li');
         item.className = 'timeline-entry';
@@ -305,7 +310,7 @@ function recordTimeline(entry) {
             prompt.textContent = step.prompt;
             item.append(prompt);
         }
-        list.append(item);
+        (index === 0 ? current : list).append(item);
     });
 }
 
@@ -522,10 +527,10 @@ async function typeOutgoing(thread, text, version) {
     const chars = Array.from(text);
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!reducedMotion) {
-        for (let i = 0; i < chars.length; i += 3) {
-            bubble.textContent = chars.slice(0, i + 3).join('');
+        for (let i = 0; i < chars.length; i += 1) {
+            bubble.textContent = chars.slice(0, i + 1).join('');
             $('messages').scrollTop = $('messages').scrollHeight;
-            await pause(35);
+            await pause(60);
             if (version !== generation) return;
         }
     }
@@ -571,8 +576,6 @@ async function enter(id) {
         addMessage(thread, message);
     }
     setAlexMood(sceneMoods[id]);
-    busy = false;
-    showChoices();
     const lines = node.incoming.map((message) => describeIncoming(message, node.thread));
     if (id === 'start') lines.unshift($('introText').textContent);
     recordTimeline({
@@ -582,6 +585,18 @@ async function enter(id) {
         prompt: node.ending ? '' : 'What do you do?'
     });
     if (node.ending) {
+        let saveFailed = false;
+        saveProgress('funny_photo', 'text_simulation').catch((error) => {
+            console.error('Failed to save course progress:', error);
+            if (version !== generation) return;
+            saveFailed = true;
+            if (!$('result').hidden) {
+                $('resultText').textContent += '\n\nProgress could not be saved. Check your connection and try again.';
+            }
+        });
+        showThread(node.thread);
+        await pause(readingDelay);
+        if (version !== generation) return;
         recordTimeline({
             type: 'YOUR ENDING',
             title: node.ending.title,
@@ -589,10 +604,12 @@ async function enter(id) {
             feedback: node.ending.text
         });
         alertResult(node.ending.title, node.ending.text, 'Start again', restart);
-        saveProgress('funny_photo', 'text_simulation').catch((error) => {
-            console.error('Failed to save course progress:', error);
+        if (saveFailed) {
             $('resultText').textContent += '\n\nProgress could not be saved. Check your connection and try again.';
-        });
+        }
+    } else {
+        busy = false;
+        showChoices();
     }
 }
 
@@ -619,6 +636,10 @@ async function choose(choice) {
         if (version !== generation) return;
     }
     if (choice.notice) {
+        if (choice.text || choice.photo) {
+            await pause(readingDelay);
+            if (version !== generation) return;
+        }
         busy = false;
         scene = choice.next;
         alertResult('Think about that choice', choice.notice, 'Try another reply', () => {
@@ -637,7 +658,10 @@ function restart() {
     Object.keys(unread).forEach((key) => delete unread[key]);
     Object.keys(activity).forEach((key) => delete activity[key]);
     timeline.length = 0;
+    $('timelineCurrent').replaceChildren();
     $('timelineEntries').replaceChildren();
+    $('timelineHistory').hidden = true;
+    $('timelineHistory').open = false;
     messageOrder = 0;
     typingThread = '';
     alexMood = 'amused';
@@ -668,4 +692,14 @@ window.CommonCourseGameText?.register('funny_photo', 'messages', {
 
 showThread('Alex');
 paintAlex();
-$('startButton').focus();
+const startReadyAt = Date.now() + 30000;
+const startTimer = setInterval(() => {
+    const seconds = Math.ceil((startReadyAt - Date.now()) / 1000);
+    if (seconds > 0) {
+        $('startButton').textContent = `Open Messages (${seconds}s)`;
+        return;
+    }
+    clearInterval(startTimer);
+    $('startButton').textContent = 'Open Messages';
+    $('startButton').disabled = false;
+}, 250);

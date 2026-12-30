@@ -17,7 +17,11 @@
         <aside class="story-timeline" aria-label="Your story timeline">
             <p class="timeline-kicker">YOUR STORY SO FAR</p>
             <h2>How did we get here?</h2>
-            <ol id="timelineEntries" aria-live="polite"></ol>
+            <ol id="timelineCurrent" aria-live="polite"></ol>
+            <details class="timeline-history" id="timelineHistory" hidden>
+                <summary>Earlier in the story</summary>
+                <ol id="timelineEntries"></ol>
+            </details>
         </aside>
         <section class="phone" aria-label="Phone messages">
             <div class="status-bar"><span>9:41</span><span class="island" aria-hidden="true"></span><span aria-label="Cellular and Wi-Fi connected">●●● ︎◕ ▰</span></div>
@@ -48,7 +52,7 @@
                     <span class="alert-icon" aria-hidden="true">✦</span>
                     <h2 id="introTitle">The Funny Photo</h2>
                     <p id="introText">Your friend Alex sends you a group picture from the school play, followed by a zoomed in screenshot of their face. The camera caught them at just the right time that their face looks super distorted and their expression is really funny. You cannot stop laughing, it looks so strange and unlike Alex, and what are the odds that they’re making this face while everone else is posing and smiling. Since it’s the funniest thing in the world to you right now, you can’t contain yourself and decide to share it with your other friend. Which friend do you share it with.</p>
-                    <button id="startButton" type="button">Open Messages</button>
+                    <button id="startButton" type="button" disabled>Open Messages (30s)</button>
                 </section>
             </div>
             <div class="alert-shade" id="result" hidden>
@@ -106,5 +110,5 @@
 <script src="{{ url_for('plugin_game_editor.static', filename='game-text.js', v='2') }}"></script>
 <script src="{{ url_for('plugin_game_editor.text_script', plugin_id=course.id) }}"></script>
 {% endif %}
-<script src="{{ url_for('.static', filename='messages/messages.js', v='2') }}"></script>
+<script src="{{ url_for('.static', filename='messages/messages.js', v='3') }}"></script>
 {% endblock %}

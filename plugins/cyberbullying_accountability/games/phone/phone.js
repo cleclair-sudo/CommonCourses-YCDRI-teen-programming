@@ -1112,10 +1112,6 @@ function finishSession(endingId) {
     $('finishDetail').textContent = ending.detail;
     $('finishReportDetail').hidden = endingId !== 'end_report_comments';
     $('finishReportDetail').textContent = endingId === 'end_report_comments' ? states.notifications.reportDetail : '';
-    $('actionSummary').replaceChildren();
-    trail.forEach((step) => {
-        $('actionSummary').append(element('li', '', `${step.scene}: ${step.label || actionNames[step.action]}.`));
-    });
     $('commentSummary').replaceChildren();
     $('commentSummary').hidden = commentRatings.length === 0;
     if (commentRatings.length) {
