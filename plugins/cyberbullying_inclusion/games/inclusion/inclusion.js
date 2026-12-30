@@ -88,6 +88,11 @@ const scenes = {
         title: 'The joke goes too far',
         tag: 'Team group text',
         message: 'Your other teammates start ragging on Jordan. They call him a baby for not having the app, listening to his parents, and paying attention to the coach. He defends himself at first, but eventually stops responding. You feel bad that your initial joke turned into him actually being bullied. What do you do?',
+        openingMessages: [
+            { label: 'Ethan', text: 'Aw, he needs his hand held everywhere' },
+            { label: 'Noah', text: 'Do you need a diaper change jordan?' },
+            { label: 'Liam', text: 'Put him back in little kickers.' }
+        ],
         messages: [
             { label: 'Marcus', text: 'bro still has to ask his mom 😂' },
             { label: 'Jordan', text: 'i just can’t get it yet' },
@@ -529,6 +534,33 @@ function addHistory(scene, choice) {
     $('timelineEntries').prepend(item);
 }
 
+function showChoices(scene) {
+    const choices = $('replyChoices');
+    choices.replaceChildren();
+    scene.choices.forEach((choice, index) => {
+        const label = document.createElement('label');
+        label.className = 'inclusion-choice';
+        const input = document.createElement('input');
+        input.type = 'radio';
+        input.name = 'reply';
+        input.value = String(index);
+        input.required = true;
+        const text = document.createElement('span');
+        text.textContent = choice.text;
+        label.append(input, text);
+        if (choice.note) {
+            const note = document.createElement('span');
+            note.className = 'inclusion-choice-note';
+            note.id = `replyNote${index}`;
+            note.textContent = choice.note;
+            input.setAttribute('aria-describedby', note.id);
+            label.append(note);
+        }
+        choices.append(label);
+    });
+    $('sendReply').disabled = true;
+}
+
 async function saveCompletion(version) {
     $('progressStatus').textContent = ui.saving;
     $('retrySave').hidden = true;
@@ -568,7 +600,6 @@ async function showScene(id, choice, showImmediately = false) {
     $('sheetTitle').textContent = conversation;
     $('sheetSubtitle').textContent = scene.title;
     $('composer').hidden = true;
-    $('endingActions').hidden = true;
     $('playback').hidden = false;
     $('skipMessages').disabled = false;
     if (!threads.has(channel)) {
@@ -583,7 +614,7 @@ async function showScene(id, choice, showImmediately = false) {
     $('sheetTitle').focus();
 
     if (!seenScenes.has(id)) {
-        for (const entry of scene.messages) {
+        for (const entry of [...(scene.openingMessages || []), ...scene.messages]) {
             await deliverMessage(entry, version);
             if (version !== playbackVersion) return;
         }
@@ -591,10 +622,10 @@ async function showScene(id, choice, showImmediately = false) {
     }
     $('playback').hidden = true;
     $('typingStatus').textContent = '';
-    addHistory(scene, choice);
+    if (!scene.ending) addHistory(scene, choice);
     setReaction(id);
 
-    if (scene.reflection) {
+    if (scene.reflection && !scene.ending) {
         const notice = document.createElement('p');
         notice.className = 'inclusion-reflection';
         const link = document.createElement('a');
@@ -606,27 +637,20 @@ async function showScene(id, choice, showImmediately = false) {
     }
 
     if (scene.ending) {
-        $('endingActions').hidden = false;
+        if (choice) {
+            const selected = document.createElement('p');
+            selected.className = 'cb-timeline-choice';
+            selected.textContent = `You chose: ${choice}`;
+            $('timelineEntries').firstElementChild?.append(selected);
+        }
+        $('endingTitle').textContent = scene.title;
+        $('endingMessage').textContent = scene.message;
+        $('endingDialog').showModal();
+        $('endingTitle').focus();
         saveCompletion(sessionVersion);
     } else {
         $('composer').hidden = false;
-        const select = $('replySelect');
-        select.replaceChildren();
-        const placeholder = document.createElement('option');
-        placeholder.value = '';
-        placeholder.textContent = ui.replyPlaceholder;
-        placeholder.disabled = true;
-        placeholder.selected = true;
-        select.append(placeholder);
-        scene.choices.forEach((option, index) => {
-            const item = document.createElement('option');
-            item.value = String(index);
-            item.textContent = option.text;
-            select.append(item);
-        });
-        $('replyNote').hidden = true;
-        $('replyNote').textContent = '';
-        $('sendReply').disabled = true;
+        showChoices(scene);
     }
 }
 
@@ -644,16 +668,14 @@ $('closeSheet').addEventListener('click', () => {
     if (currentChannel === 'instagram') $('choicesButton').focus();
     else $('textConversation').focus();
 });
-$('replySelect').addEventListener('change', () => {
-    const choice = currentScene.choices[Number($('replySelect').value)];
-    $('replyNote').textContent = choice.note || '';
-    $('replyNote').hidden = !choice.note;
+$('replyChoices').addEventListener('change', () => {
     $('sendReply').disabled = false;
 });
 $('composer').addEventListener('submit', async (event) => {
     event.preventDefault();
-    if ($('replySelect').value === '') return;
-    const choice = currentScene.choices[Number($('replySelect').value)];
+    const selected = $('replyChoices').querySelector('input:checked');
+    if (!selected) return;
+    const choice = currentScene.choices[Number(selected.value)];
     if (choice.reply) {
         const version = ++playbackVersion;
         skipPlayback = false;
@@ -677,7 +699,9 @@ $('appSwitcher').addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && wakePlayback) wakePlayback();
 });
 $('retrySave').addEventListener('click', () => saveCompletion(sessionVersion));
+$('endingDialog').addEventListener('cancel', (event) => event.preventDefault());
 $('restart').addEventListener('click', () => {
+    $('endingDialog').close();
     sessionVersion += 1;
     currentChannel = null;
     threads.clear();

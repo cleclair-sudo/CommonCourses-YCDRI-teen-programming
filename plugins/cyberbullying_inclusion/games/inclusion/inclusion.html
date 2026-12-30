@@ -99,19 +99,14 @@
                         <button id="skipMessages" type="button"></button>
                     </div>
                     <form class="inclusion-composer" id="composer">
-                        <label for="replySelect" id="replyLabel"></label>
+                        <fieldset>
+                            <legend id="replyLabel"></legend>
+                            <div class="inclusion-choices" id="replyChoices"></div>
+                        </fieldset>
                         <div class="inclusion-compose-row">
-                            <select id="replySelect" required></select>
                             <button id="sendReply" type="submit"></button>
                         </div>
-                        <p id="replyNote" hidden></p>
                     </form>
-                    <div class="inclusion-ending" id="endingActions" hidden>
-                        <p id="progressStatus" role="status"></p>
-                        <button class="cb-button cb-secondary" id="retrySave" type="button" hidden></button>
-                        <button class="cb-button cb-primary" id="restart" type="button"></button>
-                        <a class="cb-button cb-secondary" href="{{ url_for('course', course_id=course.id) }}" id="backToCourse"></a>
-                    </div>
                 </section>
                 <section class="inclusion-switcher" id="appSwitcher" aria-labelledby="switcherTitle" hidden>
                     <h2 id="switcherTitle"></h2>
@@ -160,7 +155,16 @@
             <div class="cb-phone-bar" aria-hidden="true"></div>
         </div>
     </section>
-
+    <dialog class="inclusion-ending" id="endingDialog" aria-labelledby="endingTitle" aria-describedby="endingMessage">
+        <h2 id="endingTitle" tabindex="-1"></h2>
+        <p id="endingMessage"></p>
+        <div class="inclusion-ending-actions">
+            <p id="progressStatus" role="status"></p>
+            <button class="cb-button cb-secondary" id="retrySave" type="button" hidden></button>
+            <button class="cb-button cb-primary" id="restart" type="button"></button>
+            <a class="cb-button cb-secondary" href="{{ url_for('course', course_id=course.id) }}" id="backToCourse"></a>
+        </div>
+    </dialog>
 </main>
 {% include 'game-version.html' %}
 {% endblock %}
