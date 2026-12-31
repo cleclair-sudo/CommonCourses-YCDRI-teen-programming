@@ -7,13 +7,17 @@
 {% endblock %}
 
 {% block content %}
-<main class="cb-page">
+<main class="cb-page cb-cyberstalking">
     <section class="cb-experience">
         <aside class="cb-coach" aria-live="polite">
             <p class="cb-kicker">Cyberstalking and Denigration</p>
             <h2>Cyberstalking and Denigration</h2>
             <section class="cb-timeline" id="timeline" aria-label="Your story timeline">
-                <ol id="timelineEntries"></ol>
+                <ol id="timelineCurrent"></ol>
+                <details id="timelineHistory" hidden>
+                    <summary>Earlier in the story</summary>
+                    <ol id="timelineEntries"></ol>
+                </details>
             </section>
         </aside>
 
@@ -189,16 +193,14 @@
         <p class="cb-kicker" id="finishVerdict"></p>
         <h2 tabindex="-1" id="finishTitle">Your feed. Your choices.</h2>
         <p id="finishDetail"></p>
+        <button class="cb-button cb-secondary" id="repairButton" type="button" hidden>BRING THEM BACK TO OPTIONS</button>
         <div class="cb-finish-reaction" id="finishReaction"></div>
-        <p>Your path through the story:</p>
-        <ul id="actionSummary"></ul>
         <section id="commentSummary" hidden></section>
         <p id="progressStatus" role="status"></p>
         <p class="cb-small" id="retryNote">Each situation can be retried once.</p>
         <div class="cb-finish-actions">
-            <button class="cb-button cb-secondary" id="repairButton" type="button" hidden>BRING THEM BACK TO OPTIONS</button>
             <button class="cb-button cb-primary" id="restartButton" type="button">Start again</button>
-            <a class="cb-button cb-secondary" id="finishMenu" href="/course/{{ course.id }}">Back to menu</a>
+            <a class="cb-button cb-secondary" id="finishMenu" href="/course/{{ course.id }}">Log off / Back to courses</a>
         </div>
     </dialog>
 </main>
@@ -211,5 +213,5 @@
 <script src="{{ url_for('plugin_game_editor.text_script', plugin_id=course.id) }}"></script>
 {% endif %}
 <script>const courseId = {{ course.id | tojson }}; const moduleId = 'creator_series_path';</script>
-<script src="{{ url_for('.static', filename='phone/phone.js', v='2') }}"></script>
+<script src="{{ url_for('.static', filename='phone/phone.js', v='3') }}"></script>
 {% endblock %}

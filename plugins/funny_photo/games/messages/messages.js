@@ -12,10 +12,10 @@ const story = {
         ],
         prompt: 'Who do you share the screenshot with?',
         choices: [
-            { label: 'SARAH', to: 'Sarah', photo: true, next: 'sarah' },
-            { label: 'PARKER', to: 'Parker', photo: true, next: 'parker' },
-            { label: 'JAMIE', to: 'Jamie', photo: true, next: 'jamie' },
-            { label: 'BENJAMIN', to: 'Benjamin', photo: true, next: 'benjamin' }
+            { label: 'SARAH', note: 'Sarah’s been sad recently since some people were bullying her over her acne. You figure she could use a laugh.', to: 'Sarah', photo: true, next: 'sarah' },
+            { label: 'PARKER', note: 'You guys always accidentally send each other the same tik toks, memes, and reels. You know that he would find this funny too.', to: 'Parker', photo: true, next: 'parker' },
+            { label: 'JAMIE', note: 'You remember that Jamie and Alex were in the school play together last spring, and bet that Jamie would also die with laughter over it, as he also knows Alex and how they’d never look like that normally.', to: 'Jamie', photo: true, next: 'jamie' },
+            { label: 'BENJAMIN', note: 'You’ve been secretly crushing on him recently and have been trying to find excuses to talk to him.', to: 'Benjamin', photo: true, next: 'benjamin' }
         ]
     },
     sarah: {
@@ -261,7 +261,7 @@ let scene = 'start';
 let generation = 0;
 let busy = false;
 let modalAction;
-const readingDelay = 25000;
+const readingDelay = 10000;
 
 function pause(ms) {
     return new Promise((resolve) => setTimeout(resolve, ms));
@@ -291,12 +291,6 @@ function recordTimeline(entry) {
             const detail = document.createElement('p');
             detail.textContent = line;
             item.append(detail);
-        }
-        if (step.outcome) {
-            const tag = document.createElement('span');
-            tag.className = 'timeline-tag';
-            tag.textContent = 'Why good';
-            item.append(tag);
         }
         if (step.feedback) {
             const feedback = document.createElement('p');
@@ -488,6 +482,10 @@ function showChoices() {
     $('nextChat').textContent = node.thread;
     $('away').hidden = busy || inboxOpen || currentThread === node.thread || Boolean(node.ending);
     if (!available) return;
+    if (scene === 'start') {
+        showRecipients(node.choices);
+        return;
+    }
     const form = document.createElement('form');
     form.className = 'reply-composer';
     const label = document.createElement('label');
@@ -517,6 +515,45 @@ function showChoices() {
     });
     label.append(select);
     form.append(label, send);
+    $('options').append(form);
+}
+
+function showRecipients(choices) {
+    const form = document.createElement('form');
+    form.className = 'reply-composer recipient-composer';
+    const fieldset = document.createElement('fieldset');
+    const legend = document.createElement('legend');
+    legend.textContent = story.start.prompt;
+    fieldset.append(legend);
+    const send = document.createElement('button');
+    send.type = 'submit';
+    send.textContent = 'Send';
+    send.disabled = true;
+    choices.forEach((choice, index) => {
+        const label = document.createElement('label');
+        label.className = 'recipient-choice';
+        const input = document.createElement('input');
+        input.type = 'radio';
+        input.name = 'recipient';
+        input.value = String(index);
+        input.required = true;
+        const name = document.createElement('span');
+        name.textContent = choice.label;
+        const note = document.createElement('span');
+        note.className = 'recipient-note';
+        note.id = `recipientNote${index}`;
+        note.textContent = choice.note;
+        input.setAttribute('aria-describedby', note.id);
+        label.append(input, name, note);
+        fieldset.append(label);
+    });
+    form.addEventListener('change', () => { send.disabled = false; });
+    form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const selected = form.querySelector('input:checked');
+        if (selected) choose(choices[Number(selected.value)]);
+    });
+    form.append(fieldset, send);
     $('options').append(form);
 }
 

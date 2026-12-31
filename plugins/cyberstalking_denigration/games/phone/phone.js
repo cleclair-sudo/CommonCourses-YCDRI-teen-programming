@@ -43,7 +43,7 @@ const storyText = {
     weekStarArrival: 'After a week, you’ve still been hoping for the Disney star to post, as the content creator’s series has gone even more viral and the trend has continued to grow. You’re scrolling your FYP and see a video pop up from the Disney star.',
     starWishes: 'She says that she isn’t going to recreate the moment because it brings back bad memories from the time of filming, and it’s really upsetting that people continue to pressure her despite her wishes. She just wants to move past it.',
     movePast: 'She just wants to move past it.',
-    weekCreator: 'The next video on your feed is the content creator, who, Instead of stopping his videos,  doubles down, making a day 20 video that says that the Disney star still owes it to her fans.',
+    weekCreator: 'The next video on your feed is the content creator, who, Instead of stopping his videos,  doubles down, making a day 27 video that says that the Disney star still owes it to her fans.',
     lateScroll: 'The Disney Star’s latest video has made you feel guilty about how much you and everyone else have been pressuring the star. You decide to give up on the hopes of the star doing the trend and to move on from it as you continue to scroll.',
     lateStop: 'The Disney Star’s latest video has made you feel guilty about how much you and everyone else has been pressuring the star. You decide to comment on the content creator’s post asking them to stop pressuring the star.',
     lateRemove: 'You feel terrible for being part of the problem, as one of the people who reposted, commented, or liked videos that asked the star to do the trend. You decide to delete your past comments/reposts.',
@@ -55,7 +55,7 @@ const storyText = {
     pressureFeedback: 'At this point, not only has the Disney star expressed that they did not want to do the trend, but they’ve also said how people pressuring them is upsetting. By continuing to pressure them, you are knowingly cyberbullying the star. We sometimes forget that celebrities, influencers, and people on the internet are impacted the same way we are. Even though they choose to have more public-facing lives, they still deserve the same respect given to their privacy, ESPECIALLY when they ask for it.',
     lateBlockFeedback: 'It’s good to recognize when to move away from a situation that feels like bullying. In this scenario, the harm has already been done—the star feels harassed. By blocking or unfollowing the creator, you are not just refusing to engage with their content, you’re sending a message. When you stop engaging with someone who is cyberbullying, it can add up when other followers do the same—losing a lot of views and followers can have that larger impact that a singular comment might not. and make them truly reflect upon their actions.',
     lateScrollFeedback: 'It’s good to recognize when to move away from a situation that feels like bullying. However, in this scenario, the harm has already been done—the star feels harassed. Is there an action you can take alongside this that works to prevent future harm, or try to remedy the harm that has been done?',
-    apologyFeedback: 'An apology is always a great place to start. When apologizing, we want to make sure that we’re putting the victim’s feelings first instead of just apologizing to make ourselves feel better. Depending on the scenario, a private versus public apology might be more applicable. In this case, as you do not know the Disney star personally and they might not see or check all of their thousands of comments or DMs, it’s hard to predict whether an apology will reach them. Also, her wording of “just want to move past it” could indicate that any further attention regarding the situation—negative or postiive—is unwanted. While apologies are great, Is there an action you could pair with the apology to also try and stop further harm?',
+    apologyFeedback: 'An apology is always a great place to start. When apologizing, we want to make sure that we’re putting the victim’s feelings first instead of just apologizing to make ourselves feel better. Depending on the scenario, a private versus public apology might be more applicable. In this case, as you do not know the Disney star personally and they might not see or check all of their thousands of comments or DMs, it’s hard to predict whether an apology will reach them. Also, her wording of “just want to move past it” could indicate that any further attention regarding the situation—negative or positive—is unwanted. While apologies are great, Is there an action you could pair with the apology to also try and stop further harm?',
     blurred: 'Sometimes, even when we initially try to avoid potential cyberbullying scenarios, the lines get blurred and our own wants are easier to consider than someone else’s feelings, especially if they’re a stanger or celebrity.',
     checkIn: 'It’s always helpful to touch base with someone else if you’re unsure of whether or not you’re being cyberbullied'
 };
@@ -128,7 +128,7 @@ function replaceStoryNames(text) {
 }
 
 Object.keys(storyText).forEach((key) => {
-    storyText[key] = replaceStoryNames(storyText[key]);
+    if (key !== 'apologyFeedback') storyText[key] = replaceStoryNames(storyText[key]);
 });
 Object.keys(storyLabels).forEach((key) => {
     storyLabels[key] = replaceStoryNames(storyLabels[key]);
@@ -148,6 +148,11 @@ const postText = {
         tag: 'Most recent post',
         headline: 'hey guys <3',
         caption: 'little check-in. how\'s everyone\'s week going?'
+    },
+    firstNoVideo: {
+        tag: '@Pepper',
+        headline: storyText.refusal,
+        caption: storyText.firstNoArrival
     },
     ownVideo: {
         tag: 'my take',
@@ -210,7 +215,7 @@ const postText = {
         caption: 'that scene brings back some bad memories. i\'ve already said i\'m not doing it and the constant pressure is really upsetting. i just wanna move on.'
     },
     weekLaterCreator: {
-        tag: 'day 20',
+        tag: 'day 27',
         headline: 'the fans still want this',
         caption: 'i saw her post. still doing the trend though... @Pepper you still owe your fans this one'
     }
@@ -241,7 +246,8 @@ const commentText = {
     [storyLabels.starPost]: 'would love to see u try this @Pepper!!',
     [storyLabels.apology]: 'sorry i kept asking. i should\'ve listened when u said no.',
     [storyLabels.lateStop]: 'she said this is upsetting her. please stop asking.',
-    'COMMENT ASKING THEM TO TAKE IT DOWN': 'please take down the video of me.'
+    'COMMENT ASKING THEM TO TAKE IT DOWN': 'please take down the video of me.',
+    'LEAVE AN UNPHASED COMMENT': 'Looks great guys!'
 };
 
 const starComments = {
@@ -348,7 +354,8 @@ const adventure = {
             { from: '@classmates', text: 'we made our own version too' }
         ],
         commentOptions: [
-            { text: 'COMMENT ASKING THEM TO TAKE IT DOWN', feedback: 'You decide to publicly call them out by commenting on the post asking them to take it down.', action: 'askTakeDown', destination: 'classmateResponse' }
+            { text: 'COMMENT ASKING THEM TO TAKE IT DOWN', feedback: 'You decide to publicly call them out by commenting on the post asking them to take it down.', action: 'askTakeDown', destination: 'classmateResponse' },
+            { text: 'LEAVE AN UNPHASED COMMENT', feedback: classmateStory.passive, action: 'ignore', destination: 'end_classmate_ignore' }
         ],
         paths: {
             askTakeDown: 'classmateResponse', messageClassmates: 'classmateResponse',
@@ -432,9 +439,20 @@ const adventure = {
             ['LOG OFF AND MOVE ON', 'You decide to just let the situation go because you don’t want reporting them to lead to more bullying.', 'logOff']
         ]
     },
+    firstNoVideo: {
+        title: 'A few days later',
+        context: storyText.firstNoArrival, arrival: storyText.firstNoArrival,
+        app: 'tiktok', handle: '@Pepper', avatar: 'P', scene: 'firstNoVideo',
+        readOnly: true, autoAdvance: true,
+        tag: '@Pepper', headline: storyText.refusal, caption: storyText.firstNoArrival,
+        likes: 76200, emotion: 'uneasy', feeling: storyText.firstNoArrival,
+        comments: [], commentOptions: [],
+        paths: { scroll: 'day20' },
+        actions: [[storyLabels.scroll, storyText.firstNo, 'scroll']]
+    },
     day20: {
         title: 'A few days later',
-        context: storyText.firstNo, arrival: storyText.firstNoArrival,
+        context: storyText.firstNo, arrival: storyText.firstNo,
         handle: '@Blue.haze', avatar: 'B', scene: 'day20',
         tag: 'day 20', headline: storyText.owesFans, caption: storyText.firstNo,
         likes: 24600, emotion: 'uneasy', feeling: storyText.firstNo,
@@ -557,7 +575,7 @@ const adventure = {
         commentHint: 'scroll',
         comments: [],
         commentOptions: [],
-        paths: { comment: 'end_apology', apology: 'end_apology', scroll: 'weekLaterCreator' },
+        paths: { comment: 'end_apology', apology: 'end_apology', scroll: 'end_scroll_star' },
         actions: [
             [storyLabels.scroll, storyText.weekCreator, 'scroll']
         ]
@@ -567,7 +585,7 @@ const adventure = {
         situation: 'weekLater',
         context: storyText.weekCreator, arrival: storyText.weekCreator,
         app: 'tiktok', handle: '@Blue.haze', avatar: 'B', scene: 'weekLaterCreator',
-        tag: 'day 20', headline: storyText.owesFans, caption: storyText.weekCreator,
+        tag: 'day 27', headline: storyText.owesFans, caption: storyText.weekCreator,
         likes: 54700, emotion: 'hurt', feeling: storyText.starWishes,
         commentHint: 'commentStop',
         comments: [
@@ -589,7 +607,8 @@ const adventure = {
             [storyLabels.lateStop, storyText.lateStop, 'commentStop'],
             [storyLabels.blockLate, storyText.blockDecision, 'block'],
             [storyLabels.scroll, storyText.lateScroll, 'scroll'],
-            [storyLabels.boostPost, storyText.latePressure, 'likePost']
+            [storyLabels.boostPost, storyText.latePressure, 'likePost'],
+            ['Comment on the star\'s post apologizing', storyText.apology, 'apology']
         ]
     }
 };
@@ -605,6 +624,7 @@ const endings = {
     end_callout: { verdict: '', title: storyLabels.lateStop, detail: storyText.upstander, outcome: 'good', repair: true },
     end_block_late: { verdict: '', title: storyLabels.blockLate, detail: storyText.lateBlockFeedback, outcome: 'good', repair: true },
     end_scroll_late: { verdict: '', title: storyLabels.scroll, detail: storyText.lateScrollFeedback, outcome: 'not-best', repair: true },
+    end_scroll_star: { verdict: '', title: storyLabels.scroll, detail: storyText.lateScrollFeedback, outcome: 'not-best', repair: true },
     end_pressure: { verdict: '', title: storyLabels.boostPost, detail: storyText.pressureFeedback, outcome: 'bad', repair: true },
     end_classmate_help: { verdict: '', title: 'SHARE WITH A TRUSTED ADULT', detail: classmateStory.help, outcome: 'good', repair: true },
     end_classmate_record: { verdict: '', title: 'SCREEN RECORD THE VIDEO', detail: classmateStory.record, outcome: 'good', repair: true },
@@ -617,7 +637,7 @@ const endings = {
 const returnToOptions = new Set([
     'end_speak_again', 'end_report', 'end_unfollow', 'end_scroll_after',
     'end_apology', 'end_remove', 'end_report_late', 'end_callout',
-    'end_block_late', 'end_scroll_late', 'end_pressure',
+    'end_block_late', 'end_scroll_late', 'end_scroll_star', 'end_pressure',
     'end_classmate_record', 'end_classmate_report', 'end_classmate_refresh',
     'end_classmate_ignore', 'end_classmate_logoff'
 ]);
@@ -650,6 +670,7 @@ Object.assign(actionNames, {
 });
 
 const actionHints = {
+    firstNoVideo: { scroll: storyText.firstNo },
     day13: {
         likePost: storyText.initialBoost, likeComment: storyText.initialBoost,
         comment: storyText.initialBoost, repost: storyText.initialBoost,
@@ -713,7 +734,7 @@ const actionHints = {
     starRefusalEngaged: {
         comment: storyText.urgeInstagram, commentStar: storyText.urgeInstagram
     },
-    weekLaterStar: { scroll: storyText.weekCreator },
+    weekLaterStar: { scroll: storyText.lateScrollFeedback },
     weekLaterCreator: {
         deleteActivity: storyText.lateRemove, reportPost: storyText.lateReport,
         commentStop: storyText.lateStop, comment: storyText.latePressure,
@@ -771,14 +792,12 @@ const starFaces = {
 const $ = (id) => document.getElementById(id);
 const sheet = $('actionSheet');
 const body = $('sheetBody');
-const retriedSituations = new Set();
 const seenEndings = new Set();
 let current = 'day13';
 let states;
 let trail;
 let panelOpener;
 let toastTimer;
-let transitionTimer;
 let transitioning = false;
 let sessionVersion = 0;
 let commentRatings;
@@ -819,10 +838,8 @@ function freshState(scene) {
 
 function reset() {
     sessionVersion += 1;
-    retriedSituations.clear();
     seenEndings.clear();
     clearTimeout(toastTimer);
-    clearTimeout(transitionTimer);
     clearTimeout(autoScrollTimer);
     autoScrollTimer = undefined;
     transitioning = false;
@@ -841,6 +858,9 @@ function reset() {
     $('appContent').dataset.app = 'tiktok';
     $('storyTransition').hidden = true;
     $('progressStatus').textContent = '';
+    if ($('timelineCurrent')) $('timelineCurrent').replaceChildren();
+    $('timelineEntries').replaceChildren();
+    if ($('timelineHistory')) $('timelineHistory').hidden = true;
     showPost();
 }
 
@@ -880,7 +900,7 @@ function hideHint() {
 }
 
 function showHint(target) {
-    const text = actionHints[current]?.[target.dataset.actionHint];
+    const text = target.dataset.hintText || actionHints[current]?.[target.dataset.actionHint];
     if (!text || target.disabled) return;
     hideHint();
     hintTarget = target;
@@ -912,7 +932,10 @@ function record(label, detail) {
 
 function takePath(action, detail = actionHints[current][action], destinationOverride, labelOverride) {
     if (transitioning) return;
-    const destination = destinationOverride || adventure[current].paths[action];
+    let destination = destinationOverride || adventure[current].paths[action];
+    if (destination === 'day20' && ['day13', 'starRecent'].includes(current)) {
+        destination = 'firstNoVideo';
+    }
     if (!destination) throw new Error(`No story path for ${current}: ${action}`);
     const label = labelOverride
         || adventure[current].actions.find((choice) => choice[2] === action)?.[0]
@@ -936,6 +959,8 @@ function takePath(action, detail = actionHints[current][action], destinationOver
 }
 
 function transitionTo(destination, action) {
+    const autoAdvance = adventure[current].autoAdvance;
+    const outgoingCard = autoAdvance ? makeFeedScrollCard($('feed'), 'out') : undefined;
     const reaction = state().reaction;
     const carryReaction = !['day13', 'starRecent', 'ownVideo'].includes(current)
         && destination !== 'weekLaterStar';
@@ -960,21 +985,24 @@ function transitionTo(destination, action) {
     renderTimeline();
     const complete = () => {
         if (!transitioning) return;
-        clearTimeout(transitionTimer);
         transitioning = false;
         $('storyTransition').hidden = true;
         current = destination;
         scrollIndex = 0;
-        scrollPosts = onlyScroll(scene) ? pickStockPosts() : [];
+        scrollPosts = onlyScroll(scene) && !scene.autoAdvance ? pickStockPosts() : [];
         weekLaterApologyMode = false;
         state().returnTo = undefined;
         if (carryReaction) state().reaction = reaction;
         trail.push({ type: 'scene', title: scene.title, detail: scene.context });
         showPost();
+        if (outgoingCard) animateFeedScroll($('feed'), outgoingCard);
     };
+    if (autoAdvance) {
+        complete();
+        return;
+    }
     $('continueTransition').onclick = complete;
     $('continueTransition').focus({ preventScroll: true });
-    transitionTimer = setTimeout(complete, 4000);
 }
 
 function reactionFor(action) {
@@ -1132,7 +1160,7 @@ function showPost() {
     $('backPostButton').hidden = readOnly || !state().returnTo;
     $('choicesButton').hidden = readOnly || apologyMode;
     $('shareButton').dataset.actionHint = 'repost';
-    $('commentsButton').dataset.actionHint = apologyMode ? 'apology' : scene.commentHint || 'comment';
+    delete $('commentsButton').dataset.actionHint;
     $('choicesButton').focus({ preventScroll: true });
     updateCounts();
     renderTimeline();
@@ -1150,8 +1178,14 @@ function updateCounts() {
 }
 
 function renderTimeline() {
+    const currentList = $('timelineCurrent');
     const list = $('timelineEntries');
+    const history = $('timelineHistory');
+    currentList.replaceChildren();
     list.replaceChildren();
+    history.hidden = trail.length < 2;
+    currentList.style.counterReset = `story-step ${trail.length + 1}`;
+    list.style.counterReset = `story-step ${trail.length}`;
     let activeEntry;
     let activeKey;
     let hasSceneHeading = false;
@@ -1187,14 +1221,13 @@ function renderTimeline() {
             activeEntry = entry;
             activeKey = `${step.type}:${trail.length}`;
         }
-        list.append(entry);
+        (isLatest ? currentList : list).append(entry);
     });
 
     if (activeEntry) {
         if (activeKey !== activeTimeline) activeEntry.classList.add('cb-timeline-enter');
         activeTimeline = activeKey;
     }
-    list.style.counterReset = 'story-step 0';
 }
 
 function openPanel(title, opener = document.activeElement) {
@@ -1235,7 +1268,7 @@ function openAction(action) {
         likeComments: commentsPanel,
         comment: commentsPanel,
         commentStop: commentsPanel,
-        apology: commentsPanel,
+        apology: () => current === 'weekLaterCreator' ? starProfile() : commentsPanel(),
         thankComments: commentsPanel,
         tagStar: commentsPanel,
         repost: shareMenu,
@@ -1259,7 +1292,7 @@ function openAction(action) {
         screenrecord: postOptions,
         shareAdult: () => messagePanel('Trusted adult'),
         refresh: () => confirmStoryAction('refresh'),
-        ignore: () => confirmStoryAction('ignore'),
+        ignore: () => current === 'classmateRepost' ? commentsPanel() : confirmStoryAction('ignore'),
         logOff: () => confirmStoryAction('logOff')
     };
     const handler = handlers[action];
@@ -1280,10 +1313,12 @@ function storyActions() {
     body.append(paragraph('Pick an action, then use the phone controls to do it.', 'cb-small'));
     adventure[current].actions.forEach(([label, description, action]) => {
         const row = element('div', 'cb-story-action');
+        const commentChoice = ['day20', 'weekLaterCreator', 'classmateRepost'].includes(current)
+            && ['comment', 'commentStop', 'askTakeDown', 'ignore'].includes(action);
         row.append(
-            button(label, () => openAction(action), 'cb-menu-item', action),
-            paragraph(description, 'cb-small')
+            button(label, () => openAction(action), 'cb-menu-item', commentChoice ? undefined : action)
         );
+        if (!commentChoice) row.append(paragraph(description, 'cb-small'));
         body.append(row);
     });
 }
@@ -1333,10 +1368,16 @@ function shareMenu() {
             else if (current === 'ownVideo') sendToFriend();
             else messagePanel('Friend', true);
         }, 'cb-menu-item', adventure[current].paths.shareFriend ? 'shareFriend' : current === 'ownVideo' ? 'sendFriend' : undefined),
+        ...(adventure[current].paths.shareAdult
+            ? [button('Send to a trusted adult', () => messagePanel('Trusted adult', true), 'cb-menu-item', 'shareAdult')]
+            : []),
         button('Copy link', () => {
             result('Copy unavailable', 'No link was copied.');
         })
     );
+    if (adventure[current].paths.shareAdult) {
+        body.append(button(actionNames.shareAdult, () => messagePanel('Trusted adult', true), 'cb-menu-item', 'shareAdult'));
+    }
 }
 
 function sendToFriend() {
@@ -1442,7 +1483,9 @@ function commentsPanel(replyTo) {
         const avatar = element('span', 'cb-comment-avatar', initial);
         avatar.setAttribute('aria-hidden', 'true');
         const content = element('div', 'cb-comment-body');
-        content.append(element('strong', '', comment.from), paragraph(comment.text));
+        content.append(comment.classmate
+            ? button(comment.from, classmatesProfile, 'cb-comment-profile')
+            : element('strong', '', comment.from), paragraph(comment.text));
 
         if (comment.feedback) {
             const judgment = element('div', 'cb-comment-judgment');
@@ -1450,7 +1493,7 @@ function commentsPanel(replyTo) {
             content.append(judgment);
         }
         if (commentOptions.length && !comment.own) {
-            content.append(button('Reply', () => commentComposer(comment.from), 'cb-reply', 'comment'));
+            content.append(button('Reply', () => commentComposer(comment.from), 'cb-reply'));
         }
         const like = button(comment.liked ? '♥ Liked' : '♡ Like', () => {
             comment.liked = !comment.liked;
@@ -1479,7 +1522,7 @@ function commentsPanel(replyTo) {
     body.append(
         element('h3', '', replyTo ? `Reply to ${replyTo}` : 'Add a comment'),
         paragraph('Pick one of these replies.', 'cb-small'),
-        button('Choose a reply', () => commentComposer(replyTo), 'cb-button cb-primary', 'comment')
+        button('Choose a comment', () => commentComposer(replyTo), 'cb-button cb-primary')
     );
 }
 
@@ -1503,7 +1546,7 @@ function commentCopy(label) {
 }
 
 function commentComposer(replyTo) {
-    openPanel(replyTo ? `Reply to ${replyTo}` : 'Add a comment');
+    openPanel(replyTo ? `Reply to ${replyTo}` : 'Choose a comment');
     let selected;
     const choices = element('div', 'cb-preset-list');
     const send = button('Post comment', () => {
@@ -1525,7 +1568,7 @@ function commentComposer(replyTo) {
         );
         if (selected.popup) popupNotice(popupLines.blurred, go);
         else go();
-    }, 'cb-button cb-primary', 'comment');
+    }, 'cb-button cb-primary');
     send.disabled = true;
 
     activeCommentOptions().forEach((choice) => {
@@ -1536,6 +1579,7 @@ function commentComposer(replyTo) {
             send.disabled = false;
             send.focus();
         }, 'cb-preset', choice.action || 'comment');
+        option.dataset.hintText = choice.feedback;
         option.setAttribute('aria-pressed', 'false');
         choices.append(option);
     });
@@ -1574,11 +1618,7 @@ function creatorProfile() {
         return;
     }
     if (adventure[current].handle === '@classmates') {
-        openPanel('@classmates');
-        body.append(
-            element('div', 'cb-profile-avatar', 'C'),
-            paragraph('@classmates', 'cb-profile-handle')
-        );
+        classmatesProfile();
         return;
     }
     openPanel('@Blue.haze');
@@ -1595,6 +1635,17 @@ function creatorProfile() {
         record(state().blocked ? 'Blocked Blue.haze' : 'Unfollowed Blue.haze', 'You can stop seeing posts from this account.');
         result('Account updated', state().blocked ? 'Account blocked.' : 'Account unfollowed.');
     }, 'cb-menu-item', 'block'));
+}
+
+function classmatesProfile() {
+    openPanel('@classmates');
+    body.append(
+        element('div', 'cb-profile-avatar', 'C'),
+        paragraph('@classmates', 'cb-profile-handle')
+    );
+    if (adventure[current].paths.messageClassmates) {
+        body.append(button(actionNames.messageClassmates, () => messagePanel('Classmates'), 'cb-menu-item', 'messageClassmates'));
+    }
 }
 
 function postOptions() {
@@ -1646,10 +1697,16 @@ function postOptions() {
             takePath('deleteActivity');
         }, 'cb-menu-item', 'deleteActivity'));
     }
+    if (adventure[current].paths.refresh) {
+        body.append(button(actionNames.refresh, () => confirmStoryAction('refresh'), 'cb-menu-item', 'refresh'));
+    }
+    if (adventure[current].paths.logOff) {
+        body.append(button(actionNames.logOff, () => confirmStoryAction('logOff'), 'cb-menu-item', 'logOff'));
+    }
     const profileLabel = adventure[current].handle === '@Pepper'
         ? 'View Pepper profile'
         : adventure[current].handle === '@classmates' ? 'View classmates profile' : 'View Blue.haze / block';
-    body.append(button(profileLabel, creatorProfile));
+    if (adventure[current].handle !== '@you') body.append(button(profileLabel, creatorProfile));
 }
 
 function nextPost() {
@@ -1664,6 +1721,11 @@ function nextPost() {
 function scheduleAutoScroll() {
     clearTimeout(autoScrollTimer);
     autoScrollTimer = undefined;
+    if (adventure[current].autoAdvance) {
+        hideAutoScrollNotice();
+        autoScrollTimer = setTimeout(() => takePath('scroll'), autoScrollDuration);
+        return;
+    }
     if (!onlyScroll(adventure[current]) || weekLaterApologyMode) {
         autoScrollStartedAt = undefined;
         hideAutoScrollNotice();
@@ -1838,26 +1900,21 @@ function finishSession(endingId) {
     );
     $('finishReaction').dataset.mood = $('starAvatar').dataset.mood;
     $('finishReaction').replaceChildren(reaction, reactionText);
-    const situation = adventure[current].situation || current;
     $('finish').dataset.firstReturn = String(firstReturn);
-    $('repairButton').hidden = !ending.repair || (!firstReturn && situation !== 'classmateRepost' && retriedSituations.has(situation));
-    $('restartButton').hidden = firstReturn;
-    $('finishMenu').hidden = firstReturn;
-    if (firstReturn) {
+    const mustReturn = endingId === 'end_scroll_late' || endingId === 'end_apology'
+        || (firstReturn && ending.outcome !== 'good');
+    $('repairButton').hidden = !ending.repair;
+    $('restartButton').hidden = mustReturn;
+    $('finishMenu').hidden = mustReturn;
+    if (mustReturn) {
         $('retryNote').textContent = 'Review what happened, then go back to your options.';
-    } else if (situation === 'classmateRepost') {
-        $('retryNote').textContent = 'You can go back to these options and try another response.';
     } else {
-        $('retryNote').textContent = 'Each situation can be retried once.';
+        $('retryNote').textContent = 'You can go back to these options and try another response.';
     }
-    $('actionSummary').replaceChildren();
-    trail.filter((step) => step.type === 'action').forEach((step) => {
-        $('actionSummary').append(element('li', '', step.label));
-    });
     $('commentSummary').replaceChildren();
     $('commentSummary').hidden = commentRatings.length === 0;
     if (commentRatings.length) {
-        $('commentSummary').append(element('h3', '', 'Your comments'));
+        $('commentSummary').append(element('h3', '', 'Your actions'));
         commentRatings.forEach((choice) => {
             const judgment = element('div', 'cb-comment-judgment');
             judgment.append(
@@ -1916,14 +1973,6 @@ $('restartButton').addEventListener('click', () => {
     $('commentsButton').focus();
 });
 $('repairButton').addEventListener('click', () => {
-    const situation = adventure[current].situation || current;
-    const firstReturn = $('finish').dataset.firstReturn === 'true';
-    if (!firstReturn && situation !== 'classmateRepost' && retriedSituations.has(situation)) {
-        $('repairButton').hidden = true;
-        $('progressStatus').textContent = 'This situation has already been retried. Start again to retry it.';
-        return;
-    }
-    if (situation !== 'classmateRepost') retriedSituations.add(situation);
     trail = trail.filter((step) => step.type !== 'ending');
     $('finish').close();
     delete $('finish').dataset.ending;
